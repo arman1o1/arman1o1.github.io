@@ -104,9 +104,9 @@
 
                 <!-- ===== LIVE INTERACTIVE NON-EUCLIDEAN THURSTON GEOMETRY RAY-MARCHER ===== -->
                 <figure style="margin:0 0 .8rem 0">
-                    <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#06080f;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
-                        <canvas id="thurston-canvas" style="width:100%;height:100%;display:block;cursor:grab"></canvas>
-                        <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
+                    <div class="sim-panel" style="position:relative;width:100%;border-radius:12px;overflow:hidden;background:#06080f;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
+                        <canvas id="thurston-canvas" style="width:100%;display:block;cursor:grab"></canvas>
+                        <div class="sim-controls" style="top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
                             <div style="display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.2)">
                                 <button type="button" class="th-btn" data-g="0" onclick="window.setThurston(0)" style="background:#38bdf8;color:#081018;border:0;border-radius:5px;padding:4px 9px;font-weight:700;cursor:pointer;font-size:11px">H³ Hyperbolic</button>
                                 <button type="button" class="th-btn" data-g="1" onclick="window.setThurston(1)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">Nil (Heisenberg)</button>
@@ -124,7 +124,7 @@
                                 </label>
                             </div>
                         </div>
-                        <div id="th-hud" style="position:absolute;bottom:10px;left:12px;background:rgba(12,13,18,0.82);backdrop-filter:blur(6px);padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.2);color:#cbd5e1;font-family:monospace;font-size:11px">H³ Hyperbolic · Geodesic sphere area ~ sinh²(r) · Drag to look around</div>
+                        <div id="th-hud" class="sim-status" style="bottom:10px;left:12px;background:rgba(12,13,18,0.82);backdrop-filter:blur(6px);padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.2);color:#cbd5e1;font-family:monospace;font-size:11px">H³ Hyperbolic · Geodesic sphere area ~ sinh²(r) · Drag to look around</div>
                     </div>
                     <figcaption style="font-size:.86rem;color:var(--text-muted);margin-top:.55rem">
                         The demo uses stylized ray paths in a Euclidean lattice to illustrate three geometries. The intrinsic models discussed below are hyperbolic $\mathbb{H}^3$ (exponential light falloff), twisted $\mathrm{Nil}$ (helical light rays), and spherical $S^3$ (antipodal refocusing).

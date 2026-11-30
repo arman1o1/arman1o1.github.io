@@ -119,29 +119,31 @@
                 <p>Notice the subtle genius of $128\times128$ blocks on $\mathbf{W}$: in the forward pass ($\mathbf{Y} = \mathbf{X}\mathbf{W}^\top$) you contract along $K$, while in the activation gradient pass ($\mathbf{dX} = \mathbf{G}\mathbf{W}$) you contract along $N$. Because a $128\times128$ square block is symmetric along both axes, you never have to re-quantize $\mathbf{W}$ for the backward pass!</p>
 
                 <div class="flow">
-                    <svg viewBox="0 0 840 165" xmlns="http://www.w3.org/2000/svg" font-family="'Inter', system-ui, sans-serif" role="img" aria-label="Block-wise FP8 GEMM with periodic FP32 CUDA core promotion">
-                        <rect x="16" y="22" width="175" height="52" rx="8" fill="var(--surface-elevated)" stroke="#38bdf8" stroke-width="1.6"/>
-                        <text x="103" y="45" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Activation X (E4M3)</text>
-                        <text x="103" y="61" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">1×128 tile scales s_X</text>
+                    <div class="flow-viewport" role="region" tabindex="0" aria-label="Block-wise FP8 GEMM with periodic FP32 CUDA core promotion">
+                        <svg viewBox="0 0 840 165" xmlns="http://www.w3.org/2000/svg" font-family="'Inter', system-ui, sans-serif" role="img" aria-label="Block-wise FP8 GEMM with periodic FP32 CUDA core promotion">
+                            <rect x="16" y="22" width="175" height="52" rx="8" fill="var(--surface-elevated)" stroke="#38bdf8" stroke-width="1.6"/>
+                            <text x="103" y="45" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Activation X (E4M3)</text>
+                            <text x="103" y="61" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">1×128 tile scales s_X</text>
 
-                        <rect x="16" y="90" width="175" height="52" rx="8" fill="var(--surface-elevated)" stroke="#a78bfa" stroke-width="1.6"/>
-                        <text x="103" y="113" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">Weight W (E4M3)</text>
-                        <text x="103" y="129" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">128×128 block scales s_W</text>
+                            <rect x="16" y="90" width="175" height="52" rx="8" fill="var(--surface-elevated)" stroke="#a78bfa" stroke-width="1.6"/>
+                            <text x="103" y="113" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">Weight W (E4M3)</text>
+                            <text x="103" y="129" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">128×128 block scales s_W</text>
 
-                        <rect x="236" y="38" width="215" height="86" rx="10" fill="var(--surface-elevated)" stroke="#f59e0b" stroke-width="1.6"/>
-                        <text x="343" y="66" text-anchor="middle" fill="#f59e0b" font-size="11.5" font-weight="800">WGMMA FP8 Tensor Core</text>
-                        <text x="343" y="86" text-anchor="middle" fill="var(--text-muted)" font-size="10">Accumulate N_c=4 K-tiles</text>
-                        <text x="343" y="103" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">(~14-bit internal mantissa)</text>
+                            <rect x="236" y="38" width="215" height="86" rx="10" fill="var(--surface-elevated)" stroke="#f59e0b" stroke-width="1.6"/>
+                            <text x="343" y="66" text-anchor="middle" fill="#f59e0b" font-size="11.5" font-weight="800">WGMMA FP8 Tensor Core</text>
+                            <text x="343" y="86" text-anchor="middle" fill="var(--text-muted)" font-size="10">Accumulate N_c=4 K-tiles</text>
+                            <text x="343" y="103" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">(~14-bit internal mantissa)</text>
 
-                        <rect x="494" y="38" width="180" height="86" rx="10" fill="var(--surface-elevated)" stroke="#34d399" stroke-width="1.6"/>
-                        <text x="584" y="66" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="800">CUDA Core Promotion</text>
-                        <text x="584" y="86" text-anchor="middle" fill="var(--text-muted)" font-size="10">acc_fp32 += s_X·s_W·frag</text>
-                        <text x="584" y="103" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Full IEEE FP32 precision</text>
+                            <rect x="494" y="38" width="180" height="86" rx="10" fill="var(--surface-elevated)" stroke="#34d399" stroke-width="1.6"/>
+                            <text x="584" y="66" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="800">CUDA Core Promotion</text>
+                            <text x="584" y="86" text-anchor="middle" fill="var(--text-muted)" font-size="10">acc_fp32 += s_X·s_W·frag</text>
+                            <text x="584" y="103" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Full IEEE FP32 precision</text>
 
-                        <rect x="712" y="48" width="112" height="66" rx="8" fill="var(--surface-elevated)" stroke="#e2e8f0" stroke-width="1.5"/>
-                        <text x="768" y="76" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="800">Output Y</text>
-                        <text x="768" y="94" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">BF16 / FP32</text>
-                    </svg>
+                            <rect x="712" y="48" width="112" height="66" rx="8" fill="var(--surface-elevated)" stroke="#e2e8f0" stroke-width="1.5"/>
+                            <text x="768" y="76" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="800">Output Y</text>
+                            <text x="768" y="94" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">BF16 / FP32</text>
+                        </svg>
+                    </div>
                     <div class="flow-caption">Hopper WGMMA FP8 accumulators only keep ~14 bits of mantissa precision; promoting partial sums to CUDA-core FP32 registers every 128 elements prevents long-K accumulation drift.</div>
                 </div>
 

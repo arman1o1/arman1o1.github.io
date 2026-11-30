@@ -122,28 +122,30 @@
                 <p>In synchronous RLVR, if 1 rollout in a batch of 512 generates a 32k-token loop, every learner GPU sits idle waiting for that single sequence. <strong>AReaL</strong> (<a href="https://arxiv.org/abs/2505.24298" target="_blank" rel="noopener noreferrer">Fu et al., 2025</a>) completely decouples rollout workers (vLLM/SGLang inference engines) from trainer workers (FSDP/Megatron learners) via an asynchronous trajectory buffer with a bounded <strong>staleness horizon $\eta$</strong>:</p>
 
                 <div class="flow">
-                    <svg viewBox="0 0 840 165" xmlns="http://www.w3.org/2000/svg" font-family="'Inter', system-ui, sans-serif" role="img" aria-label="Disaggregated asynchronous RLVR architecture">
-                        <rect x="16" y="25" width="185" height="115" rx="10" fill="var(--surface-elevated)" stroke="#38bdf8" stroke-width="1.6"/>
-                        <text x="108" y="52" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="800">Rollout Fleet</text>
-                        <text x="108" y="74" text-anchor="middle" fill="var(--text-muted)" font-size="10">Continuous batching</text>
-                        <text x="108" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="10">Runs policy θ_{v-k}</text>
-                        <text x="108" y="110" text-anchor="middle" fill="var(--text-muted)" font-size="10">Zero straggler barrier</text>
+                    <div class="flow-viewport" role="region" tabindex="0" aria-label="Disaggregated asynchronous RLVR architecture">
+                        <svg viewBox="0 0 840 165" xmlns="http://www.w3.org/2000/svg" font-family="'Inter', system-ui, sans-serif" role="img" aria-label="Disaggregated asynchronous RLVR architecture">
+                            <rect x="16" y="25" width="185" height="115" rx="10" fill="var(--surface-elevated)" stroke="#38bdf8" stroke-width="1.6"/>
+                            <text x="108" y="52" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="800">Rollout Fleet</text>
+                            <text x="108" y="74" text-anchor="middle" fill="var(--text-muted)" font-size="10">Continuous batching</text>
+                            <text x="108" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="10">Runs policy θ_{v-k}</text>
+                            <text x="108" y="110" text-anchor="middle" fill="var(--text-muted)" font-size="10">Zero straggler barrier</text>
 
-                        <rect x="242" y="38" width="175" height="88" rx="10" fill="var(--surface-elevated)" stroke="#f59e0b" stroke-width="1.6"/>
-                        <text x="329" y="65" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="800">Verifier + Buffer</text>
-                        <text x="329" y="85" text-anchor="middle" fill="var(--text-muted)" font-size="10">Dynamic sampling filter</text>
-                        <text x="329" y="102" text-anchor="middle" fill="var(--text-muted)" font-size="10">Drop stale (v - v_roll &gt; η)</text>
+                            <rect x="242" y="38" width="175" height="88" rx="10" fill="var(--surface-elevated)" stroke="#f59e0b" stroke-width="1.6"/>
+                            <text x="329" y="65" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="800">Verifier + Buffer</text>
+                            <text x="329" y="85" text-anchor="middle" fill="var(--text-muted)" font-size="10">Dynamic sampling filter</text>
+                            <text x="329" y="102" text-anchor="middle" fill="var(--text-muted)" font-size="10">Drop stale (v - v_roll &gt; η)</text>
 
-                        <rect x="458" y="25" width="195" height="115" rx="10" fill="var(--surface-elevated)" stroke="#a78bfa" stroke-width="1.6"/>
-                        <text x="555" y="52" text-anchor="middle" fill="#a78bfa" font-size="12" font-weight="800">Trainer Cluster</text>
-                        <text x="555" y="74" text-anchor="middle" fill="var(--text-muted)" font-size="10">Decoupled PPO / GSPO</text>
-                        <text x="555" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="10">Uses π_prox + π_behav</text>
-                        <text x="555" y="110" text-anchor="middle" fill="var(--text-muted)" font-size="10">Updates θ_v → θ_{v+1}</text>
+                            <rect x="458" y="25" width="195" height="115" rx="10" fill="var(--surface-elevated)" stroke="#a78bfa" stroke-width="1.6"/>
+                            <text x="555" y="52" text-anchor="middle" fill="#a78bfa" font-size="12" font-weight="800">Trainer Cluster</text>
+                            <text x="555" y="74" text-anchor="middle" fill="var(--text-muted)" font-size="10">Decoupled PPO / GSPO</text>
+                            <text x="555" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="10">Uses π_prox + π_behav</text>
+                            <text x="555" y="110" text-anchor="middle" fill="var(--text-muted)" font-size="10">Updates θ_v → θ_{v+1}</text>
 
-                        <rect x="690" y="48" width="134" height="68" rx="10" fill="var(--surface-elevated)" stroke="#34d399" stroke-width="1.6"/>
-                        <text x="757" y="76" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="800">NCCL Weight Sync</text>
-                        <text x="757" y="96" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Async broadcast θ_{v+1}</text>
-                    </svg>
+                            <rect x="690" y="48" width="134" height="68" rx="10" fill="var(--surface-elevated)" stroke="#34d399" stroke-width="1.6"/>
+                            <text x="757" y="76" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="800">NCCL Weight Sync</text>
+                            <text x="757" y="96" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Async broadcast θ_{v+1}</text>
+                        </svg>
+                    </div>
                     <div class="flow-caption">AReaL decouples rollout generation from gradient updates; staleness filtering and decoupled importance sampling keep off-policy variance bounded.</div>
                 </div>
 

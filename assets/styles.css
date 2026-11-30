@@ -1478,6 +1478,44 @@ html.js .reveal.visible {
   max-width: 100%;
   height: auto;
 }
+.flow-viewport {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.flow-viewport svg {
+  width: 100%;
+  min-width: 70rem;
+  max-width: none;
+}
+
+.sim-panel {
+  aspect-ratio: 16 / 9;
+}
+.sim-panel canvas {
+  height: 100%;
+}
+.sim-panel .sim-controls,
+.sim-panel .sim-status {
+  position: absolute;
+}
+.sim-panel .sim-status {
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .sim-panel {
+    aspect-ratio: auto;
+  }
+  .sim-panel canvas {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+  .sim-panel .sim-controls,
+  .sim-panel .sim-status {
+    position: static;
+    margin: 0.5rem;
+  }
+}
 .flow-caption {
   text-align: center;
   font-size: 0.8rem;

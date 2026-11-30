@@ -123,28 +123,30 @@
                 </ol>
 
                 <div class="flow">
-                    <svg viewBox="0 0 840 165" xmlns="http://www.w3.org/2000/svg" font-family="'Inter', system-ui, sans-serif" role="img" aria-label="mHC Sinkhorn-Knopp projection and fused residual stream">
-                        <rect x="16" y="42" width="145" height="78" rx="8" fill="var(--surface-elevated)" stroke="#e2e8f0" stroke-width="1.5"/>
-                        <text x="88" y="72" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="800">n-Stream X_l</text>
-                        <text x="88" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="10">Shape [B, T, n, C]</text>
+                    <div class="flow-viewport" role="region" tabindex="0" aria-label="mHC Sinkhorn-Knopp projection and fused residual stream">
+                        <svg viewBox="0 0 840 165" xmlns="http://www.w3.org/2000/svg" font-family="'Inter', system-ui, sans-serif" role="img" aria-label="mHC Sinkhorn-Knopp projection and fused residual stream">
+                            <rect x="16" y="42" width="145" height="78" rx="8" fill="var(--surface-elevated)" stroke="#e2e8f0" stroke-width="1.5"/>
+                            <text x="88" y="72" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="800">n-Stream X_l</text>
+                            <text x="88" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="10">Shape [B, T, n, C]</text>
 
-                        <rect x="200" y="14" width="210" height="54" rx="8" fill="var(--surface-elevated)" stroke="#38bdf8" stroke-width="1.6"/>
-                        <text x="305" y="37" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Sinkhorn-Knopp (t_max=20)</text>
-                        <text x="305" y="53" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">exp(H̃_res) → Doubly Stochastic</text>
+                            <rect x="200" y="14" width="210" height="54" rx="8" fill="var(--surface-elevated)" stroke="#38bdf8" stroke-width="1.6"/>
+                            <text x="305" y="37" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Sinkhorn-Knopp (t_max=20)</text>
+                            <text x="305" y="53" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">exp(H̃_res) → Doubly Stochastic</text>
 
-                        <rect x="200" y="92" width="210" height="54" rx="8" fill="var(--surface-elevated)" stroke="#a78bfa" stroke-width="1.6"/>
-                        <text x="305" y="115" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">H_pre · X_l → Layer F</text>
-                        <text x="305" y="131" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Non-negative σ(H̃_pre) weights</text>
+                            <rect x="200" y="92" width="210" height="54" rx="8" fill="var(--surface-elevated)" stroke="#a78bfa" stroke-width="1.6"/>
+                            <text x="305" y="115" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">H_pre · X_l → Layer F</text>
+                            <text x="305" y="131" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Non-negative σ(H̃_pre) weights</text>
 
-                        <rect x="455" y="38" width="180" height="86" rx="10" fill="var(--surface-elevated)" stroke="#f59e0b" stroke-width="1.6"/>
-                        <text x="545" y="68" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="800">Fused Merge Kernel</text>
-                        <text x="545" y="88" text-anchor="middle" fill="var(--text-muted)" font-size="10">H_res·X_l + H_post^T·F</text>
-                        <text x="545" y="105" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Single HBM read/write</text>
+                            <rect x="455" y="38" width="180" height="86" rx="10" fill="var(--surface-elevated)" stroke="#f59e0b" stroke-width="1.6"/>
+                            <text x="545" y="68" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="800">Fused Merge Kernel</text>
+                            <text x="545" y="88" text-anchor="middle" fill="var(--text-muted)" font-size="10">H_res·X_l + H_post^T·F</text>
+                            <text x="545" y="105" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Single HBM read/write</text>
 
-                        <rect x="678" y="42" width="144" height="78" rx="8" fill="var(--surface-elevated)" stroke="#34d399" stroke-width="1.6"/>
-                        <text x="750" y="72" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="800">X_{l+1}</text>
-                        <text x="750" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="10">Spectral norm ≤ 1</text>
-                    </svg>
+                            <rect x="678" y="42" width="144" height="78" rx="8" fill="var(--surface-elevated)" stroke="#34d399" stroke-width="1.6"/>
+                            <text x="750" y="72" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="800">X_{l+1}</text>
+                            <text x="750" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="10">Spectral norm ≤ 1</text>
+                        </svg>
+                    </div>
                     <div class="flow-caption">Projecting H_res onto the Birkhoff polytope via Sinkhorn–Knopp guarantees non-expansive deep signal propagation; kernel fusion eliminates the n× HBM memory-wall penalty.</div>
                 </div>
 
