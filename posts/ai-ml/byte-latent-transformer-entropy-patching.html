@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tokenizer-Free LLMs: Byte Latent Transformer (BLT) &amp; Dynamic Entropy Patching | arman1o1 blog</title>
+    <meta name="description" content="Replacing brittle BPE vocabularies with entropy-driven dynamic byte patching, rolled hash n-gram embeddings, and cross-attention byte-to-patch bridges." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/ai-ml/byte-latent-transformer-entropy-patching.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="Tokenizer-Free LLMs: Byte Latent Transformer (BLT) &amp; Dynamic Entropy Patching">
+    <meta property="og:description" content="Replacing brittle BPE vocabularies with entropy-driven dynamic byte patching, rolled hash n-gram embeddings, and cross-attention byte-to-patch bridges.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/ai-ml/byte-latent-transformer-entropy-patching.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_ai_ml.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-11-30">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Tokenizer-Free LLMs: Byte Latent Transformer (BLT) & Dynamic Entropy Patching", "description": "Replacing brittle BPE vocabularies with entropy-driven dynamic byte patching, rolled hash n-gram embeddings, and cross-attention byte-to-patch bridges.", "image": "https://arman1o1.github.io/images/thumb_ai_ml.webp", "datePublished": "2026-11-30", "dateModified": "2026-11-30", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/ai-ml/byte-latent-transformer-entropy-patching.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/ai-ml/byte-latent-transformer-entropy-patching.html"}}</script>
+
+    <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script>
+      function initMath() {
+        if (window.renderMathInElement && document.body) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: '$$', right: '$$', display: true},
+              {left: '$', right: '$', display: false}
+            ],
+            throwOnError: false
+          });
+        }
+      }
+      document.addEventListener("DOMContentLoaded", initMath);
+    </script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="../physics/index.html" class="nav-link">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">AI/ML</span>
+                    <span class="tag">Byte Latent Transformer</span>
+                    <span class="tag">Tokenizer-Free</span>
+                    <span class="tag">Entropy Patching</span>
+                    <span class="tag">LLM Architecture</span>
+                </div>
+                <h1>Tokenizer-Free LLMs: Byte Latent Transformer (BLT) &amp; Dynamic Entropy Patching</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2026-11-30">November 30, 2026</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 11 min read</span>
+                </div>
+
+                <hr>
+
+
+                <p>Many LLMs start with a fixed subword tokenizer such as BPE. Static vocabularies waste compute equally on predictable suffixes (<code>"ization"</code>) and high-surprise code symbols, break catastrophically on character manipulations, and inflate token counts by $3\times$–$5\times$ on morphologically rich or Indic scripts. Meta's <strong>Byte Latent Transformer (BLT)</strong> (<a href="https://arxiv.org/abs/2412.09871" target="_blank" rel="noopener noreferrer">Pagnoni et al., 2024, arXiv:2412.09871</a>) removes tokenizers entirely by grouping raw UTF-8 bytes into variable-length <strong>dynamic patches</strong> driven by next-byte entropy.</p>
+
+                <hr>
+
+                <h2>1. Entropy-Driven Dynamic Patching</h2>
+                <p>Instead of fixed $k$-byte chunks (which misalign across word boundaries), BLT runs a tiny (~100M-parameter) causal byte-level language model $p_e(x_i \mid x_{\lt i})$ over the raw byte stream and computes the Shannon entropy at every byte position:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Byte Entropy &amp; Dynamic Patch Boundary Rule (<a href="https://arxiv.org/abs/2412.09871" target="_blank" rel="noopener noreferrer">Pagnoni et al., 2024</a>)</div>
+                    $$H(x_i) = -\sum_{v \in \mathcal{V}_{\text{byte}}} p_e\!\left(x_i = v \mid x_{\lt i}\right)\,\log p_e\!\left(x_i = v \mid x_{\lt i}\right)$$
+                    $$\text{Start new patch at } i \iff H(x_i) \gt  \theta_g \quad \lor \quad \big(H(x_i) - H(x_{i-1})\big) \gt  \theta_r$$
+                </div>
+
+                <p>Whenever the byte stream enters a high-uncertainty region – the first letter of a new word, an identifier in Python, or a rare Unicode sequence – entropy spikes past the global threshold $\theta_g$ (or monotonic jump $\theta_r$) and opens a new patch. Inside predictable spans, bytes coalesce into long patches (averaging $4.5$–$8$ bytes per patch), dynamically steering the heavyweight Latent Global Transformer's FLOPs exclusively to hard decisions.</p>
+
+                <div class="flow">
+                    <svg viewBox="0 0 840 165" xmlns="http://www.w3.org/2000/svg" font-family="'Inter', system-ui, sans-serif" role="img" aria-label="Byte Latent Transformer encoder, global latent transformer, and byte decoder">
+                        <rect x="16" y="42" width="155" height="80" rx="8" fill="var(--surface-elevated)" stroke="#e2e8f0" stroke-width="1.5"/>
+                        <text x="93" y="70" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="800">Raw UTF-8 Bytes</text>
+                        <text x="93" y="90" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">+ Hash n-gram emb</text>
+                        <text x="93" y="106" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Entropy patcher H(x_i)</text>
+
+                        <rect x="206" y="34" width="165" height="96" rx="10" fill="var(--surface-elevated)" stroke="#38bdf8" stroke-width="1.6"/>
+                        <text x="288" y="62" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="800">Local Encoder</text>
+                        <text x="288" y="82" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Lightweight byte layers</text>
+                        <text x="288" y="99" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Cross-attn: bytes → P_j</text>
+
+                        <rect x="406" y="24" width="210" height="116" rx="10" fill="var(--surface-elevated)" stroke="#a78bfa" stroke-width="1.8"/>
+                        <text x="511" y="56" text-anchor="middle" fill="#a78bfa" font-size="12" font-weight="800">Latent Transformer</text>
+                        <text x="511" y="78" text-anchor="middle" fill="var(--text-muted)" font-size="10">Heavyweight global model</text>
+                        <text x="511" y="96" text-anchor="middle" fill="var(--text-muted)" font-size="10">Operates ONLY on patches</text>
+                        <text x="511" y="114" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Up to 50% fewer inference FLOPs</text>
+
+                        <rect x="652" y="34" width="170" height="96" rx="10" fill="var(--surface-elevated)" stroke="#34d399" stroke-width="1.6"/>
+                        <text x="737" y="62" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="800">Local Decoder</text>
+                        <text x="737" y="82" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Cross-attn: P_j → bytes</text>
+                        <text x="737" y="99" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Predicts next UTF-8 byte</text>
+                    </svg>
+                    <div class="flow-caption">BLT pushes 90%+ of parameters into the patch-level Latent Transformer while thin byte-level encoder/decoder modules bridge raw bytes via cross-attention.</div>
+                </div>
+
+                <h2>2. Hash $n$-Gram Embeddings &amp; Inference FLOP Scaling</h2>
+                <p>A single byte embedding (256 rows) carries almost no lexical prior. BLT augments each byte representation with <strong>rolled hash $n$-gram embeddings</strong> ($n \in \{3, \dots, 8\}$ mapped modulo a large hash table $V_{\text{hash}}$), giving the lightweight Local Encoder instant morphological context at negligible FLOP cost. Crucially, unlike BPE where vocabulary size is frozen at pretraining, BLT lets you trade off compute vs. patch size at scale: larger patches cut global attention cost quadratically while preserving exact byte-level fidelity.</p>
+
+                <details class="code-card">
+                    <summary><span>💻 Python: Dynamic Byte Entropy Patcher &amp; Cross-Attention Pooling</span><span class="badge-code">PyTorch</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code class="language-python">import torch
+import torch.nn.functional as F
+
+def entropy_patch_boundaries(
+    byte_logits: torch.Tensor,  # [B, T, 256] aligned to the byte being predicted, using only earlier bytes
+    theta_global: float = 1.35,
+    theta_delta: float = 0.65,
+    max_patch_len: int = 12,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Returns boolean mask [B, T] marking start of each dynamic byte patch.&quot;&quot;&quot;
+    probs = F.softmax(byte_logits.float(), dim=-1)
+    H = -(probs * (probs.clamp(min=1e-9)).log()).sum(dim=-1)  # [B, T]
+    dH = F.pad(H[:, 1:] - H[:, :-1], (1, 0), value=0.0)
+    starts = (H &gt; theta_global) | (dH &gt; theta_delta)
+    starts[:, 0] = True
+    # Enforce max_patch_len cap so cross-attention spans stay bounded
+    B, T = starts.shape
+    out = starts.clone()
+    for b in range(B):
+        run = 0
+        for t in range(T):
+            if out[b, t] or run &gt;= max_patch_len:
+                out[b, t] = True
+                run = 1
+            else:
+                run += 1
+    return out</code></pre>
+                    </div>
+                </details>
+
+                <div class="callout callout-warn">
+                    <strong>Training &amp; Batching Footgun:</strong> Because patch lengths vary dynamically per sequence, naive padding wastes compute in the Latent Transformer. Always pack variable-length patches with <strong>FlexAttention / FlashAttention varlen (cu_seqlens)</strong> and cap maximum patch length ($L_{\max} \approx 12$–$16$ bytes) so local encoder/decoder cross-attention masks stay strictly block-diagonal.
+                </div>
+
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+
+    <script>
+    function copyCode(btn) {
+        const pre = btn.closest('.code-card').querySelector('pre');
+        const text = pre.innerText;
+        const onCopied = () => {
+            btn.innerText = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
+        } else { fallbackCopy(text, onCopied); }
+    }
+    function fallbackCopy(text, callback) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); callback(); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+    </script>
+
+</body>
+
+</html>

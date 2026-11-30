@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rayleigh–Bénard Thermal Convection &amp; Boussinesq Plumes | arman1o1 blog</title>
+    <meta name="description" content="Coupling incompressible Navier–Stokes with thermal advection-diffusion under the Boussinesq approximation to trigger convective roll bifurcations and turbulent plumes in the browser." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/physics/rayleigh-benard-convection-boussinesq-webgl.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="Rayleigh–Bénard Thermal Convection &amp; Boussinesq Plumes">
+    <meta property="og:description" content="Coupling incompressible Navier–Stokes with thermal advection-diffusion under the Boussinesq approximation to trigger convective roll bifurcations and turbulent plumes in the browser.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/physics/rayleigh-benard-convection-boussinesq-webgl.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_navier_stokes.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-11-30">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Rayleigh\u2013B\u00e9nard Thermal Convection & Boussinesq Plumes", "description": "Coupling incompressible Navier\u2013Stokes with thermal advection-diffusion under the Boussinesq approximation to trigger convective roll bifurcations and turbulent plumes in the browser.", "image": "https://arman1o1.github.io/images/thumb_navier_stokes.webp", "datePublished": "2026-11-30", "dateModified": "2026-11-30", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/physics/rayleigh-benard-convection-boussinesq-webgl.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/physics/rayleigh-benard-convection-boussinesq-webgl.html"}}</script>
+
+    <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script>
+      function initMath() {
+        if (window.renderMathInElement && document.body) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: '$$', right: '$$', display: true},
+              {left: '$', right: '$', display: false}
+            ],
+            throwOnError: false
+          });
+        }
+      }
+      document.addEventListener("DOMContentLoaded", initMath);
+    </script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
+                <a href="index.html" class="nav-link active">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">Physics</span>
+                    <span class="tag">Fluid Dynamics</span>
+                    <span class="tag">Boussinesq</span>
+                    <span class="tag">Convection</span>
+                    <span class="tag">Simulation</span>
+                </div>
+                <h1>Rayleigh–Bénard Thermal Convection &amp; Boussinesq Plumes</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2026-11-30">November 30, 2026</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 10 min read</span>
+                </div>
+
+                <hr>
+
+
+                <!-- ===== LIVE INTERACTIVE RAYLEIGH-BENARD CONVECTION SOLVER ===== -->
+                <figure style="margin:0 0 .8rem 0">
+                    <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#06080f;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
+                        <canvas id="rb-canvas" style="width:100%;height:100%;display:block;cursor:crosshair"></canvas>
+                        <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.2)">
+                                <button type="button" class="rb-btn" data-v="0" onclick="window.setRBView(0)" style="background:#38bdf8;color:#081018;border:0;border-radius:5px;padding:4px 9px;font-weight:700;cursor:pointer;font-size:11px">Temperature T</button>
+                                <button type="button" class="rb-btn" data-v="1" onclick="window.setRBView(1)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">Vorticity ω</button>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);color:#e2e8f0">
+                                <label style="display:flex;align-items:center;gap:5px;font-size:11px">
+                                    <span>Buoyancy gain:</span>
+                                    <input id="rb-ra" type="range" min="0.0" max="1.8" step="0.05" value="0.95" style="width:80px">
+                                    <span id="rb-raval">0.95</span>
+                                </label>
+                                <button type="button" onclick="window.resetRB()" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:3px 8px;font-weight:600;cursor:pointer;font-size:11px">Reset</button>
+                            </div>
+                        </div>
+                        <div id="rb-hud" style="position:absolute;bottom:10px;left:12px;background:rgba(12,13,18,0.82);backdrop-filter:blur(6px);padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.2);color:#cbd5e1;font-family:monospace;font-size:11px">Hot bottom plate (T=1) · Cold top plate (T=0) · Click/drag to inject thermal plume</div>
+                    </div>
+                    <figcaption style="font-size:.86rem;color:var(--text-muted);margin-top:.55rem">
+                        The slider scales buoyancy in this illustrative 2D solver. In the ideal heated layer, the Rayleigh number controls the onset of convection. Below critical Rayleigh number $Ra_c \approx 1708$, heat conducts linearly; above $Ra_c$, buoyancy overcomes viscosity and spawns convective plumes.
+                    </figcaption>
+                </figure>
+
+                <p>In <a href="real-time-navier-stokes-webgl.html">Solving Navier–Stokes at 60 FPS</a>, our fluid moved only when we stirred it with a mouse. Heat the bottom plate of a fluid layer and cool the top, and the fluid drives <em>itself</em> through a classic pitchfork bifurcation: <strong>Rayleigh–Bénard convection</strong> – the same buoyancy engine behind planetary mantles, solar granulation, and thunderstorm anvils.</p>
+
+                <hr>
+
+                <h2>1. The Oberbeck–Boussinesq Equations &amp; Critical Rayleigh Number</h2>
+                <p>Under the Boussinesq approximation, density variations are ignored everywhere <em>except</em> in the vertical gravity buoyancy term $\alpha g (T - T_0)\hat{\mathbf{y}}$. Coupling this to incompressible Navier–Stokes and a scalar heat equation gives:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Coupled Boussinesq Momentum, Incompressibility &amp; Heat Advection-Diffusion</div>
+                    $$\frac{\partial \mathbf{u}}{\partial t} + (\mathbf{u}\cdot\nabla)\mathbf{u} = -\frac{1}{\rho_0}\nabla p + \nu \nabla^2 \mathbf{u} + \alpha g (T - T_0)\hat{\mathbf{y}}, \qquad \nabla\cdot\mathbf{u} = 0$$
+                    $$\frac{\partial T}{\partial t} + (\mathbf{u}\cdot\nabla)T = \kappa \nabla^2 T, \qquad Ra = \frac{g \alpha \Delta T H^3}{\nu \kappa}, \qquad Pr = \frac{\nu}{\kappa}$$
+                </div>
+
+                <p>The dimensionless <strong>Rayleigh number $Ra$</strong> measures the ratio of buoyant thermal driving to viscous + thermal damping. For no-slip horizontal plates, Chandrasekhar's linear stability analysis proves the conductive linear profile $T(y) = 1 - y/H$ loses stability at $Ra_c \approx 1707.76$, bifurcating into steady counter-rotating rolls; later transitions depend on the fluid and geometry.</p>
+
+                <details class="code-card">
+                    <summary><span>💻 JavaScript: Semi-Lagrangian Advection + Buoyancy + Jacobi Pressure Projection</span><span class="badge-code">JavaScript</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code class="language-javascript">// 1. Inject Boussinesq buoyancy force proportional to (T - T_ambient)
+for (let i = 0; i &lt; N; i++) {
+    vy[i] -= dt * buoyancyGain * (temp[i] - 0.5); // canvas y points down
+}
+// 2. Enforce Dirichlet thermal plates: T(bottom)=1.0, T(top)=0.0
+for (let x = 0; x &lt; NX; x++) {
+    temp[x] = 0.0;                  // cold top plate
+    temp[(NY - 1) * NX + x] = 1.0;  // hot bottom plate
+}
+// 3. Helmholtz-Hodge projection removes divergence: u &lt;- u - grad(p)</code></pre>
+                    </div>
+                </details>
+
+                <div class="callout callout-warn">
+                    <strong>Boundary Condition Footgun:</strong> If you apply periodic wrap-around in $y$ instead of no-slip walls ($u_y = 0$ at $y=0, H$), hot fluid will wrap straight from the ceiling back to the floor and destroy the convective rolls. Keep $x$ periodic (infinite channel) and clamp $u_y = 0$ on both horizontal plates on every Jacobi pressure iteration.
+                </div>
+
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+
+    <script>
+    (function() {
+        const canvas = document.getElementById('rb-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const NX = 144, NY = 81, N = NX * NY;
+        let vx = new Float32Array(N), vy = new Float32Array(N);
+        let vx2 = new Float32Array(N), vy2 = new Float32Array(N);
+        let temp = new Float32Array(N), temp2 = new Float32Array(N);
+        let div = new Float32Array(N), prs = new Float32Array(N), prs2 = new Float32Array(N);
+        let view = 0, raGain = 0.95, down = false, px = 0, py = 0;
+
+        window.setRBView = function(v) {
+            view = v;
+            document.querySelectorAll('.rb-btn').forEach(b => {
+                const a = Number(b.dataset.v) === v;
+                b.style.background = a ? '#38bdf8' : '#1e293b';
+                b.style.color = a ? '#081018' : '#e2e8f0';
+                b.style.border = a ? '0' : '1px solid #475569';
+            });
+        };
+
+        window.resetRB = function() {
+            vx.fill(0); vy.fill(0); prs.fill(0);
+            for (let y = 0; y < NY; y++) {
+                const base = y / (NY - 1);
+                for (let x = 0; x < NX; x++) {
+                    temp[y * NX + x] = Math.max(0, Math.min(1, base + (Math.random() - 0.5) * 0.14));
+                }
+            }
+        };
+        window.resetRB();
+
+        const raEl = document.getElementById('rb-ra');
+        if (raEl) raEl.addEventListener('input', () => {
+            raGain = parseFloat(raEl.value);
+            const v = document.getElementById('rb-raval');
+            if (v) v.textContent = raGain.toFixed(2);
+        });
+
+        function setPtr(e) {
+            const r = canvas.getBoundingClientRect();
+            px = Math.floor(((e.clientX - r.left) / r.width) * NX);
+            py = Math.floor(((e.clientY - r.top) / r.height) * NY);
+        }
+        canvas.addEventListener('pointerdown', e => { down = true; setPtr(e); });
+        window.addEventListener('pointerup', () => { down = false; });
+        canvas.addEventListener('pointermove', e => { if (down) setPtr(e); });
+
+        function sample(arr, x, y) {
+            x = ((x % NX) + NX) % NX;
+            y = Math.max(0, Math.min(NY - 1.001, y));
+            const x0 = Math.floor(x), y0 = Math.floor(y);
+            const x1 = (x0 + 1) % NX, y1 = Math.min(NY - 1, y0 + 1);
+            const tx = x - x0, ty = y - y0;
+            const a = arr[y0 * NX + x0] * (1 - tx) + arr[y0 * NX + x1] * tx;
+            const b = arr[y1 * NX + x0] * (1 - tx) + arr[y1 * NX + x1] * tx;
+            return a * (1 - ty) + b * ty;
+        }
+
+        const off = document.createElement('canvas');
+        off.width = NX; off.height = NY;
+        const octx = off.getContext('2d');
+        const img = octx.createImageData(NX, NY);
+
+        function step() {
+            const dt = 0.25;
+            if (down) {
+                for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+                    const yy = Math.max(1, Math.min(NY - 2, py + dy));
+                    const xx = ((px + dx) % NX + NX) % NX;
+                    temp[yy * NX + xx] = 1.0;
+                    vy[yy * NX + xx] -= 0.4;
+                }
+            }
+            for (let i = NX; i < N - NX; i++) vy[i] -= dt * raGain * 0.22 * (temp[i] - 0.5);
+
+            // Advect velocity & temperature
+            for (let y = 1; y < NY - 1; y++) {
+                for (let x = 0; x < NX; x++) {
+                    const i = y * NX + x;
+                    const sx = x - dt * vx[i], sy = y - dt * vy[i];
+                    vx2[i] = sample(vx, sx, sy) * 0.992;
+                    vy2[i] = sample(vy, sx, sy) * 0.992;
+                    temp2[i] = sample(temp, sx, sy);
+                }
+            }
+            temp2.fill(0, 0, NX);
+            temp2.fill(1, (NY - 1) * NX);
+            // Thermal diffusion + Dirichlet hot/cold plates
+            for (let y = 1; y < NY - 1; y++) {
+                for (let x = 0; x < NX; x++) {
+                    const i = y * NX + x;
+                    const l = y * NX + ((x - 1 + NX) % NX), r = y * NX + ((x + 1) % NX);
+                    const lap = temp2[l] + temp2[r] + temp2[(y-1)*NX+x] + temp2[(y+1)*NX+x] - 4 * temp2[i];
+                    temp[i] = Math.max(0, Math.min(1, temp2[i] + 0.045 * lap));
+                }
+            }
+            for (let x = 0; x < NX; x++) {
+                temp[x] = 0.0; temp[(NY-1)*NX + x] = 1.0;
+                vx2[x] = vx2[(NY-1)*NX + x] = 0;
+                vy2[x] = vy2[(NY-1)*NX + x] = 0;
+            }
+            // Pressure projection
+            for (let y = 1; y < NY - 1; y++) {
+                for (let x = 0; x < NX; x++) {
+                    const i = y * NX + x;
+                    const l = y * NX + ((x - 1 + NX) % NX), r = y * NX + ((x + 1) % NX);
+                    div[i] = -0.5 * ((vx2[r] - vx2[l]) + (vy2[(y+1)*NX+x] - vy2[(y-1)*NX+x]));
+                }
+            }
+            for (let it = 0; it < 16; it++) {
+                for (let y = 1; y < NY - 1; y++) {
+                    for (let x = 0; x < NX; x++) {
+                        const i = y * NX + x;
+                        const l = y * NX + ((x - 1 + NX) % NX), r = y * NX + ((x + 1) % NX);
+                        prs2[i] = 0.25 * (div[i] + prs[l] + prs[r] + prs[(y-1)*NX+x] + prs[(y+1)*NX+x]);
+                    }
+                }
+                for (let x = 0; x < NX; x++) { prs2[x] = prs2[NX + x]; prs2[(NY-1)*NX+x] = prs2[(NY-2)*NX+x]; }
+                let t = prs; prs = prs2; prs2 = t;
+            }
+            for (let y = 1; y < NY - 1; y++) {
+                for (let x = 0; x < NX; x++) {
+                    const i = y * NX + x;
+                    const l = y * NX + ((x - 1 + NX) % NX), r = y * NX + ((x + 1) % NX);
+                    vx[i] = vx2[i] - 0.5 * (prs[r] - prs[l]);
+                    vy[i] = vy2[i] - 0.5 * (prs[(y+1)*NX+x] - prs[(y-1)*NX+x]);
+                }
+            }
+        }
+
+        function render() {
+            step(); step();
+            const d = img.data;
+            for (let y = 0; y < NY; y++) {
+                for (let x = 0; x < NX; x++) {
+                    const i = y * NX + x;
+                    let R, G, B;
+                    if (view === 0) {
+                        const t = temp[i];
+                        // Inferno-like thermal colormap: deep navy -> magenta -> amber -> white-hot
+                        R = Math.min(255, Math.max(0, 255 * Math.pow(t, 0.72) * 1.15));
+                        G = Math.min(255, Math.max(0, 255 * Math.pow(Math.max(0, t - 0.25) / 0.75, 1.35)));
+                        B = Math.min(255, Math.max(0, 255 * (0.28 + 0.55 * Math.sin(t * Math.PI) - 0.35 * t)));
+                    } else {
+                        const l = y * NX + ((x - 1 + NX) % NX), r = y * NX + ((x + 1) % NX);
+                        const u = Math.max(0, y-1)*NX+x, dn = Math.min(NY-1, y+1)*NX+x;
+                        const w = (vy[r] - vy[l]) - (vx[dn] - vx[u]);
+                        R = 20 + Math.max(0, w) * 320;
+                        G = 25 + Math.abs(w) * 110;
+                        B = 35 + Math.max(0, -w) * 320;
+                    }
+                    const p = i * 4;
+                    d[p] = Math.min(255, R); d[p+1] = Math.min(255, G); d[p+2] = Math.min(255, B); d[p+3] = 255;
+                }
+            }
+            octx.putImageData(img, 0, 0);
+            if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
+                canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight;
+            }
+            ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+            requestAnimationFrame(render);
+        }
+        requestAnimationFrame(render);
+    })();
+    </script>
+
+    <script>
+    function copyCode(btn) {
+        const pre = btn.closest('.code-card').querySelector('pre');
+        const text = pre.innerText;
+        const onCopied = () => {
+            btn.innerText = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
+        } else { fallbackCopy(text, onCopied); }
+    }
+    function fallbackCopy(text, callback) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); callback(); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+    </script>
+
+</body>
+
+</html>

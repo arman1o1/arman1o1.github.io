@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miller’s Planet in WebGL2: Shallow-Water Tidal Bores &amp; Near-Extremal Kerr Time Dilation | arman1o1 blog</title>
+    <meta name="description" content="Simulating Interstellar&#x27;s Miller&#x27;s Planet in real-time WebGL2: ray-marched traveling wave profiles beneath Gargantua with a live Boyer–Lindquist Kerr ISCO clock." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/physics/millers-planet-tidal-bore-time-dilation-webgl.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="Miller’s Planet in WebGL2: Shallow-Water Tidal Bores &amp; Near-Extremal Kerr Time Dilation">
+    <meta property="og:description" content="Simulating Interstellar&#x27;s Miller&#x27;s Planet in real-time WebGL2: ray-marched traveling wave profiles beneath Gargantua with a live Boyer–Lindquist Kerr ISCO clock.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/physics/millers-planet-tidal-bore-time-dilation-webgl.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_kerr_blackhole.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-11-30">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Miller\u2019s Planet in WebGL2: Shallow-Water Tidal Bores & Near-Extremal Kerr Time Dilation", "description": "Simulating Interstellar's Miller's Planet in real-time WebGL2: ray-marched traveling wave profiles beneath Gargantua with a live Boyer\u2013Lindquist Kerr ISCO clock.", "image": "https://arman1o1.github.io/images/thumb_kerr_blackhole.webp", "datePublished": "2026-11-30", "dateModified": "2026-11-30", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/physics/millers-planet-tidal-bore-time-dilation-webgl.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/physics/millers-planet-tidal-bore-time-dilation-webgl.html"}}</script>
+
+    <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script>
+      function initMath() {
+        if (window.renderMathInElement && document.body) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: '$$', right: '$$', display: true},
+              {left: '$', right: '$', display: false}
+            ],
+            throwOnError: false
+          });
+        }
+      }
+      document.addEventListener("DOMContentLoaded", initMath);
+    </script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
+                <a href="index.html" class="nav-link active">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">Physics</span>
+                    <span class="tag">Astrophysics</span>
+                    <span class="tag">Kerr Black Hole</span>
+                    <span class="tag">Fluid Dynamics</span>
+                    <span class="tag">WebGL2</span>
+                    <span class="tag">Interstellar</span>
+                </div>
+                <h1>Miller’s Planet in WebGL2: Shallow-Water Tidal Bores &amp; Near-Extremal Kerr Time Dilation</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2026-11-30">November 30, 2026</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 10 min read</span>
+                </div>
+
+                <hr>
+
+
+                <!-- ===== LIVE INTERACTIVE MILLER'S PLANET TIDAL BORE & TIME DILATION ===== -->
+                <figure style="margin:0 0 .8rem 0">
+                    <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#06080f;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
+                        <canvas id="miller-canvas" style="width:100%;height:100%;display:block"></canvas>
+                        <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);color:#e2e8f0">
+                                <label style="display:flex;align-items:center;gap:5px;font-size:11px">
+                                    <span>Kerr Spin a/M:</span>
+                                    <input id="mil-spin" type="range" min="0.80" max="0.9999" step="0.0001" value="0.998" style="width:76px">
+                                    <span id="mil-sval">0.998</span>
+                                </label>
+                                <label style="display:flex;align-items:center;gap:5px;font-size:11px">
+                                    <span>Wave Height:</span>
+                                    <input id="mil-amp" type="range" min="0.4" max="1.6" step="0.05" value="1.05" style="width:68px">
+                                </label>
+                            </div>
+                            <div id="mil-clock" style="pointer-events:auto;background:rgba(12,13,18,0.86);backdrop-filter:blur(8px);padding:6px 12px;border-radius:8px;border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-family:monospace;font-size:11px;font-weight:700">
+                                Miller: 00:00.0 | Earth: 0.00 yrs (1 hr ≈ 7.0 yrs)
+                            </div>
+                        </div>
+                        <div id="mil-hud" style="position:absolute;bottom:10px;left:12px;background:rgba(12,13,18,0.82);backdrop-filter:blur(6px);padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.2);color:#cbd5e1;font-family:monospace;font-size:11px">Shallow-water tidal bore soliton beneath Gargantua · Near-extremal Kerr ISCO</div>
+                    </div>
+                    <figcaption style="font-size:.86rem;color:var(--text-muted);margin-top:.55rem">
+                        Real-time WebGL2 ray-marched shallow-water tidal bore under Gargantua's gravitationally lensed accretion halo, coupled to a live Boyer–Lindquist relativistic clock ($d\tau / dt$) at the prograde ISCO.
+                    </figcaption>
+                </figure>
+
+                <p>After ray-tracing <a href="spinning-up-gargantua-kerr-black-hole.html">Gargantua's Kerr shadow</a> and <a href="does-the-totem-fall-inception-top.html">Inception's spinning top</a>, there is one iconic Christopher Nolan set-piece left to simulate: <strong>Miller's Planet</strong> – an ocean world hovering so close to Gargantua's event horizon that <strong>1 hour on the surface equals 7 years on Earth</strong> ($\gamma \approx 61{,}320$), swept by 1.2-kilometer tidal waves.</p>
+
+                <hr>
+
+                <h2>1. Surviving at $1\text{ hr} = 7\text{ yrs}$: Near-Extremal Kerr ISCO</h2>
+                <p>Around a non-spinning Schwarzschild black hole ($a = 0$), the innermost stable circular orbit (ISCO) sits at $r_{\text{ISCO}} = 6M$, where the maximum gravitational + orbital time dilation is only $dt/d\tau = \sqrt{2} \approx 1.41$. To achieve $dt/d\tau \approx 61{,}320$ without plunging into the horizon, Gargantua must spin at near-extremal Kerr angular momentum $a/M \approx 1 - 1.3\times 10^{-14}$ so the prograde ISCO hugs $r \to M$:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Kerr Circular-Orbit Time Dilation &amp; Shallow-Water Tidal Bore</div>
+                    $$\frac{dt}{d\tau} = \frac{r^{3/2} + a\sqrt{M}}{\sqrt{r^3 - 3Mr^2 + 2a\sqrt{M}\,r^{3/2}}}, \qquad \frac{\partial h}{\partial t} + \frac{\partial (h u)}{\partial x} = 0, \qquad c_{\text{bore}} = \sqrt{g h_0}$$
+                </div>
+
+                <h2>2. Why the Waves Are Soliton Bores, Not Wind Swells</h2>
+                <p>Miller's Planet is nearly tidally locked to Gargantua, rocking gently (librating) in the black hole's immense tidal gradient $\Delta F \propto 2GM R_p / r^3$. That periodic rocking sloshes a thin global ocean ($h_0 \sim 0.5\text{ m}$ between crests) into a steep, nonlinear <strong>shallow-water tidal bore</strong> governed by the Saint-Venant / KdV equations – where the crest travels faster than the trough ($c = \sqrt{gh}$) until steepening balances dispersion into a towering moving wall of water.</p>
+
+                <details class="code-card">
+                    <summary><span>💻 GLSL: Asymmetric Tidal Bore Profile &amp; Ray-Marched Water Surface</span><span class="badge-code">GLSL</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code class="language-glsl">// Asymmetric sech^2 solitary tidal bore + Gerstner micro-chop
+float boreHeight(vec2 xz, float time, float amp) {
+    float phase = xz.y * 0.24 - time * 0.55;
+    float waveDist = mod(phase + 3.5, 7.0) - 3.5;
+    // Steep leading face, gentler trailing slope (nonlinear shallow-water shock)
+    float skew = waveDist &lt; 0.0 ? 2.1 : 0.85;
+    float crest = amp * 2.4 / pow(cosh(waveDist * skew), 2.0);
+    float chop = 0.04 * sin(xz.x * 2.3 + time * 2.1) * cos(xz.y * 1.9 - time * 1.5);
+    return crest + chop;
+}</code></pre>
+                    </div>
+                </details>
+
+                <div class="callout callout-warn">
+                    <strong>Astrophysics Reality Check:</strong> At $a/M = 1 - 10^{-14}$, Thorne's Thorne-limit bound for thin-disk accretion ($a/M \le 0.998$) is exceeded – which is why our slider caps at $0.9999$ while showing how rapidly $dt/d\tau$ diverges as $a \to M$ and $r_{\text{ISCO}} \to M$.
+                </div>
+
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+
+    <script>
+    (function() {
+        const canvas = document.getElementById('miller-canvas');
+        if (!canvas) return;
+        const gl = canvas.getContext('webgl2');
+        function showError(message) {
+            const status = document.createElement('p');
+            status.setAttribute('role', 'status');
+            status.textContent = message;
+            canvas.closest('figure').prepend(status);
+        }
+        if (!gl) {
+            showError('This interactive demo requires WebGL 2.');
+            return;
+        }
+        canvas.addEventListener('webglcontextlost', () => showError('Graphics context lost. Reload to restart the demo.'));
+
+        let spin = 0.998, amp = 1.05;
+        let millerSec = 0, earthDays = 0;
+
+        function kerrDilation(a) {
+            const z1 = 1 + Math.cbrt(1 - a*a) * (Math.cbrt(1 + a) + Math.cbrt(1 - a));
+            const z2 = Math.sqrt(3*a*a + z1*z1);
+            const rIsco = 3 + z2 - Math.sqrt((3 - z1)*(3 + z1 + 2*z2));
+            const r = Math.max(1.0001, rIsco * 1.002);
+            const denom = Math.sqrt(Math.max(1e-7, r*r*r - 3*r*r + 2*a*Math.pow(r, 1.5)));
+            return (Math.pow(r, 1.5) + a) / denom;
+        }
+
+        const spEl = document.getElementById('mil-spin');
+        const amEl = document.getElementById('mil-amp');
+        if (spEl) spEl.addEventListener('input', () => {
+            spin = parseFloat(spEl.value);
+            const v = document.getElementById('mil-sval');
+            if (v) v.textContent = spin.toFixed(4);
+        });
+        if (amEl) amEl.addEventListener('input', () => { amp = parseFloat(amEl.value); });
+
+        const vs = `#version 300 es
+        const vec2 P[3] = vec2[](vec2(-1.,-1.), vec2(3.,-1.), vec2(-1.,3.));
+        void main(){ gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
+
+        const fs = `#version 300 es
+        precision highp float;
+        uniform vec2 u_res;
+        uniform float u_time, u_amp, u_spin;
+        out vec4 fragColor;
+
+        float boreH(vec2 p) {
+            float z = p.y - u_time * 1.35;
+            float w = mod(z + 6.0, 12.0) - 6.0;
+            float skew = w < 0.0 ? 1.55 : 0.65;
+            float crest = u_amp * 2.1 / pow(cosh(w * skew), 2.0);
+            float rip = 0.035 * sin(p.x * 2.6 + u_time * 2.2) * cos(p.y * 2.1 - u_time * 1.4)
+                      + 0.018 * sin(p.x * 6.4 - u_time * 3.1);
+            return crest + rip;
+        }
+
+        vec3 skyColor(vec3 rd) {
+            vec3 sky = mix(vec3(0.45, 0.56, 0.64), vec3(0.06, 0.09, 0.16), pow(max(rd.y, 0.0), 0.55));
+            // Gargantua shadow + gravitationally lensed accretion ring in the sky
+            vec2 gPos = vec2(0.28, 0.34);
+            vec2 d = rd.xy - gPos;
+            float r = length(d);
+            float halo = exp(-pow(abs(r - 0.16) * 26.0, 2.0)) * 1.6 + exp(-pow(abs(d.y) * 5.2, 2.0)) * exp(-abs(d.x) * 3.2) * 0.9;
+            float shadow = smoothstep(0.115, 0.128, r);
+            vec3 ringCol = vec3(1.0, 0.78, 0.45) * (0.7 + 0.5 * u_spin);
+            return sky * shadow + ringCol * halo;
+        }
+
+        void main() {
+            vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
+            vec3 ro = vec3(0.0, 1.45, -4.5);
+            vec3 rd = normalize(vec3(uv.x, uv.y - 0.05, 1.35));
+
+            float t = 0.2;
+            bool hit = false;
+            vec3 p = ro;
+            for (int i = 0; i < 84; i++) {
+                p = ro + rd * t;
+                float h = p.y - boreH(p.xz);
+                if (h < 0.01) { hit = true; break; }
+                t += clamp(h * 0.55, 0.04, 0.65);
+                if (t > 28.0) break;
+            }
+
+            vec3 sky = skyColor(rd);
+            if (!hit) { fragColor = vec4(sky, 1.0); return; }
+
+            float e = 0.03;
+            float hc = boreH(p.xz);
+            vec3 n = normalize(vec3(hc - boreH(p.xz + vec2(e,0)), e, hc - boreH(p.xz + vec2(0,e))));
+            float fres = pow(1.0 - max(dot(n, -rd), 0.0), 4.0);
+            vec3 refl = skyColor(reflect(rd, n));
+            vec3 water = mix(vec3(0.03, 0.09, 0.14), refl, clamp(0.18 + 0.82 * fres, 0.0, 1.0));
+            float foam = smoothstep(u_amp * 1.45, u_amp * 2.0, hc);
+            water = mix(water, vec3(0.84, 0.90, 0.94), foam * 0.72);
+            float fog = exp(-0.045 * t);
+            fragColor = vec4(mix(vec3(0.42, 0.52, 0.60), water, fog), 1.0);
+        }`;
+
+        function compile(type, src) {
+            const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+            if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+                showError(gl.getShaderInfoLog(s));
+                gl.deleteShader(s);
+                return null;
+            }
+            return s;
+        }
+        const prog = gl.createProgram();
+        const vertex = compile(gl.VERTEX_SHADER, vs), fragment = compile(gl.FRAGMENT_SHADER, fs);
+        if (!vertex || !fragment) return;
+        gl.attachShader(prog, vertex);
+        gl.attachShader(prog, fragment);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            showError(gl.getProgramInfoLog(prog));
+            return;
+        }
+
+        const uRes = gl.getUniformLocation(prog, 'u_res');
+        const uTime = gl.getUniformLocation(prog, 'u_time');
+        const uAmp = gl.getUniformLocation(prog, 'u_amp');
+        const uSpin = gl.getUniformLocation(prog, 'u_spin');
+        const clkEl = document.getElementById('mil-clock');
+
+        let last = performance.now(), t0 = last;
+        function frame(now) {
+            if (gl.isContextLost()) return;
+            const dt = (now - last) * 0.001; last = now;
+            const gamma = kerrDilation(spin);
+            millerSec += dt;
+            earthDays += (dt * gamma) / 86400.0;
+            if (clkEl) {
+                const mm = String(Math.floor(millerSec / 60)).padStart(2, '0');
+                const ss = (millerSec % 60).toFixed(1).padStart(4, '0');
+                clkEl.textContent = `Miller: ${mm}:${ss} | Earth: +${earthDays.toFixed(3)} days (γ = ${gamma.toFixed(1)}×)`;
+            }
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+            const w = Math.floor(canvas.clientWidth * dpr), h = Math.floor(canvas.clientHeight * dpr);
+            if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+            gl.viewport(0, 0, w, h);
+            gl.useProgram(prog);
+            gl.uniform2f(uRes, w, h);
+            gl.uniform1f(uTime, (now - t0) * 0.001);
+            gl.uniform1f(uAmp, amp);
+            gl.uniform1f(uSpin, spin);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+    })();
+    </script>
+
+    <script>
+    function copyCode(btn) {
+        const pre = btn.closest('.code-card').querySelector('pre');
+        const text = pre.innerText;
+        const onCopied = () => {
+            btn.innerText = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
+        } else { fallbackCopy(text, onCopied); }
+    }
+    function fallbackCopy(text, callback) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); callback(); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+    </script>
+
+</body>
+
+</html>

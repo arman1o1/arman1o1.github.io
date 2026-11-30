@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ray-Marching Non-Euclidean Thurston Geometries (H³, Nil &amp; S³) in WebGL2 | arman1o1 blog</title>
+    <meta name="description" content="Interactive WebGL2 lattice with ray paths inspired by three curved geometries: hyperbolic H³ exponential falloff, Heisenberg Nil helical light rays, and S³ antipodal refocusing." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/physics/ray-marching-thurston-geometries-webgl.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="Ray-Marching Non-Euclidean Thurston Geometries (H³, Nil &amp; S³) in WebGL2">
+    <meta property="og:description" content="Interactive WebGL2 lattice with ray paths inspired by three curved geometries: hyperbolic H³ exponential falloff, Heisenberg Nil helical light rays, and S³ antipodal refocusing.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/physics/ray-marching-thurston-geometries-webgl.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_wormhole.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-11-30">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Ray-Marching Non-Euclidean Thurston Geometries (H\u00b3, Nil & S\u00b3) in WebGL2", "description": "Interactive WebGL2 lattice with ray paths inspired by three curved geometries: hyperbolic H\u00b3 exponential falloff, Heisenberg Nil helical light rays, and S\u00b3 antipodal refocusing.", "image": "https://arman1o1.github.io/images/thumb_wormhole.webp", "datePublished": "2026-11-30", "dateModified": "2026-11-30", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/physics/ray-marching-thurston-geometries-webgl.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/physics/ray-marching-thurston-geometries-webgl.html"}}</script>
+
+    <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script>
+      function initMath() {
+        if (window.renderMathInElement && document.body) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: '$$', right: '$$', display: true},
+              {left: '$', right: '$', display: false}
+            ],
+            throwOnError: false
+          });
+        }
+      }
+      document.addEventListener("DOMContentLoaded", initMath);
+    </script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
+                <a href="index.html" class="nav-link active">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">Physics</span>
+                    <span class="tag">WebGL2</span>
+                    <span class="tag">GLSL</span>
+                    <span class="tag">Non-Euclidean</span>
+                    <span class="tag">Differential Geometry</span>
+                </div>
+                <h1>Ray-Marching Non-Euclidean Thurston Geometries (H³, Nil &amp; S³) in WebGL2</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2026-11-30">November 30, 2026</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 11 min read</span>
+                </div>
+
+                <hr>
+
+
+                <!-- ===== LIVE INTERACTIVE NON-EUCLIDEAN THURSTON GEOMETRY RAY-MARCHER ===== -->
+                <figure style="margin:0 0 .8rem 0">
+                    <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#06080f;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
+                        <canvas id="thurston-canvas" style="width:100%;height:100%;display:block;cursor:grab"></canvas>
+                        <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.2)">
+                                <button type="button" class="th-btn" data-g="0" onclick="window.setThurston(0)" style="background:#38bdf8;color:#081018;border:0;border-radius:5px;padding:4px 9px;font-weight:700;cursor:pointer;font-size:11px">H³ Hyperbolic</button>
+                                <button type="button" class="th-btn" data-g="1" onclick="window.setThurston(1)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">Nil (Heisenberg)</button>
+                                <button type="button" class="th-btn" data-g="2" onclick="window.setThurston(2)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">S³ 3-Sphere</button>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);color:#e2e8f0">
+                                <label style="display:flex;align-items:center;gap:5px;font-size:11px">
+                                    <span>Curvature κ:</span>
+                                    <input id="th-curv" type="range" min="0.2" max="1.6" step="0.05" value="1.0" style="width:74px">
+                                    <span id="th-cval">1.00</span>
+                                </label>
+                                <label style="display:flex;align-items:center;gap:5px;font-size:11px">
+                                    <span>Speed:</span>
+                                    <input id="th-speed" type="range" min="0.0" max="1.5" step="0.05" value="0.55" style="width:66px">
+                                </label>
+                            </div>
+                        </div>
+                        <div id="th-hud" style="position:absolute;bottom:10px;left:12px;background:rgba(12,13,18,0.82);backdrop-filter:blur(6px);padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.2);color:#cbd5e1;font-family:monospace;font-size:11px">H³ Hyperbolic · Geodesic sphere area ~ sinh²(r) · Drag to look around</div>
+                    </div>
+                    <figcaption style="font-size:.86rem;color:var(--text-muted);margin-top:.55rem">
+                        The demo uses stylized ray paths in a Euclidean lattice to illustrate three geometries. The intrinsic models discussed below are hyperbolic $\mathbb{H}^3$ (exponential light falloff), twisted $\mathrm{Nil}$ (helical light rays), and spherical $S^3$ (antipodal refocusing).
+                    </figcaption>
+                </figure>
+
+                <p>In <a href="rendering-a-black-hole.html">Rendering Gargantua</a> and <a href="traversable-wormhole-ray-tracer.html">Through the Wormhole</a>, we bent light rays around localized gravitational wells inside asymptotically flat spacetime. What happens when the <em>entire 3-manifold</em> is intrinsically curved everywhere – with no flat infinity at all? Following <a href="https://arxiv.org/abs/2010.15801" target="_blank" rel="noopener noreferrer">Coulon, Matsumoto, Segerman, &amp; Trettel (2020, arXiv:2010.15801)</a>, we can ray-march inside <strong>Thurston's eight homogeneous 3-geometries</strong> directly in a WebGL2 fragment shader.</p>
+
+                <hr>
+
+                <h2>1. Geodesic Flows &amp; Non-Euclidean Light Attenuation</h2>
+                <p>In Euclidean $\mathbb{E}^3$, a sphere of radius $r$ has surface area $4\pi r^2$, producing the familiar $1/r^2$ inverse-square lighting law. In curved homogeneous spaces, geodesic sphere area changes dramatically – and so does how light fades with distance:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Geodesic Equations &amp; Intrinsic Light Falloff (<a href="https://arxiv.org/abs/2010.15801" target="_blank" rel="noopener noreferrer">Coulon et al., 2020</a>)</div>
+                    $$\mathbb{H}^3 \text{ (Minkowski hyperboloid):}\quad \gamma(t) = \cosh(t)\,\mathbf{p} + \sinh(t)\,\mathbf{v}, \qquad I(r) \propto \frac{1}{\sinh^2(\kappa r)}$$
+                    $$S^3 \text{ (Unit 3-sphere):}\quad \gamma(t) = \cos(t)\,\mathbf{p} + \sin(t)\,\mathbf{v}, \qquad I(r) \propto \frac{1}{\sin^2(\kappa r)}$$
+                    $$\mathrm{Nil}\text{ (Heisenberg metric):}\quad ds^2 = dx^2 + dy^2 + \left(dz - \frac{1}{2}(x\,dy - y\,dx)\right)^2$$
+                </div>
+
+                <p>In $\mathbb{H}^3$, parallel rays diverge exponentially so distant corridors shrink and darken far faster than in flat space. In $S^3$, rays reconverge at the antipode $\kappa r = \pi$, making objects appear larger again beyond the equator! And in $\mathrm{Nil}$, light travels along <strong>circular helices</strong> whose pitch depends on the vertical launch angle $\cos\phi$ – straight vertical lines twist into barber-pole spirals.</p>
+
+                <details class="code-card">
+                    <summary><span>💻 GLSL: Illustrative Ray Paths for Three Geometries</span><span class="badge-code">GLSL</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code class="language-glsl">// Stylized ray position in the Euclidean display lattice
+vec3 stepGeodesic(vec3 p0, vec3 d0, float t, int geom, float k) {
+    if (geom == 0) {
+        // Hyperbolic H^3: exponential radial expansion warps lattice coordinates
+        float r = sinh(k * t) / max(k, 1e-4);
+        vec3 p = p0 + d0 * r;
+        float warp = 1.0 / (1.0 + 0.18 * k * k * dot(p.xy, p.xy));
+        return vec3(p.xy * warp, p.z);
+    } else if (geom == 1) {
+        // Rotate the horizontal displacement to suggest twisting rays
+        float w = k * (d0.z + 0.35);
+        float c = cos(w * t), s = sin(w * t);
+        mat2 R = mat2(c, -s, s, c);
+        vec2 xy = p0.xy + R * (d0.xy * t);
+        float z = p0.z + d0.z * t + 0.5 * k * (xy.x * d0.y - xy.y * d0.x) * t;
+        return vec3(xy, z);
+    } else {
+        // S^3: periodic geodesics wrap around the 3-sphere
+        float s = sin(k * t) / max(k, 1e-4);
+        return p0 + d0 * s;
+    }
+}</code></pre>
+                    </div>
+                </details>
+
+                <div class="callout callout-warn">
+                    <strong>Ray-Marching Footgun (Teleportation &amp; Floating-Point Drift):</strong> In $\mathbb{H}^3$, coordinates on the hyperboloid $\langle \mathbf{p}, \mathbf{p} \rangle_L = -1$ grow as $e^t$ – after marching just $t \approx 15$ units, 32-bit floats lose all mantissa precision! Production hyperbolic renderers fold rays back into the fundamental Dirichlet domain after every step using exact group isometries (boost matrices) and re-normalize $\langle \mathbf{p}, \mathbf{p} \rangle_L = -1$.
+                </div>
+
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+
+    <script>
+    (function() {
+        const canvas = document.getElementById('thurston-canvas');
+        if (!canvas) return;
+        const gl = canvas.getContext('webgl2');
+        function showError(message) {
+            const status = document.createElement('p');
+            status.setAttribute('role', 'status');
+            status.textContent = message;
+            canvas.closest('figure').prepend(status);
+        }
+        if (!gl) {
+            showError('This interactive demo requires WebGL 2.');
+            return;
+        }
+        canvas.addEventListener('webglcontextlost', () => showError('Graphics context lost. Reload to restart the demo.'));
+
+        let geom = 0, curv = 1.0, speed = 0.55;
+        let yaw = 0.3, pitch = 0.1, dragging = false, lx = 0, ly = 0;
+
+        window.setThurston = function(g) {
+            geom = g;
+            document.querySelectorAll('.th-btn').forEach(b => {
+                const active = Number(b.dataset.g) === g;
+                b.style.background = active ? '#38bdf8' : '#1e293b';
+                b.style.color = active ? '#081018' : '#e2e8f0';
+                b.style.border = active ? '0' : '1px solid #475569';
+            });
+            const labels = [
+                'H³ Hyperbolic · Geodesic sphere area ~ sinh²(r) · Drag to look around',
+                'Nil (Heisenberg) · Helical light rays twist vertical lattice pillars · Drag to look around',
+                'S³ 3-Sphere · Closed geodesics refocus at the antipode · Drag to look around'
+            ];
+            const hud = document.getElementById('th-hud');
+            if (hud) hud.textContent = labels[g];
+        };
+
+        const cEl = document.getElementById('th-curv');
+        const sEl = document.getElementById('th-speed');
+        if (cEl) cEl.addEventListener('input', () => {
+            curv = parseFloat(cEl.value);
+            const v = document.getElementById('th-cval');
+            if (v) v.textContent = curv.toFixed(2);
+        });
+        if (sEl) sEl.addEventListener('input', () => { speed = parseFloat(sEl.value); });
+
+        canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.style.cursor = 'grabbing'; });
+        window.addEventListener('pointerup', () => { dragging = false; canvas.style.cursor = 'grab'; });
+        window.addEventListener('pointermove', e => {
+            if (!dragging) return;
+            yaw += (e.clientX - lx) * 0.005;
+            pitch = Math.max(-1.1, Math.min(1.1, pitch + (e.clientY - ly) * 0.005));
+            lx = e.clientX; ly = e.clientY;
+        });
+
+        const vs = `#version 300 es
+        const vec2 P[3] = vec2[](vec2(-1.,-1.), vec2(3.,-1.), vec2(-1.,3.));
+        void main(){ gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
+
+        const fs = `#version 300 es
+        precision highp float;
+        uniform vec2 u_res;
+        uniform float u_time, u_curv, u_speed, u_yaw, u_pitch;
+        uniform int u_geom;
+        out vec4 fragColor;
+
+        float mapLattice(vec3 p) {
+            vec3 q = mod(p + 1.2, 2.4) - 1.2;
+            float dSphere = length(q) - 0.34;
+            float dCylX = length(q.yz) - 0.095;
+            float dCylY = length(q.xz) - 0.095;
+            float dCylZ = length(q.xy) - 0.095;
+            return min(dSphere, min(dCylX, min(dCylY, dCylZ)));
+        }
+
+        vec3 evalGeodesic(vec3 p0, vec3 d0, float t) {
+            float k = u_curv;
+            if (u_geom == 0) {
+                float r = sinh(k * t * 0.55) / max(k * 0.55, 0.001);
+                vec3 p = p0 + d0 * r;
+                float ang = 0.14 * k * t;
+                float c = cos(ang), s = sin(ang);
+                p.xy = mat2(c, -s, s, c) * p.xy;
+                return p;
+            } else if (u_geom == 1) {
+                float w = k * (d0.z * 1.4 + 0.45);
+                float c = cos(w * t), s = sin(w * t);
+                vec2 xy = p0.xy + mat2(c, -s, s, c) * (d0.xy * t);
+                float z = p0.z + d0.z * t + 0.35 * k * (xy.x * d0.y - xy.y * d0.x) * t;
+                return vec3(xy, z);
+            } else {
+                float r = sin(k * t * 0.42) / max(k * 0.42, 0.001);
+                return p0 + d0 * r;
+            }
+        }
+
+        void main() {
+            vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
+            float cy = cos(u_yaw), sy = sin(u_yaw), cp = cos(u_pitch), sp = sin(u_pitch);
+            vec3 rd = normalize(vec3(uv.x, uv.y, 1.15));
+            rd.yz = mat2(cp, -sp, sp, cp) * rd.yz;
+            rd.xz = mat2(cy, -sy, sy, cy) * rd.xz;
+            vec3 ro = vec3(0.8, 0.7, u_time * u_speed * 1.6);
+
+            float t = 0.05;
+            bool hit = false;
+            vec3 p = ro;
+            for (int i = 0; i < 96; i++) {
+                p = evalGeodesic(ro, rd, t);
+                float d = mapLattice(p);
+                if (d < 0.004) { hit = true; break; }
+                t += clamp(d * 0.65, 0.015, 0.32);
+                if (t > 16.0) break;
+            }
+
+            vec3 bg = mix(vec3(0.02, 0.04, 0.09), vec3(0.06, 0.03, 0.12), uv.y + 0.5);
+            if (!hit) { fragColor = vec4(bg, 1.0); return; }
+
+            float e = 0.004;
+            vec3 n = normalize(vec3(
+                mapLattice(p + vec3(e,0,0)) - mapLattice(p - vec3(e,0,0)),
+                mapLattice(p + vec3(0,e,0)) - mapLattice(p - vec3(0,e,0)),
+                mapLattice(p + vec3(0,0,e)) - mapLattice(p - vec3(0,0,e))
+            ));
+            vec3 ldir = normalize(vec3(0.6, 0.8, -0.5));
+            float diff = max(dot(n, ldir), 0.08);
+            float spec = pow(max(dot(reflect(-ldir, n), -rd), 0.0), 24.0);
+
+            float atten = 1.0;
+            if (u_geom == 0) atten = 1.0 / (1.0 + 0.28 * pow(sinh(u_curv * t * 0.32), 2.0));
+            else if (u_geom == 1) atten = 1.0 / (1.0 + 0.09 * t * t);
+            else atten = 1.0 / (0.35 + 1.2 * pow(sin(u_curv * t * 0.38), 2.0));
+
+            vec3 palA = u_geom == 0 ? vec3(0.18, 0.72, 0.98) : (u_geom == 1 ? vec3(0.68, 0.42, 0.98) : vec3(0.22, 0.88, 0.66));
+            vec3 palB = vec3(0.96, 0.56, 0.18);
+            float node = smoothstep(0.45, 0.30, length(mod(p + 1.2, 2.4) - 1.2));
+            vec3 col = mix(palA, palB, node) * diff + vec3(0.9) * spec * 0.45;
+            col = mix(bg, col * clamp(atten * 1.4, 0.0, 1.6), exp(-0.08 * t));
+            fragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(0.88)), 1.0);
+        }`;
+
+        function compile(type, src) {
+            const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+            if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+                showError(gl.getShaderInfoLog(s));
+                gl.deleteShader(s);
+                return null;
+            }
+            return s;
+        }
+        const prog = gl.createProgram();
+        const vertex = compile(gl.VERTEX_SHADER, vs), fragment = compile(gl.FRAGMENT_SHADER, fs);
+        if (!vertex || !fragment) return;
+        gl.attachShader(prog, vertex);
+        gl.attachShader(prog, fragment);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            showError(gl.getProgramInfoLog(prog));
+            return;
+        }
+
+        const uRes = gl.getUniformLocation(prog, 'u_res');
+        const uTime = gl.getUniformLocation(prog, 'u_time');
+        const uCurv = gl.getUniformLocation(prog, 'u_curv');
+        const uSpeed = gl.getUniformLocation(prog, 'u_speed');
+        const uYaw = gl.getUniformLocation(prog, 'u_yaw');
+        const uPitch = gl.getUniformLocation(prog, 'u_pitch');
+        const uGeom = gl.getUniformLocation(prog, 'u_geom');
+
+        let t0 = performance.now();
+        function frame(now) {
+            if (gl.isContextLost()) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+            const w = Math.floor(canvas.clientWidth * dpr), h = Math.floor(canvas.clientHeight * dpr);
+            if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+            gl.viewport(0, 0, w, h);
+            gl.useProgram(prog);
+            gl.uniform2f(uRes, w, h);
+            gl.uniform1f(uTime, (now - t0) * 0.001);
+            gl.uniform1f(uCurv, curv);
+            gl.uniform1f(uSpeed, speed);
+            gl.uniform1f(uYaw, yaw);
+            gl.uniform1f(uPitch, pitch);
+            gl.uniform1i(uGeom, geom);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+    })();
+    </script>
+
+    <script>
+    function copyCode(btn) {
+        const pre = btn.closest('.code-card').querySelector('pre');
+        const text = pre.innerText;
+        const onCopied = () => {
+            btn.innerText = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
+        } else { fallbackCopy(text, onCopied); }
+    }
+    function fallbackCopy(text, callback) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); callback(); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+    </script>
+
+</body>
+
+</html>

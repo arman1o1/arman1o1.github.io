@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Raw Sensor Physics: Photon Shot Noise, Bayer CFA &amp; Malvar–He–Cutler Demosaicing in WebGL2 | arman1o1 blog</title>
+    <meta name="description" content="Interactive WebGL2 CMOS sensor simulator demonstrating heteroscedastic Poisson shot noise, Gaussian read noise, bilinear moiré vs. 5×5 Malvar–He–Cutler demosaicing, and ACES tone mapping." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/photography/raw-sensor-physics-shot-noise-bayer-demosaicing-webgl.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="Raw Sensor Physics: Photon Shot Noise, Bayer CFA &amp; Malvar–He–Cutler Demosaicing in WebGL2">
+    <meta property="og:description" content="Interactive WebGL2 CMOS sensor simulator demonstrating heteroscedastic Poisson shot noise, Gaussian read noise, bilinear moiré vs. 5×5 Malvar–He–Cutler demosaicing, and ACES tone mapping.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/photography/raw-sensor-physics-shot-noise-bayer-demosaicing-webgl.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_photos_2025.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-11-30">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Raw Sensor Physics: Photon Shot Noise, Bayer CFA & Malvar\u2013He\u2013Cutler Demosaicing in WebGL2", "description": "Interactive WebGL2 CMOS sensor simulator demonstrating heteroscedastic Poisson shot noise, Gaussian read noise, bilinear moir\u00e9 vs. 5\u00d75 Malvar\u2013He\u2013Cutler demosaicing, and ACES tone mapping.", "image": "https://arman1o1.github.io/images/thumb_photos_2025.webp", "datePublished": "2026-11-30", "dateModified": "2026-11-30", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/photography/raw-sensor-physics-shot-noise-bayer-demosaicing-webgl.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/photography/raw-sensor-physics-shot-noise-bayer-demosaicing-webgl.html"}}</script>
+
+    <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script>
+      function initMath() {
+        if (window.renderMathInElement && document.body) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: '$$', right: '$$', display: true},
+              {left: '$', right: '$', display: false}
+            ],
+            throwOnError: false
+          });
+        }
+      }
+      document.addEventListener("DOMContentLoaded", initMath);
+    </script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
+                <a href="../physics/index.html" class="nav-link">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="index.html" class="nav-link active">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">Photography</span>
+                    <span class="tag">Sensor Physics</span>
+                    <span class="tag">Bayer Demosaicing</span>
+                    <span class="tag">ACES</span>
+                    <span class="tag">WebGL2</span>
+                </div>
+                <h1>Raw Sensor Physics: Photon Shot Noise, Bayer CFA &amp; Malvar–He–Cutler Demosaicing in WebGL2</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2026-11-30">November 30, 2026</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 10 min read</span>
+                </div>
+
+                <hr>
+
+
+                <!-- ===== LIVE INTERACTIVE RAW SENSOR & BAYER DEMOSAICING PLAYGROUND ===== -->
+                <figure style="margin:0 0 .8rem 0">
+                    <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#06080f;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
+                        <canvas id="sensor-canvas" style="width:100%;height:100%;display:block"></canvas>
+                        <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.2)">
+                                <button type="button" class="sen-btn" data-m="0" onclick="window.setSensorMode(0)" style="background:#38bdf8;color:#081018;border:0;border-radius:5px;padding:4px 9px;font-weight:700;cursor:pointer;font-size:11px">Split: Raw | ACES</button>
+                                <button type="button" class="sen-btn" data-m="1" onclick="window.setSensorMode(1)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">Bayer RGGB CFA</button>
+                                <button type="button" class="sen-btn" data-m="2" onclick="window.setSensorMode(2)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">Bilinear (Zipper)</button>
+                                <button type="button" class="sen-btn" data-m="3" onclick="window.setSensorMode(3)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">Malvar–He–Cutler</button>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);color:#e2e8f0">
+                                <label style="display:flex;align-items:center;gap:5px;font-size:11px">
+                                    <span>ISO:</span>
+                                    <input id="sen-iso" type="range" min="100" max="12800" step="100" value="1600" style="width:76px">
+                                    <span id="sen-ival">1600</span>
+                                </label>
+                                <label style="display:flex;align-items:center;gap:5px;font-size:11px">
+                                    <span>Zoom:</span>
+                                    <input id="sen-zoom" type="range" min="1.0" max="6.0" step="0.25" value="2.0" style="width:62px">
+                                </label>
+                            </div>
+                        </div>
+                        <div id="sen-hud" style="position:absolute;bottom:10px;left:12px;background:rgba(12,13,18,0.82);backdrop-filter:blur(6px);padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.2);color:#cbd5e1;font-family:monospace;font-size:11px">ISO 1600 · Left: noisy RGGB Bayer mosaic · Right: Malvar–He–Cutler + ACES filmic</div>
+                    </div>
+                    <figcaption style="font-size:.86rem;color:var(--text-muted);margin-top:.55rem">
+                        Live WebGL2 camera sensor pipeline: high-frequency resolution chart + color patches sampled through an RGGB Bayer filter array, perturbed by a triangular noise approximation with signal-dependent variance, demosaiced, and tone-mapped via ACES.
+                    </figcaption>
+                </figure>
+
+                <p>In <a href="../physics/ray-tracing-camera-lenses-swirly-bokeh-webgl.html">The Physics of Glass</a>, we ray-traced photons through spherical lens elements all the way to the focal plane. What happens in the last millimeter – inside the silicon CMOS sensor – determines grain, color moiré, and highlight roll-off. A digital sensor is completely colorblind: every photosite simply counts electrons liberated by incoming photons under a checkerboard <strong>Bayer Color Filter Array (RGGB)</strong>.</p>
+
+                <hr>
+
+                <h2>1. The Heteroscedastic Sensor Noise Model (Shot + Read Noise)</h2>
+                <p>High-ISO grain is <em>not</em> uniform additive Gaussian static. Photon arrivals obey a Poisson process whose variance equals its mean signal $\mu$, while amplifier electronics add signal-independent Gaussian read noise $\sigma_r^2$:</p>
+
+                <div class="math-block">
+                    <div class="math-label">CMOS Photon Transfer &amp; Heteroscedastic Noise Variance</div>
+                    $$y_i = g \cdot \mathrm{Poisson}\!\left(\frac{\Phi_i}{g}\right) + \mathcal{N}\!\left(0,\, \sigma_{\text{read}}^2\right), \qquad \mathrm{Var}(y_i) = g\,\Phi_i + \sigma_{\text{read}}^2$$
+                    $$\mathrm{SNR}(\Phi) = \frac{\Phi}{\sqrt{g\Phi + \sigma_{\text{read}}^2}}$$
+                </div>
+
+                <p>At fixed gain, shot-noise-limited SNR grows with the square root of signal. A single variance curve does not describe structured readout artifacts such as banding.</p>
+
+                <h2>2. Why Bilinear Demosaicing Causes Color Moiré &amp; Zipper Artifacts</h2>
+                <p>At every red photosite, you are missing green and blue; at every green photosite, you are missing red and blue. Simple $3\times3$ bilinear interpolation averages each channel independently, ignoring inter-channel correlation across sharp edges – creating rainbow <strong>false-color moiré</strong> on fine stripes. The <strong>Malvar–He–Cutler (MHC) $5\times5$ gradient-corrected kernel</strong> adds a high-frequency Laplacian term from the <em>measured</em> channel ($\Delta R$ or $\Delta G$) to reconstruct missing colors cleanly across high-contrast edges.</p>
+
+                <details class="code-card">
+                    <summary><span>💻 GLSL: ACES Filmic Tone Mapping &amp; Heteroscedastic Sensor Noise</span><span class="badge-code">GLSL</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code class="language-glsl">// Signal-dependent photon shot noise + constant read noise floor
+float samplePhotosite(float linearFlux, float iso, vec2 cell, float seed) {
+    float gain = iso / 100.0;
+    float shotStd = sqrt(max(linearFlux, 0.0) * gain * 0.0022);
+    float readStd = 0.0028 * sqrt(gain);
+    float n = (hash12(cell + seed) + hash12(cell - seed) - 1.0) * sqrt(6.0);
+    return max(0.0, linearFlux + n * length(vec2(shotStd, readStd)));
+}
+
+// Narkowicz ACES filmic highlight roll-off curve
+vec3 acesToneMap(vec3 x) {
+    return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}</code></pre>
+                    </div>
+                </details>
+
+                <div class="callout callout-warn">
+                    <strong>RAW Pipeline Footgun (Linear vs. Gamma Order):</strong> Never apply demosaicing, white balance, or denoising <em>after</em> sRGB gamma encoding! Photon counts and optical PSFs are strictly linear in radiance; demosaicing in gamma-curved space shifts edge luminance and amplifies shadow chroma noise.
+                </div>
+
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+
+    <script>
+    (function() {
+        const canvas = document.getElementById('sensor-canvas');
+        if (!canvas) return;
+        const gl = canvas.getContext('webgl2');
+        function showError(message) {
+            const status = document.createElement('p');
+            status.setAttribute('role', 'status');
+            status.textContent = message;
+            canvas.closest('figure').prepend(status);
+        }
+        if (!gl) {
+            showError('This interactive demo requires WebGL 2.');
+            return;
+        }
+        canvas.addEventListener('webglcontextlost', () => showError('Graphics context lost. Reload to restart the demo.'));
+
+        let mode = 0, iso = 1600, zoom = 2.0;
+
+        window.setSensorMode = function(m) {
+            mode = m;
+            document.querySelectorAll('.sen-btn').forEach(b => {
+                const a = Number(b.dataset.m) === m;
+                b.style.background = a ? '#38bdf8' : '#1e293b';
+                b.style.color = a ? '#081018' : '#e2e8f0';
+                b.style.border = a ? '0' : '1px solid #475569';
+            });
+            updateHud();
+        };
+
+        function updateHud() {
+            const hud = document.getElementById('sen-hud');
+            if (!hud) return;
+            const desc = [
+                'Left: noisy RGGB Bayer mosaic · Right: Malvar–He–Cutler + ACES filmic',
+                'Raw single-channel RGGB Color Filter Array (50% G, 25% R, 25% B)',
+                '3×3 Bilinear demosaic · Notice false-color moiré on high-frequency radial wedge',
+                '5×5 Malvar–He–Cutler gradient-corrected demosaic + ACES highlight roll-off'
+            ];
+            hud.textContent = `ISO ${iso} · ${desc[mode]}`;
+        }
+
+        const iEl = document.getElementById('sen-iso');
+        const zEl = document.getElementById('sen-zoom');
+        if (iEl) iEl.addEventListener('input', () => {
+            iso = parseInt(iEl.value, 10);
+            const v = document.getElementById('sen-ival');
+            if (v) v.textContent = String(iso);
+            updateHud();
+        });
+        if (zEl) zEl.addEventListener('input', () => { zoom = parseFloat(zEl.value); });
+
+        const vs = `#version 300 es
+        const vec2 P[3] = vec2[](vec2(-1.,-1.), vec2(3.,-1.), vec2(-1.,3.));
+        void main(){ gl_Position = vec4(P[gl_VertexID], 0., 1.); }`;
+
+        const fs = `#version 300 es
+        precision highp float;
+        uniform vec2 u_res;
+        uniform float u_time, u_iso, u_zoom;
+        uniform int u_mode;
+        out vec4 fragColor;
+
+        float hash12(vec2 p) {
+            vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+            p3 += dot(p3, p3.yzx + 33.33);
+            return fract((p3.x + p3.y) * p3.z);
+        }
+
+        // Procedural linear-radiance HDR test scene (Siemens star + warm tungsten sphere + color checker)
+        vec3 sceneRadiance(vec2 uv) {
+            vec3 col = vec3(0.03, 0.04, 0.06);
+            // High-frequency Siemens star (triggers Bayer moire on bilinear)
+            vec2 sp = uv - vec2(-0.34, 0.02);
+            float r = length(sp);
+            if (r < 0.34) {
+                float a = atan(sp.y, sp.x);
+                float stripes = smoothstep(-0.15, 0.15, sin(a * 36.0));
+                col = mix(vec3(0.04), vec3(1.15), stripes);
+            }
+            // HDR glowing tungsten orb (tests ACES highlight roll-off)
+            vec2 op = uv - vec2(0.32, 0.10);
+            float ro = length(op);
+            col += vec3(3.4, 1.85, 0.72) * exp(-ro * ro * 32.0);
+            // ColorChecker-inspired bottom patches
+            if (uv.y < -0.26 && uv.y > -0.44 && abs(uv.x) < 0.65) {
+                int k = int(floor((uv.x + 0.65) / 0.216));
+                if (k == 0) col = vec3(0.85, 0.12, 0.10);
+                else if (k == 1) col = vec3(0.12, 0.75, 0.22);
+                else if (k == 2) col = vec3(0.10, 0.26, 0.92);
+                else if (k == 3) col = vec3(0.95, 0.78, 0.10);
+                else if (k == 4) col = vec3(0.75, 0.16, 0.65);
+                else col = vec3(0.12, 0.72, 0.85);
+            }
+            return col;
+        }
+
+        float bayerSample(vec2 pix) {
+            vec2 uv = ((pix / u_res) - 0.5) * vec2(u_res.x / u_res.y, 1.0);
+            vec3 rad = sceneRadiance(uv);
+            int bx = int(mod(floor(pix.x), 2.0));
+            int by = int(mod(floor(pix.y), 2.0));
+            float sig = (bx == 0 && by == 0) ? rad.r : ((bx == 1 && by == 1) ? rad.b : rad.g);
+            float g = u_iso / 100.0;
+            float std = sqrt(g * (max(sig, 0.0) * 0.0022 + 0.0028 * 0.0028));
+            float n = (hash12(pix + fract(u_time) * 17.0) + hash12(pix * 1.3 - fract(u_time) * 11.0) - 1.0) * sqrt(6.0);
+            return max(0.0, sig + n * std);
+        }
+
+        vec3 demosaic(vec2 pix, bool mhc) {
+            vec2 c = floor(pix);
+            int bx = int(mod(c.x, 2.0)), by = int(mod(c.y, 2.0));
+            float C = bayerSample(c);
+            float N = bayerSample(c + vec2(0,1)), S = bayerSample(c + vec2(0,-1));
+            float E = bayerSample(c + vec2(1,0)), W = bayerSample(c + vec2(-1,0));
+            float NE = bayerSample(c + vec2(1,1)), NW = bayerSample(c + vec2(-1,1));
+            float SE = bayerSample(c + vec2(1,-1)), SW = bayerSample(c + vec2(-1,-1));
+
+            float lap = 0.0, corrH = 0.0, corrV = 0.0;
+            if (mhc) {
+                float N2 = bayerSample(c + vec2(0,2)), S2 = bayerSample(c + vec2(0,-2));
+                float E2 = bayerSample(c + vec2(2,0)), W2 = bayerSample(c + vec2(-2,0));
+                float diag = NE + NW + SE + SW;
+                corrH = (5.0*C - diag - E2 - W2 + 0.5*(N2 + S2)) / 8.0;
+                corrV = (5.0*C - diag - N2 - S2 + 0.5*(E2 + W2)) / 8.0;
+                lap = 0.25 * (4.0 * C - (N2 + S2 + E2 + W2));
+            }
+
+            if (bx == 0 && by == 0) { // R site
+                float g = 0.25 * (N + S + E + W) + (mhc ? 0.5 * lap : 0.0);
+                float b = 0.25 * (NE + NW + SE + SW) + (mhc ? 0.75 * lap : 0.0);
+                return max(vec3(C, g, b), 0.0);
+            } else if (bx == 1 && by == 1) { // B site
+                float g = 0.25 * (N + S + E + W) + (mhc ? 0.5 * lap : 0.0);
+                float r = 0.25 * (NE + NW + SE + SW) + (mhc ? 0.75 * lap : 0.0);
+                return max(vec3(r, g, C), 0.0);
+            } else if (bx == 1 && by == 0) { // G on R row
+                float r = 0.5 * (E + W) + corrH;
+                float b = 0.5 * (N + S) + corrV;
+                return max(vec3(r, C, b), 0.0);
+            } else { // G on B row
+                float r = 0.5 * (N + S) + corrV;
+                float b = 0.5 * (E + W) + corrH;
+                return max(vec3(r, C, b), 0.0);
+            }
+        }
+
+        vec3 aces(vec3 x) {
+            return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+        }
+
+        void main() {
+            vec2 center = 0.5 * u_res;
+            vec2 pix = center + (gl_FragCoord.xy - center) / u_zoom;
+            bool showRaw = (u_mode == 1) || (u_mode == 0 && gl_FragCoord.x < center.x);
+            vec3 outCol;
+            if (showRaw) {
+                vec2 c = floor(pix);
+                int bx = int(mod(c.x, 2.0)), by = int(mod(c.y, 2.0));
+                float v = bayerSample(c);
+                vec3 mask = (bx == 0 && by == 0) ? vec3(1,0.08,0.08) : ((bx == 1 && by == 1) ? vec3(0.08,0.18,1) : vec3(0.08,1,0.15));
+                outCol = aces(vec3(v) * mask * 1.4);
+            } else {
+                vec3 lin = demosaic(pix, u_mode != 2);
+                outCol = aces(lin);
+            }
+            if (u_mode == 0 && abs(gl_FragCoord.x - center.x) < 1.5) outCol = vec3(0.22, 0.74, 0.97);
+            fragColor = vec4(pow(outCol, vec3(1.0 / 2.2)), 1.0);
+        }`;
+
+        function compile(type, src) {
+            const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+            if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+                showError(gl.getShaderInfoLog(s));
+                gl.deleteShader(s);
+                return null;
+            }
+            return s;
+        }
+        const prog = gl.createProgram();
+        const vertex = compile(gl.VERTEX_SHADER, vs), fragment = compile(gl.FRAGMENT_SHADER, fs);
+        if (!vertex || !fragment) return;
+        gl.attachShader(prog, vertex);
+        gl.attachShader(prog, fragment);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            showError(gl.getProgramInfoLog(prog));
+            return;
+        }
+
+        const uRes = gl.getUniformLocation(prog, 'u_res');
+        const uTime = gl.getUniformLocation(prog, 'u_time');
+        const uIso = gl.getUniformLocation(prog, 'u_iso');
+        const uZoom = gl.getUniformLocation(prog, 'u_zoom');
+        const uMode = gl.getUniformLocation(prog, 'u_mode');
+
+        let t0 = performance.now();
+        function frame(now) {
+            if (gl.isContextLost()) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            const w = Math.floor(canvas.clientWidth * dpr), h = Math.floor(canvas.clientHeight * dpr);
+            if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+            gl.viewport(0, 0, w, h);
+            gl.useProgram(prog);
+            gl.uniform2f(uRes, w, h);
+            gl.uniform1f(uTime, (now - t0) * 0.001);
+            gl.uniform1f(uIso, iso);
+            gl.uniform1f(uZoom, zoom);
+            gl.uniform1i(uMode, mode);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+    })();
+    </script>
+
+    <script>
+    function copyCode(btn) {
+        const pre = btn.closest('.code-card').querySelector('pre');
+        const text = pre.innerText;
+        const onCopied = () => {
+            btn.innerText = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
+        } else { fallbackCopy(text, onCopied); }
+    }
+    function fallbackCopy(text, callback) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); callback(); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+    </script>
+
+</body>
+
+</html>

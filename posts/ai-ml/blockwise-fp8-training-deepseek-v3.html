@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Block-Wise FP8 Training from Scratch: 1×128 Tile Scaling &amp; Hopper WGMMA Promotion | arman1o1 blog</title>
+    <meta name="description" content="How fine-grained 1×128 activation and 128×128 weight-block FP8 quantization with periodic CUDA-core FP32 accumulation eliminates delayed-scaling instability in frontier LLM pretraining." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/ai-ml/blockwise-fp8-training-deepseek-v3.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="Block-Wise FP8 Training from Scratch: 1×128 Tile Scaling &amp; Hopper WGMMA Promotion">
+    <meta property="og:description" content="How fine-grained 1×128 activation and 128×128 weight-block FP8 quantization with periodic CUDA-core FP32 accumulation eliminates delayed-scaling instability in frontier LLM pretraining.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/ai-ml/blockwise-fp8-training-deepseek-v3.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_ai_ml.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-11-30">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Block-Wise FP8 Training from Scratch: 1\u00d7128 Tile Scaling & Hopper WGMMA Promotion", "description": "How fine-grained 1\u00d7128 activation and 128\u00d7128 weight-block FP8 quantization with periodic CUDA-core FP32 accumulation eliminates delayed-scaling instability in frontier LLM pretraining.", "image": "https://arman1o1.github.io/images/thumb_ai_ml.webp", "datePublished": "2026-11-30", "dateModified": "2026-11-30", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/ai-ml/blockwise-fp8-training-deepseek-v3.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/ai-ml/blockwise-fp8-training-deepseek-v3.html"}}</script>
+
+    <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script>
+      function initMath() {
+        if (window.renderMathInElement && document.body) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: '$$', right: '$$', display: true},
+              {left: '$', right: '$', display: false}
+            ],
+            throwOnError: false
+          });
+        }
+      }
+      document.addEventListener("DOMContentLoaded", initMath);
+    </script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="../physics/index.html" class="nav-link">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">AI/ML</span>
+                    <span class="tag">FP8 Training</span>
+                    <span class="tag">DeepSeek-V3</span>
+                    <span class="tag">Quantization</span>
+                    <span class="tag">GPU Kernels</span>
+                </div>
+                <h1>Block-Wise FP8 Training from Scratch: 1×128 Tile Scaling &amp; Hopper WGMMA Promotion</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2026-11-30">November 30, 2026</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 12 min read</span>
+                </div>
+
+                <hr>
+
+
+                <p>In <a href="outlier-free-4bit-fp8-quarot-spinquant.html">Outlier-Free 4-Bit &amp; FP8 LLM Systems</a>, we tackled <em>inference</em> quantization with Hadamard rotations. <strong>FP8 pretraining</strong> is a much sharper knife: you must quantize activations $\mathbf{X}$, weights $\mathbf{W}$, and upstream gradients $\mathbf{G} = \partial\mathcal{L}/\partial\mathbf{Y}$ dynamically on every step without underflowing small gradients or saturating outlier channels. The <a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener noreferrer">DeepSeek-V3 Technical Report (arXiv:2412.19437)</a> describes mixed-precision training for a 671B MoE and reports a $\lt 0.25\%$ relative training-loss difference from BF16 in its smaller-scale validation runs using <strong>fine-grained 2D tile/block quantization</strong> and high-precision accumulation.</p>
+
+                <hr>
+
+                <h2>1. Why Per-Tensor FP8 Fails &amp; How $1\times128$ / $128\times128$ Scaling Fixes It</h2>
+                <p>In E4M3 FP8, the maximum representable normal value is $448.0$ and precision is only 3 mantissa bits. Under standard per-tensor scaling, a single activation outlier channel of magnitude $80$ forces the global scale factor so high that normal values ($0.05$) round straight to zero. DeepSeek-V3 eliminates delayed-scaling history buffers entirely by using <strong>online fine-grained block scaling</strong> aligned to Tensor Core MMA dimensions:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Fine-Grained FP8 Tile Scaling &amp; Wgrad/Dgrad Symmetry (<a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener noreferrer">DeepSeek-AI, 2024</a>)</div>
+                    $$\mathbf{X} \in \mathbb{R}^{M \times K}: \;\text{per-tile } (1 \times 128), \qquad \mathbf{W} \in \mathbb{R}^{N \times K}: \;\text{per-block } (128 \times 128)$$
+                    $$s_{i,b} = \frac{\max_{k \in \text{tile } b} |X_{i,k}|}{448.0}, \qquad \hat{X}_{i,k} = \mathrm{cast}_{\text{E4M3}}\!\left(\frac{X_{i,k}}{s_{i,b}}\right)$$
+                    $$Y_{i,j} = \sum_{b=1}^{K/128} \left(s_{i,b}^{(X)} \, s_{j,b}^{(W)}\right) \cdot \mathrm{MMA}_{\text{FP8}}\!\left(\hat{\mathbf{X}}_{i,b},\, \hat{\mathbf{W}}_{j,b}\right)$$
+                </div>
+
+                <p>Notice the subtle genius of $128\times128$ blocks on $\mathbf{W}$: in the forward pass ($\mathbf{Y} = \mathbf{X}\mathbf{W}^\top$) you contract along $K$, while in the activation gradient pass ($\mathbf{dX} = \mathbf{G}\mathbf{W}$) you contract along $N$. Because a $128\times128$ square block is symmetric along both axes, you never have to re-quantize $\mathbf{W}$ for the backward pass!</p>
+
+                <div class="flow">
+                    <svg viewBox="0 0 840 165" xmlns="http://www.w3.org/2000/svg" font-family="'Inter', system-ui, sans-serif" role="img" aria-label="Block-wise FP8 GEMM with periodic FP32 CUDA core promotion">
+                        <rect x="16" y="22" width="175" height="52" rx="8" fill="var(--surface-elevated)" stroke="#38bdf8" stroke-width="1.6"/>
+                        <text x="103" y="45" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Activation X (E4M3)</text>
+                        <text x="103" y="61" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">1×128 tile scales s_X</text>
+
+                        <rect x="16" y="90" width="175" height="52" rx="8" fill="var(--surface-elevated)" stroke="#a78bfa" stroke-width="1.6"/>
+                        <text x="103" y="113" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">Weight W (E4M3)</text>
+                        <text x="103" y="129" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">128×128 block scales s_W</text>
+
+                        <rect x="236" y="38" width="215" height="86" rx="10" fill="var(--surface-elevated)" stroke="#f59e0b" stroke-width="1.6"/>
+                        <text x="343" y="66" text-anchor="middle" fill="#f59e0b" font-size="11.5" font-weight="800">WGMMA FP8 Tensor Core</text>
+                        <text x="343" y="86" text-anchor="middle" fill="var(--text-muted)" font-size="10">Accumulate N_c=4 K-tiles</text>
+                        <text x="343" y="103" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">(~14-bit internal mantissa)</text>
+
+                        <rect x="494" y="38" width="180" height="86" rx="10" fill="var(--surface-elevated)" stroke="#34d399" stroke-width="1.6"/>
+                        <text x="584" y="66" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="800">CUDA Core Promotion</text>
+                        <text x="584" y="86" text-anchor="middle" fill="var(--text-muted)" font-size="10">acc_fp32 += s_X·s_W·frag</text>
+                        <text x="584" y="103" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Full IEEE FP32 precision</text>
+
+                        <rect x="712" y="48" width="112" height="66" rx="8" fill="var(--surface-elevated)" stroke="#e2e8f0" stroke-width="1.5"/>
+                        <text x="768" y="76" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="800">Output Y</text>
+                        <text x="768" y="94" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">BF16 / FP32</text>
+                    </svg>
+                    <div class="flow-caption">Hopper WGMMA FP8 accumulators only keep ~14 bits of mantissa precision; promoting partial sums to CUDA-core FP32 registers every 128 elements prevents long-K accumulation drift.</div>
+                </div>
+
+                <h2>2. The Hardware Footgun: Hopper's 14-Bit WGMMA Accumulator</h2>
+                <p>Even if your outer scales are exact, NVIDIA H100/H800 FP8 Tensor Cores truncate internal dot-product accumulation to roughly <strong>14 bits of precision</strong> (not true 23-bit FP32). On wide GEMMs ($K = 4096$–$16384$), repeated additions drift by up to $2\%$. DeepSeek-V3's fix is to accumulate only $N_c = 4$ WGMMA instructions ($K_{\text{tile}} = 128$) inside Tensor Core registers, then promote the partial tile to CUDA-core FP32 registers and multiply by $s_X \cdot s_W$ before resetting the WGMMA accumulator.</p>
+
+                <details class="code-card">
+                    <summary><span>💻 Python: Reference Block-Wise FP8 Quantizer &amp; Scaled GEMM</span><span class="badge-code">PyTorch</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code class="language-python">import torch
+
+FP8_MAX = 448.0  # float8_e4m3fn max normal
+
+def quantize_act_1x128(x: torch.Tensor, block: int = 128):
+    &quot;&quot;&quot;Online 1x128 tile quantization for activations [M, K].&quot;&quot;&quot;
+    M, K = x.shape
+    x_blk = x.float().reshape(M, K // block, block)
+    amax = x_blk.abs().amax(dim=-1, keepdim=True).clamp(min=1e-12)
+    scale = (amax / FP8_MAX).to(torch.float32)
+    q = (x_blk / scale).clamp(-FP8_MAX, FP8_MAX).to(torch.float8_e4m3fn)
+    return q.view(M, K), scale.squeeze(-1)  # [M, K], [M, K//128]
+
+def quantize_weight_128x128(w: torch.Tensor, block: int = 128):
+    &quot;&quot;&quot;Symmetric 128x128 block quantization for weights [N, K].&quot;&quot;&quot;
+    N, K = w.shape
+    w_blk = w.float().reshape(N // block, block, K // block, block)
+    amax = w_blk.abs().amax(dim=(1, 3), keepdim=True).clamp(min=1e-12)
+    scale = (amax / FP8_MAX).to(torch.float32)
+    q = (w_blk / scale).clamp(-FP8_MAX, FP8_MAX).to(torch.float8_e4m3fn)
+    return q.view(N, K), scale.squeeze(1).squeeze(2)  # [N, K], [N//128, K//128]
+
+def blockwise_fp8_matmul_ref(x: torch.Tensor, w: torch.Tensor, block: int = 128):
+    &quot;&quot;&quot;Reference implementation showing per-K-block FP32 promotion.&quot;&quot;&quot;
+    qx, sx = quantize_act_1x128(x, block)
+    qw, sw = quantize_weight_128x128(w, block)
+    M, K = x.shape
+    N = w.shape[0]
+    acc = torch.zeros((M, N), device=x.device, dtype=torch.float32)
+    for kb in range(K // block):
+        ks, ke = kb * block, (kb + 1) * block
+        # Hardware runs WGMMA in FP8 here, then promotes to FP32 with outer scales
+        tile = qx[:, ks:ke].float() @ qw[:, ks:ke].float().T
+        sw_expanded = sw[:, kb].repeat_interleave(block)
+        acc += tile * sx[:, kb:kb+1] * sw_expanded.unsqueeze(0)
+    return acc.to(x.dtype)</code></pre>
+                    </div>
+                </details>
+
+                <div class="callout callout-warn">
+                    <strong>Precision-Sensitive Modules Footgun:</strong> Never force FP8 onto embeddings, the LM output head, MoE gating routers, RMSNorm, or attention softmax – those layers account for $\lt 2\%$ of FLOPs but dominate numerical stability. Keep master weights, weight gradients, and optimizer first/second moments in BF16/FP32 (DeepSeek-V3 stores Adam moments in BF16 and master weights in FP32).
+                </div>
+
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+
+    <script>
+    function copyCode(btn) {
+        const pre = btn.closest('.code-card').querySelector('pre');
+        const text = pre.innerText;
+        const onCopied = () => {
+            btn.innerText = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
+        } else { fallbackCopy(text, onCopied); }
+    }
+    function fallbackCopy(text, callback) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); callback(); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+    </script>
+
+</body>
+
+</html>

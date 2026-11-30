@@ -1,476 +1,555 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>arman1o1 blog</title>
-  <link href="https://arman1o1.github.io/"/>
-  <link href="https://arman1o1.github.io/feed.xml" rel="self"/>
+  <link href="https://arman1o1.github.io/" />
+  <link href="https://arman1o1.github.io/feed.xml" rel="self" />
   <id>https://arman1o1.github.io/</id>
-  <updated>2026-11-26T00:00:00Z</updated>
-  <author><name>arman1o1</name></author>
+  <updated>2026-11-30T00:00:00Z</updated>
+  <author>
+    <name>arman1o1</name>
+  </author>
+  <entry>
+    <title>Titans: Neural Long-Term Memory, Surprise Momentum &amp; Adaptive Forgetting</title>
+    <id>https://arman1o1.github.io/posts/ai-ml/titans-neural-long-term-memory-fast-weights.html</id>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <summary>Generalizing TTT and Mamba-2 into a deep test-time associative memory MLP driven by momentum-smoothed gradient surprise, adaptive weight decay, and MAC/MAG/MAL hybrid blueprints.</summary>
+    <link href="https://arman1o1.github.io/posts/ai-ml/titans-neural-long-term-memory-fast-weights.html" />
+  </entry>
+  <entry>
+    <title>Raw Sensor Physics: Photon Shot Noise, Bayer CFA &amp; Malvar–He–Cutler Demosaicing in WebGL2</title>
+    <id>https://arman1o1.github.io/posts/photography/raw-sensor-physics-shot-noise-bayer-demosaicing-webgl.html</id>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <summary>Interactive WebGL2 CMOS sensor simulator demonstrating heteroscedastic Poisson shot noise, Gaussian read noise, bilinear moiré vs. 5×5 Malvar–He–Cutler demosaicing, and ACES tone mapping.</summary>
+    <link href="https://arman1o1.github.io/posts/photography/raw-sensor-physics-shot-noise-bayer-demosaicing-webgl.html" />
+  </entry>
+  <entry>
+    <title>Manifold-Constrained Hyper-Connections (mHC): Birkhoff Polytope &amp; Residual Geometry</title>
+    <id>https://arman1o1.github.io/posts/ai-ml/manifold-constrained-hyper-connections-mhc.html</id>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <summary>Fixing Hyper-Connection signal explosion at scale by projecting multi-stream residual mixing matrices onto the Birkhoff polytope via Sinkhorn–Knopp, plus kernel fusion for the n× memory wall.</summary>
+    <link href="https://arman1o1.github.io/posts/ai-ml/manifold-constrained-hyper-connections-mhc.html" />
+  </entry>
+  <entry>
+    <title>Rayleigh–Bénard Thermal Convection &amp; Boussinesq Plumes</title>
+    <id>https://arman1o1.github.io/posts/physics/rayleigh-benard-convection-boussinesq-webgl.html</id>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <summary>Coupling incompressible Navier–Stokes with thermal advection-diffusion under the Boussinesq approximation to trigger convective roll bifurcations and turbulent plumes in the browser.</summary>
+    <link href="https://arman1o1.github.io/posts/physics/rayleigh-benard-convection-boussinesq-webgl.html" />
+  </entry>
+  <entry>
+    <title>Continuous Latent Reasoning &amp; Recurrent-Depth Transformers (Coconut &amp; Huginn)</title>
+    <id>https://arman1o1.github.io/posts/ai-ml/continuous-latent-reasoning-coconut-recurrent-depth.html</id>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <summary>Scaling test-time compute inside continuous hidden states instead of discrete tokens: Coconut's horizontal latent CoT, Recurrent-Depth vertical unrolling, truncated BPTT, and KV-cache sharing.</summary>
+    <link href="https://arman1o1.github.io/posts/ai-ml/continuous-latent-reasoning-coconut-recurrent-depth.html" />
+  </entry>
+  <entry>
+    <title>Ray-Marching Non-Euclidean Thurston Geometries (H³, Nil &amp; S³) in WebGL2</title>
+    <id>https://arman1o1.github.io/posts/physics/ray-marching-thurston-geometries-webgl.html</id>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <summary>Interactive WebGL2 lattice with ray paths inspired by three curved geometries: hyperbolic H³ exponential falloff, Heisenberg Nil helical light rays, and S³ antipodal refocusing.</summary>
+    <link href="https://arman1o1.github.io/posts/physics/ray-marching-thurston-geometries-webgl.html" />
+  </entry>
+  <entry>
+    <title>Tokenizer-Free LLMs: Byte Latent Transformer (BLT) &amp; Dynamic Entropy Patching</title>
+    <id>https://arman1o1.github.io/posts/ai-ml/byte-latent-transformer-entropy-patching.html</id>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <summary>Replacing brittle BPE vocabularies with entropy-driven dynamic byte patching, rolled hash n-gram embeddings, and cross-attention byte-to-patch bridges.</summary>
+    <link href="https://arman1o1.github.io/posts/ai-ml/byte-latent-transformer-entropy-patching.html" />
+  </entry>
+  <entry>
+    <title>Miller’s Planet in WebGL2: Shallow-Water Tidal Bores &amp; Near-Extremal Kerr Time Dilation</title>
+    <id>https://arman1o1.github.io/posts/physics/millers-planet-tidal-bore-time-dilation-webgl.html</id>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <summary>Simulating Interstellar's Miller's Planet in real-time WebGL2: ray-marched traveling wave profiles beneath Gargantua with a live Boyer–Lindquist Kerr ISCO clock.</summary>
+    <link href="https://arman1o1.github.io/posts/physics/millers-planet-tidal-bore-time-dilation-webgl.html" />
+  </entry>
+  <entry>
+    <title>Block-Wise FP8 Training from Scratch: 1×128 Tile Scaling &amp; Hopper WGMMA Promotion</title>
+    <id>https://arman1o1.github.io/posts/ai-ml/blockwise-fp8-training-deepseek-v3.html</id>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <summary>How fine-grained 1×128 activation and 128×128 weight-block FP8 quantization with periodic CUDA-core FP32 accumulation eliminates delayed-scaling instability in frontier LLM pretraining.</summary>
+    <link href="https://arman1o1.github.io/posts/ai-ml/blockwise-fp8-training-deepseek-v3.html" />
+  </entry>
+  <entry>
+    <title>Active Nematic Liquid Crystals &amp; ±1/2 Topological Defects in Canvas 2D</title>
+    <id>https://arman1o1.github.io/posts/physics/active-nematics-landau-de-gennes-q-tensor-webgl.html</id>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <summary>Interactive 2D Landau–de Gennes Q-tensor solver coupled to active extensile stress, simulating self-propelled +1/2 comet defects, -1/2 trefoils, and active turbulence.</summary>
+    <link href="https://arman1o1.github.io/posts/physics/active-nematics-landau-de-gennes-q-tensor-webgl.html" />
+  </entry>
+  <entry>
+    <title>Asynchronous Off-Policy RLVR at Scale: DAPO, GSPO &amp; AReaL</title>
+    <id>https://arman1o1.github.io/posts/ai-ml/async-off-policy-rlvr-dapo-gspo-areal.html</id>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <summary>Scaling verifiable reinforcement learning past synchronous straggler barriers and MoE importance-ratio blowups using GSPO sequence ratios, DAPO Clip-Higher, and AReaL disaggregated async rollouts.</summary>
+    <link href="https://arman1o1.github.io/posts/ai-ml/async-off-policy-rlvr-dapo-gspo-areal.html" />
+  </entry>
   <entry>
     <title>Simulating the Hail Mary: Centrifugal Gravity &amp; Relativistic Aberration at 0.92c</title>
-    <link href="https://arman1o1.github.io/posts/physics/project-hail-mary-spin-gravity-relativistic-aberration-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/project-hail-mary-spin-gravity-relativistic-aberration-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/project-hail-mary-spin-gravity-relativistic-aberration-webgl.html</id>
     <updated>2026-11-26T00:00:00Z</updated>
     <summary>Interactive browser physics lab for Project Hail Mary: relativistic starfield aberration and blackbody Doppler blueshift at 0.92c alongside tethered spin-gravity Coriolis trajectories.</summary>
   </entry>
   <entry>
     <title>Neural Cellular Automata (NCA) in WebGL2: Self-Healing Morphogenesis on the GPU</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/neural-cellular-automata-morphogenesis-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/neural-cellular-automata-morphogenesis-webgl.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/neural-cellular-automata-morphogenesis-webgl.html</id>
     <updated>2026-11-26T00:00:00Z</updated>
     <summary>Bridging Gray-Scott reaction-diffusion with deep learning: Sobel perception stencils, asynchronous stochastic updates, pool-based BPTT in PyTorch, and a live 60 FPS WebGL2 ping-pong FBO simulator.</summary>
   </entry>
   <entry>
     <title>Topological Edge States &amp; the Aharonov–Bohm Effect in WebGL2</title>
-    <link href="https://arman1o1.github.io/posts/physics/topological-edge-states-aharonov-bohm-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/topological-edge-states-aharonov-bohm-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/topological-edge-states-aharonov-bohm-webgl.html</id>
     <updated>2026-11-26T00:00:00Z</updated>
     <summary>Simulating a 2D Harper-Hofstadter Chern insulator at 60 FPS: Peierls magnetic flux phases, TKNN Chern numbers, and defect-immune chiral edge wavepackets.</summary>
   </entry>
   <entry>
     <title>Zero-Bubble Pipeline Parallelism &amp; DualPipe: Overlapping All-to-All with Compute at 671B Scale</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/zero-bubble-pipeline-parallelism-dualpipe.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/zero-bubble-pipeline-parallelism-dualpipe.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/zero-bubble-pipeline-parallelism-dualpipe.html</id>
     <updated>2026-11-26T00:00:00Z</updated>
-    <summary>How Zero-Bubble B/W backward splitting and DeepSeek-V3&#x27;s bidirectional DualPipe hide cross-node MoE All-to-All communication and crush pipeline bubbles.</summary>
+    <summary>How Zero-Bubble B/W backward splitting and DeepSeek-V3's bidirectional DualPipe hide cross-node MoE All-to-All communication and crush pipeline bubbles.</summary>
   </entry>
   <entry>
     <title>Terrell–Penrose Rotation: What a 0.99c Flyby Actually Looks Like</title>
-    <link href="https://arman1o1.github.io/posts/physics/terrell-penrose-rotation-relativistic-flyby-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/terrell-penrose-rotation-relativistic-flyby-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/terrell-penrose-rotation-relativistic-flyby-webgl.html</id>
     <updated>2026-11-26T00:00:00Z</updated>
     <summary>Solving the exact retarded light-cone equation in real time to show why a Lorentz-contracted cube flying past at 0.90c visually rotates by arcsin(beta) and exposes its back face.</summary>
   </entry>
   <entry>
     <title>World Models &amp; Video DiTs: 3D Causal VAEs, Spatiotemporal RoPE &amp; Action-Conditioned Rollouts</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/world-models-video-dit-3d-causal-vae.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/world-models-video-dit-3d-causal-vae.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/world-models-video-dit-3d-causal-vae.html</id>
     <updated>2026-11-26T00:00:00Z</updated>
     <summary>From 2D Flow Matching to interactive World Models: 3D Causal VAE temporal padding, factorized 3D RoPE, Diffusion Forcing per-frame noise schedules, and fighting autoregressive drift.</summary>
   </entry>
   <entry>
     <title>The Physics of Glass: Ray-Tracing Real Camera Lenses &amp; Swirly Bokeh in GLSL</title>
-    <link href="https://arman1o1.github.io/posts/physics/ray-tracing-camera-lenses-swirly-bokeh-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/ray-tracing-camera-lenses-swirly-bokeh-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/ray-tracing-camera-lenses-swirly-bokeh-webgl.html</id>
     <updated>2026-11-26T00:00:00Z</updated>
-    <summary>Connecting photography optics with ray-tracing: vector Snell&#x27;s law, Cauchy chromatic dispersion, mechanical cat&#x27;s-eye vignetting, and why vintage Petzval lenses swirl.</summary>
+    <summary>Connecting photography optics with ray-tracing: vector Snell's law, Cauchy chromatic dispersion, mechanical cat's-eye vignetting, and why vintage Petzval lenses swirl.</summary>
   </entry>
   <entry>
     <title>From Features to Circuits: Transcoders, Crosscoders &amp; Attribution Graphs</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/transcoders-crosscoders-attribution-graphs-circuits.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/transcoders-crosscoders-attribution-graphs-circuits.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/transcoders-crosscoders-attribution-graphs-circuits.html</id>
     <updated>2026-11-26T00:00:00Z</updated>
     <summary>The mechanistic interpretability sequel to Sparse Autoencoders: replacing dense MLPs with JumpReLU Transcoders, exact input-invariant circuit weights, and Crosscoder model diffing in PyTorch.</summary>
   </entry>
   <entry>
     <title>MLS-MPM (Material Point Method) in WebGL2: Snow, Jelly &amp; Elastic-Plastic Fracture</title>
-    <link href="https://arman1o1.github.io/posts/physics/mls-mpm-snow-jelly-fracture-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/mls-mpm-snow-jelly-fracture-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/mls-mpm-snow-jelly-fracture-webgl.html</id>
     <updated>2026-11-26T00:00:00Z</updated>
     <summary>Stepping beyond Eulerian fluid grids into hybrid continuum mechanics: quadratic B-spline P2G/G2P transfers, APIC affine velocity, and SVD snow plasticity at 60 FPS.</summary>
   </entry>
   <entry>
     <title>Test-Time Reinforcement Learning &amp; Self-Play Verifiers: Scaling Reasoning Without Human Labels</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/test-time-rl-self-play-verifiers.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/test-time-rl-self-play-verifiers.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/test-time-rl-self-play-verifiers.html</id>
     <updated>2026-11-26T00:00:00Z</updated>
     <summary>How TTRL majority-vote RL, Absolute Zero Proposer-Solver code self-play, and Test-Time Self-Play bootstrap reasoning curricula without human-labeled ground truth.</summary>
   </entry>
   <entry>
     <title>2D Magnetohydrodynamics (MHD) &amp; Magnetic Reconnection at 60 FPS</title>
-    <link href="https://arman1o1.github.io/posts/physics/mhd-magnetic-reconnection-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/mhd-magnetic-reconnection-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/mhd-magnetic-reconnection-webgl.html</id>
     <updated>2026-11-26T00:00:00Z</updated>
     <summary>Real-time browser resistive MHD simulation of Harris current sheets, Sweet-Parker reconnection, plasmoid magnetic islands, and exact divergence-free flux contours.</summary>
   </entry>
   <entry>
     <title>Native Sparse Attention (NSA) &amp; KV-Cache Eviction at 1M+ Context</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/native-sparse-attention-kv-cache-eviction.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/native-sparse-attention-kv-cache-eviction.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/native-sparse-attention-kv-cache-eviction.html</id>
     <updated>2026-11-26T00:00:00Z</updated>
     <summary>Hardware-aligned, natively trainable sparse attention: 3-branch gated decomposition (compressed, selected, sliding window), GQA group-shared block loading, and attention-sink eviction mechanics.</summary>
   </entry>
   <entry>
     <title>Kuramoto Coupled Oscillators &amp; Chimera States on the GPU</title>
-    <link href="https://arman1o1.github.io/posts/physics/kuramoto-coupled-oscillators-chimera-states-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/kuramoto-coupled-oscillators-chimera-states-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/kuramoto-coupled-oscillators-chimera-states-webgl.html</id>
     <updated>2026-11-26T00:00:00Z</updated>
     <summary>Simulating 2D non-local Kuramoto-Sakaguchi oscillators in WebGL2: how identical phase-lagged oscillators spontaneously split into coherent spiral waves and boiling incoherent chimera cores.</summary>
   </entry>
   <entry>
     <title>3D Gaussian Splatting from First Principles: EWA Projection, Differentiable Rasterization &amp; Tile Sorting</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/3d-gaussian-splatting-differentiable-rasterization.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/3d-gaussian-splatting-differentiable-rasterization.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/3d-gaussian-splatting-differentiable-rasterization.html</id>
     <updated>2026-11-26T00:00:00Z</updated>
-    <summary>A practitioner&#x27;s first-principles guide to 3D Gaussian Splatting: quaternion-scale covariance factorization, EWA Jacobian projection, 16x16 GPU tile radix sorting, and exact reverse-order backward gradients.</summary>
+    <summary>A practitioner's first-principles guide to 3D Gaussian Splatting: quaternion-scale covariance factorization, EWA Jacobian projection, 16x16 GPU tile radix sorting, and exact reverse-order backward gradients.</summary>
   </entry>
   <entry>
     <title>Topological Phase Transitions in Your Browser: The 2D XY Model &amp; BKT Vortex Unbinding via Checkerboard Monte Carlo</title>
-    <link href="https://arman1o1.github.io/posts/physics/xy-model-bkt-vortex-monte-carlo-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/xy-model-bkt-vortex-monte-carlo-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/xy-model-bkt-vortex-monte-carlo-webgl.html</id>
     <updated>2026-11-19T00:00:00Z</updated>
     <summary>How to simulate the 2D XY spin model and Berezinskii–Kosterlitz–Thouless (BKT) topological phase transition at 60 FPS on the GPU: red-black checkerboard Metropolis–Hastings Monte Carlo, plaquette winding numbers, and vortex–antivortex unbinding at T_BKT ≈ 0.893.</summary>
   </entry>
   <entry>
     <title>No Poisson Solver Required: D2Q9 Lattice Boltzmann (BGK) Mesoscopic Fluid Dynamics in WebGL2</title>
-    <link href="https://arman1o1.github.io/posts/physics/lattice-boltzmann-d2q9-fluid-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/lattice-boltzmann-d2q9-fluid-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/lattice-boltzmann-d2q9-fluid-webgl.html</id>
     <updated>2026-11-19T00:00:00Z</updated>
     <summary>How to simulate incompressible fluid dynamics without a global pressure Poisson solver: the D2Q9 Lattice Boltzmann Method (LBM), BGK collision-streaming, Chapman–Enskog recovery of Navier–Stokes, and exact bounce-back no-slip walls in WebGL2.</summary>
   </entry>
   <entry>
     <title>Test-Time Training (TTT) &amp; Fast-Weight RNNs: Updating an MLP Hidden State via Gradient Descent on Every Token</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/ttt-fast-weight-rnns-test-time-training.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/ttt-fast-weight-rnns-test-time-training.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/ttt-fast-weight-rnns-test-time-training.html</id>
     <updated>2026-11-19T00:00:00Z</updated>
     <summary>A first-principles guide to Test-Time Training (TTT) layers and fast-weight neural memory: replacing linear SSM hidden states with online self-supervised SGD, TTT-Linear vs TTT-MLP, and the parallel mini-batch dual form in PyTorch.</summary>
   </entry>
   <entry>
     <title>Writing Fused LLM Kernels in Triton (Liger-Kernel): Eliminating the 128k-Vocab Logits VRAM Cliff</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/triton-fused-kernels-liger-cross-entropy.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/triton-fused-kernels-liger-cross-entropy.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/triton-fused-kernels-liger-cross-entropy.html</id>
     <updated>2026-11-19T00:00:00Z</updated>
     <summary>How fused GPU kernels in Triton (Liger-Kernel) cut LLM training VRAM by 80%: chunked FusedLinearCrossEntropy with in-place gradient overwriting, online SRAM log-sum-exp, and FP32 accumulation footguns in PyTorch.</summary>
   </entry>
   <entry>
     <title>Masked Diffusion Language Models (MDLM &amp; LLaDA): Breaking the Autoregressive Token-by-Token Bottleneck</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/masked-diffusion-language-models-mdlm-llada.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/masked-diffusion-language-models-mdlm-llada.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/masked-diffusion-language-models-mdlm-llada.html</id>
     <updated>2026-11-19T00:00:00Z</updated>
-    <summary>A practitioner&#x27;s guide to discrete absorbing-state diffusion LLMs (MDLM and LLaDA 8B): continuous-time Rao-Blackwellized ELBO, SUBS zero-mask parameterization, low-confidence parallel remasking, and solving the reversal curse in PyTorch.</summary>
+    <summary>A practitioner's guide to discrete absorbing-state diffusion LLMs (MDLM and LLaDA 8B): continuous-time Rao-Blackwellized ELBO, SUBS zero-mask parameterization, low-confidence parallel remasking, and solving the reversal curse in PyTorch.</summary>
   </entry>
   <entry>
     <title>Klein Tunneling &amp; Zitterbewegung at 60 FPS: Solving the 2D Relativistic Dirac Equation in Graphene via WebGL2</title>
-    <link href="https://arman1o1.github.io/posts/physics/dirac-graphene-klein-tunneling-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/dirac-graphene-klein-tunneling-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/dirac-graphene-klein-tunneling-webgl.html</id>
     <updated>2026-11-18T00:00:00Z</updated>
     <summary>How to simulate relativistic 2D Dirac fermions and graphene pseudospinors in real time in WebGL2: the Klein paradox (100% barrier transmission), Zitterbewegung trembling motion, and Veselago negative-refraction electron lenses in GLSL.</summary>
   </entry>
   <entry>
     <title>Spinodal Decomposition &amp; Ostwald Ripening at 60 FPS: Solving 4th-Order Cahn–Hilliard Biharmonic PDEs in WebGL2</title>
-    <link href="https://arman1o1.github.io/posts/physics/cahn-hilliard-spinodal-decomposition-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/cahn-hilliard-spinodal-decomposition-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/cahn-hilliard-spinodal-decomposition-webgl.html</id>
     <updated>2026-11-18T00:00:00Z</updated>
     <summary>How to solve the fourth-order Cahn–Hilliard phase-field PDE in real time in WebGL2: conserved H^-1 gradient flow, two-pass chemical potential biharmonic splitting, Eyre convex-concave stabilization, Ostwald ripening t^(1/3) coarsening, and hyperuniformity in GLSL.</summary>
   </entry>
   <entry>
     <title>Disentangling Polysemantic Superposition: TopK &amp; JumpReLU Sparse Autoencoders (SAEs) and Dead-Latent Resurrection</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/topk-jumprelu-sparse-autoencoders-superposition.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/topk-jumprelu-sparse-autoencoders-superposition.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/topk-jumprelu-sparse-autoencoders-superposition.html</id>
     <updated>2026-11-18T00:00:00Z</updated>
     <summary>A first-principles mechanistic interpretability guide to TopK and JumpReLU Sparse Autoencoders (SAEs): eliminating L1 activation shrinkage, Riemannian tangent gradient projection on unit-norm decoders, and AuxK dead-latent revival in PyTorch.</summary>
   </entry>
   <entry>
     <title>Beyond AdamW: Matrix Orthogonalization (Muon), Newton–Schulz Iteration &amp; RMS Scale Alignment at 16B+ Scale</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/muon-optimizer-newton-schulz-llm-training.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/muon-optimizer-newton-schulz-llm-training.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/muon-optimizer-newton-schulz-llm-training.html</id>
     <updated>2026-11-18T00:00:00Z</updated>
-    <summary>A practitioner&#x27;s first-principles guide to the Muon optimizer and Moonlight scaling laws: 5-step quintic Newton–Schulz matrix orthogonalization in BF16, 0.2*sqrt(max(m,n)) RMS update alignment, and per-head QKV splitting in PyTorch.</summary>
+    <summary>A practitioner's first-principles guide to the Muon optimizer and Moonlight scaling laws: 5-step quintic Newton–Schulz matrix orthogonalization in BF16, 0.2*sqrt(max(m,n)) RMS update alignment, and per-head QKV splitting in PyTorch.</summary>
   </entry>
   <entry>
     <title>Full-Duplex Speech-to-Speech Systems: Parallel Audio-Text Streams (Moshi), Inner Monologue &amp; WebSocket Barge-In</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/full-duplex-speech-moshi-barge-in-systems.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/full-duplex-speech-moshi-barge-in-systems.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/full-duplex-speech-moshi-barge-in-systems.html</id>
     <updated>2026-11-18T00:00:00Z</updated>
     <summary>How to architect sub-200ms full-duplex conversational audio systems: Dual-Stream RQ-Transformers (Moshi), time-aligned Inner Monologue text prefixes, acoustic delay patterns, and WebSocket barge-in KV-cache rollback.</summary>
   </entry>
   <entry>
     <title>Negative-Index Metamaterials &amp; Talkbox Waveguides: Solving Yee-Grid FDTD &amp; Formant Tubes at 60 FPS</title>
-    <link href="https://arman1o1.github.io/posts/physics/maxwell-fdtd-metamaterial-superlens-talkbox-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/maxwell-fdtd-metamaterial-superlens-talkbox-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/maxwell-fdtd-metamaterial-superlens-talkbox-webgl.html</id>
     <updated>2026-11-16T00:00:00Z</updated>
-    <summary>How to solve Maxwell&#x27;s curl equations and acoustic talkbox waveguides in real time in WebGL: Kane Yee&#x27;s staggered FDTD lattice, Auxiliary Differential Equations (ADE) for Drude negative-index metamaterials, Pendry&#x27;s sub-diffraction superlens, and 1984 11-band talkbox formant transfer functions.</summary>
+    <summary>How to solve Maxwell's curl equations and acoustic talkbox waveguides in real time in WebGL: Kane Yee's staggered FDTD lattice, Auxiliary Differential Equations (ADE) for Drude negative-index metamaterials, Pendry's sub-diffraction superlens, and 1984 11-band talkbox formant transfer functions.</summary>
   </entry>
   <entry>
     <title>Extracting Energy from Gargantua: Force-Free Kerr Magnetospheres &amp; Blandford–Znajek Relativistic Jets in WebGL2</title>
-    <link href="https://arman1o1.github.io/posts/physics/blandford-znajek-kerr-magnetosphere-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/blandford-znajek-kerr-magnetosphere-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/blandford-znajek-kerr-magnetosphere-webgl.html</id>
     <updated>2026-11-16T00:00:00Z</updated>
     <summary>How a spinning Kerr black hole powers relativistic astrophysical jets: force-free electrodynamics in Boyer–Lindquist coordinates, the Znajek horizon regularity condition, ergospheric magnetic twist, and 60 FPS WebGL visualization.</summary>
   </entry>
   <entry>
     <title>SE(3)-Equivariant Flow Matching on Lie Groups: Geodesic Interpolants &amp; Matrix Exponential Maps (FoldFlow)</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/se3-equivariant-flow-matching-foldflow.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/se3-equivariant-flow-matching-foldflow.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/se3-equivariant-flow-matching-foldflow.html</id>
     <updated>2026-11-16T00:00:00Z</updated>
     <summary>A first-principles geometric deep learning guide to Riemannian Conditional Flow Matching on SE(3) and SO(3): Rodrigues matrix exponential and logarithmic maps, geodesic optimal transport, and protein backbone generation in PyTorch.</summary>
   </entry>
   <entry>
     <title>Outlier-Free 4-Bit &amp; FP8 LLM Systems: Hadamard Invariance (QuaRot), Stiefel Rotations (SpinQuant) &amp; Blockwise FP8</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/outlier-free-4bit-fp8-quarot-spinquant.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/outlier-free-4bit-fp8-quarot-spinquant.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/outlier-free-4bit-fp8-quarot-spinquant.html</id>
     <updated>2026-11-16T00:00:00Z</updated>
     <summary>How orthogonal Walsh–Hadamard rotations (QuaRot), Cayley Stiefel manifold optimization (SpinQuant), and 1x128 blockwise FP8 scaling eliminate Transformer activation outliers and enable lossless W4A4KV4 inference in PyTorch.</summary>
   </entry>
   <entry>
     <title>Beyond Length-Biased RL: Online Dr. GRPO, Iterative RPO-DPO &amp; Rubric Verifiers Under ASR Noise</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/dr-grpo-rpo-dpo-verifiable-clinical-rl.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/dr-grpo-rpo-dpo-verifiable-clinical-rl.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/dr-grpo-rpo-dpo-verifiable-clinical-rl.html</id>
     <updated>2026-11-16T00:00:00Z</updated>
-    <summary>A practitioner&#x27;s first-principles guide to unbiased verifiable reinforcement learning (Dr. GRPO) and Iterative RPO-DPO under noisy multilingual ASR transcripts: fixing length bias, likelihood collapse, and shotgun-questioning exploits in PyTorch.</summary>
+    <summary>A practitioner's first-principles guide to unbiased verifiable reinforcement learning (Dr. GRPO) and Iterative RPO-DPO under noisy multilingual ASR transcripts: fixing length bias, likelihood collapse, and shotgun-questioning exploits in PyTorch.</summary>
   </entry>
   <entry>
     <title>Fourier Neural Operators (FNO) vs. PINNs: Zero-Shot Super-Resolution on Navier–Stokes</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/fourier-neural-operators-navier-stokes.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/fourier-neural-operators-navier-stokes.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/fourier-neural-operators-navier-stokes.html</id>
     <updated>2026-11-14T00:00:00Z</updated>
     <summary>A first-principles practitioner guide to Fourier Neural Operators (FNO): Banach-space operator learning vs. coordinate PINNs, spectral convolution via rfft2, zero-shot 4x super-resolution on 2D Navier–Stokes turbulence, and cuFFT AMP footguns in PyTorch.</summary>
   </entry>
   <entry>
     <title>State Space Duality (SSD) &amp; Hybrid Mamba-2: Sub-Quadratic Sequence Parallelism</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/state-space-duality-mamba2-ring-attention.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/state-space-duality-mamba2-ring-attention.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/state-space-duality-mamba2-ring-attention.html</id>
     <updated>2026-11-14T00:00:00Z</updated>
-    <summary>A practitioner&#x27;s first-principles guide to Structured State Space Duality (SSD / Mamba-2) and Ring Attention: 1-semiseparable matrix equivalence, Tensor Core blockwise scans, O(1) recurrent state caching, and hybrid GQA+SSD architectures in PyTorch.</summary>
+    <summary>A practitioner's first-principles guide to Structured State Space Duality (SSD / Mamba-2) and Ring Attention: 1-semiseparable matrix equivalence, Tensor Core blockwise scans, O(1) recurrent state caching, and hybrid GQA+SSD architectures in PyTorch.</summary>
   </entry>
   <entry>
     <title>Autonomous AI Scientists: Recursive Hypothesis Search, Sandboxed Execution &amp; Verifiable Rewards</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/autonomous-ai-scientists-verifiable-rl.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/autonomous-ai-scientists-verifiable-rl.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/autonomous-ai-scientists-verifiable-rl.html</id>
     <updated>2026-11-14T00:00:00Z</updated>
     <summary>How to architect an autonomous ML research agent: MCTS over executable git commits, rule-based verifiable rewards (GRPO), AST and causal-leakage verification gates, and distributed spot-GPU experiment orchestration.</summary>
   </entry>
   <entry>
     <title>Continuous-Time Audio Flow Matching: Vocal Seed Infilling &amp; Phase Coherence Across Long Tracks</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/audio-flow-matching-vocal-infilling.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/audio-flow-matching-vocal-infilling.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/audio-flow-matching-vocal-infilling.html</id>
     <updated>2026-11-14T00:00:00Z</updated>
     <summary>A first-principles guide to Masked Conditional Flow Matching for generative music and voice: preventing acoustic timbre drift, bidirectional master-seed infilling, raised-cosine boundary crossfades, and DiT audio velocity fields in PyTorch.</summary>
   </entry>
   <entry>
     <title>Superfluid Vortices in Your Browser: Solving the Gross–Pitaevskii BEC Equation in WebGL</title>
-    <link href="https://arman1o1.github.io/posts/physics/superfluid-vortices-gross-pitaevskii-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/superfluid-vortices-gross-pitaevskii-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/superfluid-vortices-gross-pitaevskii-webgl.html</id>
     <updated>2026-11-14T00:00:00Z</updated>
     <summary>How to simulate a quantum Bose–Einstein Condensate (BEC) and quantized superfluid vortices in real time in the browser: the Gross–Pitaevskii nonlinear Schrödinger equation, Madelung quantum hydrodynamics, healing length, and BKT vortex-pair dynamics in GLSL.</summary>
   </entry>
   <entry>
     <title>Weight-Space Programming on Physics Neural Networks: Can an LLM Read and Write PDE Weights?</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/weight-space-programming-pinn.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/weight-space-programming-pinn.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/weight-space-programming-pinn.html</id>
     <updated>2026-11-13T00:00:00Z</updated>
     <summary>Testing Gemini 4 Carbon and Gemini 4 Argon on Weight-Space Programming for Physics-Informed Neural Networks (PINNs): zero-shot PDE weight generation, read-only forensics on neuron-permuted models, and surgical weight patching without gradients.</summary>
   </entry>
   <entry>
     <title>Sparse Mixture-of-Experts (MoE): Routing Math, Load Balancing &amp; Expert Parallelism</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/llm-sparse-mixture-of-experts.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/llm-sparse-mixture-of-experts.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/llm-sparse-mixture-of-experts.html</id>
     <updated>2026-11-08T00:00:00Z</updated>
-    <summary>A practitioner&#x27;s first-principles reference to Sparse Mixture-of-Experts (MoE) LLMs: Top-K gating, Switch auxiliary load-balancing loss, Router z-loss, DeepSeek-V3 auxiliary-loss-free bias routing, and All-to-All Expert Parallelism in PyTorch.</summary>
+    <summary>A practitioner's first-principles reference to Sparse Mixture-of-Experts (MoE) LLMs: Top-K gating, Switch auxiliary load-balancing loss, Router z-loss, DeepSeek-V3 auxiliary-loss-free bias routing, and All-to-All Expert Parallelism in PyTorch.</summary>
   </entry>
   <entry>
     <title>Flow Matching &amp; Diffusion Transformers (DiT): Continuous-Time Generative Physics</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/flow-matching-diffusion-transformers.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/flow-matching-diffusion-transformers.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/flow-matching-diffusion-transformers.html</id>
     <updated>2026-11-08T00:00:00Z</updated>
     <summary>A first-principles physics and ML guide to Flow Matching, Optimal Transport Rectified Flows, Score-SDE equivalence, Logit-Normal timestep sampling, and Diffusion Transformers (DiT) with adaLN-Zero in PyTorch.</summary>
   </entry>
   <entry>
     <title>Quantum Tunneling in Your Browser: Solving the 2D Schrödinger Equation in WebGL</title>
-    <link href="https://arman1o1.github.io/posts/physics/quantum-wavepacket-tunneling-schrodinger-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/quantum-wavepacket-tunneling-schrodinger-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/quantum-wavepacket-tunneling-schrodinger-webgl.html</id>
     <updated>2026-11-08T00:00:00Z</updated>
-    <summary>How to solve the 2D time-dependent Schrödinger equation in real time in WebGL: Visscher&#x27;s unitary symplectic leapfrog integrator, complex domain coloring, evanescent barrier tunneling, and Young&#x27;s double-slit diffraction in GLSL.</summary>
+    <summary>How to solve the 2D time-dependent Schrödinger equation in real time in WebGL: Visscher's unitary symplectic leapfrog integrator, complex domain coloring, evanescent barrier tunneling, and Young's double-slit diffraction in GLSL.</summary>
   </entry>
   <entry>
     <title>How the Leopard Got Its Spots at 60 FPS: Gray–Scott Reaction–Diffusion in WebGL</title>
-    <link href="https://arman1o1.github.io/posts/physics/turing-morphogenesis-reaction-diffusion-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/turing-morphogenesis-reaction-diffusion-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/turing-morphogenesis-reaction-diffusion-webgl.html</id>
     <updated>2026-11-08T00:00:00Z</updated>
-    <summary>How to simulate Alan Turing&#x27;s 1952 chemical morphogenesis in real time in the browser: the coupled Gray–Scott reaction–diffusion PDEs, diffusion-driven instability, isotropic 9-point Laplacians in GLSL, and 3D Blinn–Phong normal-mapped coral relief.</summary>
+    <summary>How to simulate Alan Turing's 1952 chemical morphogenesis in real time in the browser: the coupled Gray–Scott reaction–diffusion PDEs, diffusion-driven instability, isotropic 9-point Laplacians in GLSL, and 3D Blinn–Phong normal-mapped coral relief.</summary>
   </entry>
   <entry>
     <title>Test-Time Compute &amp; Reasoning Verification: PRMs, MCTS &amp; Search Scaling Laws</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/llm-test-time-compute-reasoning.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/llm-test-time-compute-reasoning.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/llm-test-time-compute-reasoning.html</id>
     <updated>2026-11-05T00:00:00Z</updated>
-    <summary>A practitioner&#x27;s first-principles guide to LLM test-time compute scaling: Outcome vs. Process Reward Models (ORM vs. PRM), step-level credit assignment, Best-of-N asymptotics, and Monte Carlo Tree Search (PUCT) in PyTorch.</summary>
+    <summary>A practitioner's first-principles guide to LLM test-time compute scaling: Outcome vs. Process Reward Models (ORM vs. PRM), step-level credit assignment, Best-of-N asymptotics, and Monte Carlo Tree Search (PUCT) in PyTorch.</summary>
   </entry>
   <entry>
     <title>LLM Inference &amp; Speculative Decoding: From Roofline Physics to Lossless Acceleration</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/llm-speculative-decoding-inference.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/llm-speculative-decoding-inference.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/llm-speculative-decoding-inference.html</id>
     <updated>2026-11-04T00:00:00Z</updated>
     <summary>A first-principles practitioner guide to LLM inference engineering: Roofline memory-bandwidth bounds, Paged KV-Cache mechanics, exact Speculative Decoding rejection sampling proof, and tree-based verification in PyTorch.</summary>
   </entry>
   <entry>
     <title>Does the Totem Fall? Ray-Tracing Inception’s Spinning Top in GLSL</title>
-    <link href="https://arman1o1.github.io/posts/physics/does-the-totem-fall-inception-top.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/does-the-totem-fall-inception-top.html" />
     <id>https://arman1o1.github.io/posts/physics/does-the-totem-fall-inception-top.html</id>
     <updated>2026-11-01T00:00:00Z</updated>
     <summary>How to simulate and ray-trace Cobb's spinning top totem from Inception in real time: the heavy symmetric top Lagrangian, effective potential U_eff(θ), sleeping-top stability threshold, exact biconical smin SDF, and brushed pewter + 85mm bokeh in GLSL.</summary>
   </entry>
   <entry>
     <title>Solving Navier–Stokes at 60 FPS: Stable Fluids &amp; Helmholtz–Hodge Projection in WebGL</title>
-    <link href="https://arman1o1.github.io/posts/physics/real-time-navier-stokes-webgl.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/real-time-navier-stokes-webgl.html" />
     <id>https://arman1o1.github.io/posts/physics/real-time-navier-stokes-webgl.html</id>
     <updated>2026-10-31T00:00:00Z</updated>
     <summary>How to build a real-time incompressible Navier–Stokes fluid solver in WebGL: Jos Stam's semi-Lagrangian Stable Fluids, Helmholtz–Hodge pressure projection via Jacobi ping-pong FBOs, Fedkiw vorticity confinement, and von Kármán vortex streets in GLSL.</summary>
   </entry>
   <entry>
     <title>Attention Engineering: From MHA to GQA, MLA &amp; FlashAttention</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/llm-attention-engineering.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/llm-attention-engineering.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/llm-attention-engineering.html</id>
     <updated>2026-10-31T00:00:00Z</updated>
     <summary>A practitioner's first-principles reference to modern LLM attention: Roofline arithmetic intensity, RoPE &amp; YaRN, Grouped-Query Attention (GQA), DeepSeek's Multi-Head Latent Attention (MLA) with matrix absorption, and FlashAttention-2 online softmax tiling in PyTorch.</summary>
   </entry>
   <entry>
     <title>When Two Shadows Collide: Ray-Tracing a Binary Black Hole Merger</title>
-    <link href="https://arman1o1.github.io/posts/physics/binary-black-hole-lensing.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/binary-black-hole-lensing.html" />
     <id>https://arman1o1.github.io/posts/physics/binary-black-hole-lensing.html</id>
     <updated>2026-10-31T00:00:00Z</updated>
     <summary>How to ray-trace an orbiting binary black hole merger in real time in the browser: the exact Majumdar–Papapetrou two-hole metric, Fermat's optical refractive index, figure-eight photon bridges, Bohn et al. eyebrow shadows, and circumbinary + mini-disk Doppler beaming in GLSL.</summary>
   </entry>
   <entry>
     <title>Spinning Up Gargantua: A Real-Time Kerr Black Hole in Your Browser</title>
-    <link href="https://arman1o1.github.io/posts/physics/spinning-up-gargantua-kerr-black-hole.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/spinning-up-gargantua-kerr-black-hole.html" />
     <id>https://arman1o1.github.io/posts/physics/spinning-up-gargantua-kerr-black-hole.html</id>
     <updated>2026-10-31T00:00:00Z</updated>
     <summary>How to ray-trace a spinning Kerr black hole in real time in the browser: Boyer–Lindquist null geodesics in Mino time, Carter's constant, frame dragging, the ergosphere, and Bardeen's D-shaped shadow in GLSL.</summary>
   </entry>
   <entry>
     <title>Through the Wormhole: Rendering a Morris–Thorne Spacetime Bridge</title>
-    <link href="https://arman1o1.github.io/posts/physics/traversable-wormhole-ray-tracer.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/traversable-wormhole-ray-tracer.html" />
     <id>https://arman1o1.github.io/posts/physics/traversable-wormhole-ray-tracer.html</id>
     <updated>2026-10-30T00:00:00Z</updated>
     <summary>How to ray-trace a traversable Ellis–Bronnikov / Morris–Thorne wormhole in real time: two-sheeted spacetime geodesics, nested Einstein rings, photon-sphere caustics in GLSL, and a seamless 4K 120 fps fly-through loop.</summary>
   </entry>
   <entry>
     <title>Rendering Gargantua: A Real-Time Black Hole in Your Browser</title>
-    <link href="https://arman1o1.github.io/posts/physics/rendering-a-black-hole.html"/>
+    <link href="https://arman1o1.github.io/posts/physics/rendering-a-black-hole.html" />
     <id>https://arman1o1.github.io/posts/physics/rendering-a-black-hole.html</id>
     <updated>2026-10-29T00:00:00Z</updated>
     <summary>How to render an Interstellar-style black hole in real time: Schwarzschild null geodesics, a Shakura–Sunyaev disk, Doppler beaming in GLSL, and a seamless 4K 120 fps loop, with the live simulation embedded in the post.</summary>
   </entry>
   <entry>
     <title>LLM Post-Training: A Practitioner's First-Principles Guide</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/llm-post-training-methods.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/llm-post-training-methods.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/llm-post-training-methods.html</id>
     <updated>2026-10-26T00:00:00Z</updated>
     <summary>A practitioner's first-principles guide to LLM post-training &amp; alignment: SFT, DPO, PPO, GRPO, and Knowledge Distillation with mathematical formulation and PyTorch implementations.</summary>
   </entry>
   <entry>
     <title>Into Inception, Again, Again and Again</title>
-    <link href="https://arman1o1.github.io/posts/movies/into-inception-again-again-and-again.html"/>
+    <link href="https://arman1o1.github.io/posts/movies/into-inception-again-again-and-again.html" />
     <id>https://arman1o1.github.io/posts/movies/into-inception-again-again-and-again.html</id>
     <updated>2026-07-01T00:00:00Z</updated>
     <summary>A rewatch review of Inception (2010) — returning to Nolan's dream heist again and again, and what each descent reveals.</summary>
   </entry>
   <entry>
     <title>Snowpiercer (2013) - Movie Review</title>
-    <link href="https://arman1o1.github.io/posts/movies/snowpiercer-2013-movie-review.html"/>
+    <link href="https://arman1o1.github.io/posts/movies/snowpiercer-2013-movie-review.html" />
     <id>https://arman1o1.github.io/posts/movies/snowpiercer-2013-movie-review.html</id>
     <updated>2026-06-21T00:00:00Z</updated>
     <summary>A review of Bong Joon-ho's Snowpiercer (2013) — class warfare fought car by car, gritty practical action, and one of the bleakest endings in sci-fi.</summary>
   </entry>
   <entry>
     <title>Testing Gemini Omni: Making a Still Bird Fly</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/testing-gemini-omni.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/testing-gemini-omni.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/testing-gemini-omni.html</id>
     <updated>2026-06-10T00:00:00Z</updated>
     <summary>An in-depth look at Gemini Omni's video generation capabilities, testing its understanding of physics, motion, and temporal consistency.</summary>
   </entry>
   <entry>
     <title>No Other Choice (2025) - Movie Review</title>
-    <link href="https://arman1o1.github.io/posts/movies/no-other-choice-2025-movie-review.html"/>
+    <link href="https://arman1o1.github.io/posts/movies/no-other-choice-2025-movie-review.html" />
     <id>https://arman1o1.github.io/posts/movies/no-other-choice-2025-movie-review.html</id>
     <updated>2026-06-10T00:00:00Z</updated>
     <summary>A review of No Other Choice (2025) by Park Chan-wook — my third film from the director, and thoughts on where it stands.</summary>
   </entry>
   <entry>
     <title>Project Hail Mary (2026) - Movie Review</title>
-    <link href="https://arman1o1.github.io/posts/movies/project-hail-mary-2026-movie-review.html"/>
+    <link href="https://arman1o1.github.io/posts/movies/project-hail-mary-2026-movie-review.html" />
     <id>https://arman1o1.github.io/posts/movies/project-hail-mary-2026-movie-review.html</id>
     <updated>2026-05-15T00:00:00Z</updated>
     <summary>A review of Project Hail Mary (2026), directed by Phil Lord and Christopher Miller and starring Ryan Gosling — first impressions of the sci-fi adaptation.</summary>
   </entry>
   <entry>
     <title>Building a Custom Agent Skill: The Semantic Git-Commit Assistant</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/building-a-custom-skill.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/building-a-custom-skill.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/building-a-custom-skill.html</id>
     <updated>2026-05-02T00:00:00Z</updated>
     <summary>A hands-on tutorial for building a three-layered local agent skill following progressive disclosure design guidelines.</summary>
   </entry>
   <entry>
     <title>Building a Custom MCP Server: The Port &amp; Process Manager</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/building-a-mcp.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/building-a-mcp.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/building-a-mcp.html</id>
     <updated>2026-05-01T00:00:00Z</updated>
     <summary>A hands-on tutorial for building a robust, cross-platform Port and Process Manager MCP server using FastMCP and psutil.</summary>
   </entry>
   <entry>
     <title>Paprika (2006) - Movie Review</title>
-    <link href="https://arman1o1.github.io/posts/movies/paprika-2006-movie-review.html"/>
+    <link href="https://arman1o1.github.io/posts/movies/paprika-2006-movie-review.html" />
     <id>https://arman1o1.github.io/posts/movies/paprika-2006-movie-review.html</id>
     <updated>2026-04-05T00:00:00Z</updated>
     <summary>A review of Satoshi Kon's Paprika (2006) — a first encounter with Kon's dream-bending animation, and it left me spellbound.</summary>
   </entry>
   <entry>
     <title>From Prompts to Playbooks: Distilling Anthropic’s Guide to Agent Skills</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/building-skills-guide.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/building-skills-guide.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/building-skills-guide.html</id>
     <updated>2026-02-15T00:00:00Z</updated>
     <summary>A high-density guide to building portable, production-ready AI playbooks: progressive disclosure, YAML routing, validation boundaries, and evaluation suites.</summary>
   </entry>
   <entry>
     <title>Beyond Chatbots: Hard-Won Realities from OpenAI's Agent Guide</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/building-agents.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/building-agents.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/building-agents.html</id>
     <updated>2026-02-14T00:00:00Z</updated>
     <summary>A high-density distillation of OpenAI's practical guide to agents: core mental models, production-grade tool design, and guardrail realities.</summary>
   </entry>
   <entry>
     <title>The Future of Video: AI, Anime, and the New Cinema</title>
-    <link href="https://arman1o1.github.io/posts/photography/future-of-video-creation.html"/>
+    <link href="https://arman1o1.github.io/posts/photography/future-of-video-creation.html" />
     <id>https://arman1o1.github.io/posts/photography/future-of-video-creation.html</id>
     <updated>2026-02-13T00:00:00Z</updated>
     <summary>Exploring how AI video generation will revolutionize cinema, drawing parallels to the anime industry's shift to digital.</summary>
   </entry>
   <entry>
     <title>The "Human" Element in a Generative World</title>
-    <link href="https://arman1o1.github.io/posts/photography/the-human-element.html"/>
+    <link href="https://arman1o1.github.io/posts/photography/the-human-element.html" />
     <id>https://arman1o1.github.io/posts/photography/the-human-element.html</id>
     <updated>2026-02-12T00:00:00Z</updated>
     <summary>A personal essay on why taking photos manually still matters when AI can generate perfection.</summary>
   </entry>
   <entry>
     <title>Inception (2010) - Movie Review</title>
-    <link href="https://arman1o1.github.io/posts/movies/inception-2010-movie-review.html"/>
+    <link href="https://arman1o1.github.io/posts/movies/inception-2010-movie-review.html" />
     <id>https://arman1o1.github.io/posts/movies/inception-2010-movie-review.html</id>
     <updated>2026-01-15T00:00:00Z</updated>
     <summary>A review of Christopher Nolan's Inception (2010) — practical effects over CGI, dream logic, and why it rewards a rewatch every year.</summary>
   </entry>
   <entry>
     <title>Setup for MCP (Model Context Protocol)</title>
-    <link href="https://arman1o1.github.io/posts/ai-ml/setup-for-mcp.html"/>
+    <link href="https://arman1o1.github.io/posts/ai-ml/setup-for-mcp.html" />
     <id>https://arman1o1.github.io/posts/ai-ml/setup-for-mcp.html</id>
     <updated>2026-01-11T00:00:00Z</updated>
     <summary>A comprehensive guide to setting up the Model Context Protocol (MCP) for Claude and other LLMs.</summary>
   </entry>
   <entry>
     <title>The Thinking Game (2024) - Movie Review</title>
-    <link href="https://arman1o1.github.io/posts/movies/the-thinking-game-2024-movie-review.html"/>
+    <link href="https://arman1o1.github.io/posts/movies/the-thinking-game-2024-movie-review.html" />
     <id>https://arman1o1.github.io/posts/movies/the-thinking-game-2024-movie-review.html</id>
     <updated>2026-01-07T00:00:00Z</updated>
     <summary>A review of The Thinking Game (2024), Greg Kohs's DeepMind documentary — a follow-up to his AlphaGo (2017) and a look at the pursuit of AGI.</summary>
   </entry>
   <entry>
     <title>Photos of 2025</title>
-    <link href="https://arman1o1.github.io/posts/photography/photos-of-2025.html"/>
+    <link href="https://arman1o1.github.io/posts/photography/photos-of-2025.html" />
     <id>https://arman1o1.github.io/posts/photography/photos-of-2025.html</id>
     <updated>2025-12-31T00:00:00Z</updated>
     <summary>A collection of photographs from 2025.</summary>
   </entry>
   <entry>
     <title>The Unreasonable Realness of Dreams</title>
-    <link href="https://arman1o1.github.io/posts/life/the-unreasonable-realness-of-dreams.html"/>
+    <link href="https://arman1o1.github.io/posts/life/the-unreasonable-realness-of-dreams.html" />
     <id>https://arman1o1.github.io/posts/life/the-unreasonable-realness-of-dreams.html</id>
     <updated>2025-11-20T00:00:00Z</updated>
     <summary>A reflection on dreams, consciousness, and the mysteries of the mind</summary>
   </entry>
   <entry>
     <title>Stalker (1979) - Movie Review</title>
-    <link href="https://arman1o1.github.io/posts/movies/stalker-1979-movie-review.html"/>
+    <link href="https://arman1o1.github.io/posts/movies/stalker-1979-movie-review.html" />
     <id>https://arman1o1.github.io/posts/movies/stalker-1979-movie-review.html</id>
     <updated>2025-11-18T00:00:00Z</updated>
     <summary>A review of Stalker (1979), my second Tarkovsky after Mirror (1975) — slow cinema, the Zone, and what lingers after.</summary>
