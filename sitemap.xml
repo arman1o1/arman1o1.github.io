@@ -8,11 +8,15 @@
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/archives.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/ai-ml/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://arman1o1.github.io/posts/ai-ml/gated-deltanet-wy-representation-flash-linear-attention.html</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/ai-ml/titans-neural-long-term-memory-fast-weights.html</loc>
@@ -144,7 +148,11 @@
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/physics/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://arman1o1.github.io/posts/physics/lienard-wiechert-retarded-potentials-synchrotron-webgl.html</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/physics/rayleigh-benard-convection-boussinesq-webgl.html</loc>
@@ -232,7 +240,11 @@
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/photography/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://arman1o1.github.io/posts/photography/color-science-cie-xyz-oklab-aces-filmic-tonemapping-webgl.html</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/photography/raw-sensor-physics-shot-noise-bayer-demosaicing-webgl.html</loc>
@@ -333,10 +345,6 @@
   <url>
     <loc>https://arman1o1.github.io/posts/photography/future-of-video-creation.html</loc>
     <lastmod>2026-02-13</lastmod>
-  </url>
-  <url>
-    <loc>https://arman1o1.github.io/posts/photography/photos-of-2025.html</loc>
-    <lastmod>2025-12-31</lastmod>
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/photography/the-human-element.html</loc>

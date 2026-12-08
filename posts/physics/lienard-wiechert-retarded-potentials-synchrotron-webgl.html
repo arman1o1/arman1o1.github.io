@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Liénard–Wiechert Retarded Potentials &amp; Relativistic Synchrotron Beaming in WebGL2 | arman1o1 blog</title>
+    <meta name="description" content="Solving the relativistic retarded-time light-cone equation per pixel in WebGL2 to visualize Liénard–Wiechert velocity fields, 1/r acceleration radiation kinks, and synchrotron headlight beaming." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/physics/lienard-wiechert-retarded-potentials-synchrotron-webgl.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="Liénard–Wiechert Retarded Potentials &amp; Relativistic Synchrotron Beaming in WebGL2">
+    <meta property="og:description" content="Solving the relativistic retarded-time light-cone equation per pixel in WebGL2 to visualize Liénard–Wiechert velocity fields, 1/r acceleration radiation kinks, and synchrotron headlight beaming.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/physics/lienard-wiechert-retarded-potentials-synchrotron-webgl.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_navier_stokes.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-12-08">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Li\u00e9nard\u2013Wiechert Retarded Potentials & Relativistic Synchrotron Beaming in WebGL2", "description": "Solving the relativistic retarded-time light-cone equation per pixel in WebGL2 to visualize Li\u00e9nard\u2013Wiechert velocity fields, 1/r acceleration radiation kinks, and synchrotron headlight beaming.", "image": "https://arman1o1.github.io/images/thumb_navier_stokes.webp", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/physics/lienard-wiechert-retarded-potentials-synchrotron-webgl.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/physics/lienard-wiechert-retarded-potentials-synchrotron-webgl.html"}}</script>
+
+    <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script>
+      function initMath() {
+        if (window.renderMathInElement && document.body) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: '$$', right: '$$', display: true},
+              {left: '$', right: '$', display: false}
+            ],
+            throwOnError: false
+          });
+        }
+      }
+      document.addEventListener("DOMContentLoaded", initMath);
+    </script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
+                <a href="index.html" class="nav-link active">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">Physics</span>
+                    <span class="tag">Electrodynamics</span>
+                    <span class="tag">Special Relativity</span>
+                    <span class="tag">Synchrotron</span>
+                    <span class="tag">WebGL2</span>
+                </div>
+                <h1>Liénard–Wiechert Retarded Potentials &amp; Relativistic Synchrotron Beaming in WebGL2</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2026-12-08">December 8, 2026</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 11 min read</span>
+                </div>
+
+                <hr>
+
+                <!-- ===== LIVE INTERACTIVE LIENARD-WIECHERT WEBGL2 SOLVER ===== -->
+                <figure style="margin:0 0 .8rem 0">
+                    <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#05070e;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
+                        <canvas id="lw-canvas" style="width:100%;height:100%;display:block;cursor:crosshair"></canvas>
+                        <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.2)">
+                                <button type="button" class="lw-mode" data-m="0" onclick="window.setLWMode(0)" style="background:#38bdf8;color:#081018;border:0;border-radius:5px;padding:4px 9px;font-weight:700;cursor:pointer;font-size:11px">Synchrotron Orbit</button>
+                                <button type="button" class="lw-mode" data-m="1" onclick="window.setLWMode(1)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">Dipole Oscillator</button>
+                                <button type="button" class="lw-mode" data-m="2" onclick="window.setLWMode(2)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">Bremsstrahlung Kick</button>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);color:#e2e8f0">
+                                <label style="display:flex;align-items:center;gap:5px;font-size:11px">
+                                    <span>$\beta = v/c$:</span>
+                                    <input id="lw-beta" type="range" min="0.05" max="0.92" step="0.01" value="0.72" style="width:82px">
+                                    <span id="lw-bval">0.72</span>
+                                </label>
+                                <button type="button" class="lw-view" data-v="0" onclick="window.setLWView(0)" style="background:#a78bfa;color:#081018;border:0;border-radius:5px;padding:3px 8px;font-weight:700;cursor:pointer;font-size:11px">Total |E|</button>
+                                <button type="button" class="lw-view" data-v="1" onclick="window.setLWView(1)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:3px 8px;font-weight:600;cursor:pointer;font-size:11px">Rad 1/R</button>
+                                <button type="button" class="lw-view" data-v="2" onclick="window.setLWView(2)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:3px 8px;font-weight:600;cursor:pointer;font-size:11px">B_z Field</button>
+                            </div>
+                        </div>
+                        <div id="lw-hud" style="position:absolute;bottom:10px;left:12px;background:rgba(12,13,18,0.82);backdrop-filter:blur(6px);padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.2);color:#cbd5e1;font-family:monospace;font-size:11px">β = 0.72 · γ = 1.44 · Opening cone 1/γ ≈ 39.8° · Exact per-pixel Newton retarded-time solver</div>
+                    </div>
+                    <figcaption style="font-size:.86rem;color:var(--text-muted);margin-top:.55rem">
+                        Live WebGL2 Liénard–Wiechert solver: every pixel solves $t_r = t - |\mathbf{x} - \mathbf{r}_s(t_r)|/c$ via Newton–Raphson to evaluate the exact relativistic velocity and acceleration fields with zero grid dispersion.
+                    </figcaption>
+                </figure>
+
+                <p>In <a href="maxwell-fdtd-metamaterial-superlens-talkbox-webgl.html">Maxwell FDTD</a>, we stepped electric and magnetic fields forward on a finite Yee lattice, trading exactness for numerical dispersion and absorbing-boundary headaches. For a single point charge $q$ following an arbitrary relativistic trajectory $\mathbf{r}_s(t)$, Maxwell's equations admit a closed-form analytical solution discovered independently by Alfred-Marie Liénard (1898) and Emil Wiechert (1900): the <strong>Liénard–Wiechert retarded potentials</strong>. No spatial grid is needed – only a root-finder on the past light cone.</p>
+
+                <hr>
+
+                <h2>1. The Past Light-Cone Equation &amp; Why Newton–Raphson Always Converges</h2>
+                <p>Electromagnetic news propagates at $c$. The field measured at observation point $\mathbf{x}$ and time $t$ depends exclusively on the charge's position, velocity $\boldsymbol{\beta} = \mathbf{v}/c$, and acceleration $\dot{\boldsymbol{\beta}} = \mathbf{a}/c$ at the unique <strong>retarded time $t_r \lt t$</strong> where the particle's worldline pierces the observer's past light cone:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Retarded-Time Implicit Equation &amp; Newton–Raphson Derivative</div>
+                    $$f(t_r) \triangleq t_r + \frac{R(t_r)}{c} - t = 0, \qquad \mathbf{R}(t_r) = \mathbf{x} - \mathbf{r}_s(t_r), \qquad \hat{\mathbf{n}} = \frac{\mathbf{R}}{R}$$
+                    $$f'(t_r) = 1 - \hat{\mathbf{n}}\cdot\boldsymbol{\beta}(t_r) \gt 0 \quad \text{whenever } \|\boldsymbol{\beta}\| \lt 1$$
+                </div>
+
+                <p>Notice the beauty of $f'(t_r) = 1 - \hat{\mathbf{n}}\cdot\boldsymbol{\beta}$: because a massive charge always moves slower than light ($\|\boldsymbol{\beta}\| \lt 1$), $f'(t_r)$ is strictly positive everywhere! That guarantees $f(t_r)$ is strictly monotonic with a <em>unique</em> real root, and 6–8 Newton–Raphson iterations starting from $t_r^{(0)} = t - |\mathbf{x} - \mathbf{r}_s(t)|/c$ converge to floating-point precision in every pixel of a WebGL2 fragment shader.</p>
+
+                <h2>2. Separating the Velocity Field ($1/R^2$) from Radiation ($1/R$)</h2>
+                <p>Differentiating the Liénard–Wiechert scalar and vector potentials $\phi = \frac{q}{4\pi\varepsilon_0}\frac{1}{(1 - \hat{\mathbf{n}}\cdot\boldsymbol{\beta})R}$ and $\mathbf{A} = \frac{\boldsymbol{\beta}}{c}\phi$ yields the exact relativistic electric and magnetic fields – splitting cleanly into two terms with completely different physical fates:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Exact Liénard–Wiechert Electric &amp; Magnetic Fields (evaluated at $t_r$)</div>
+                    $$\mathbf{E}(\mathbf{x}, t) = \frac{q}{4\pi\varepsilon_0}\Bigg[\underbrace{\frac{(\hat{\mathbf{n}} - \boldsymbol{\beta})(1 - \beta^2)}{(1 - \hat{\mathbf{n}}\cdot\boldsymbol{\beta})^3 R^2}}_{\text{Velocity (Coulomb) field } \propto 1/R^2} \;+\; \underbrace{\frac{\hat{\mathbf{n}} \times \big((\hat{\mathbf{n}} - \boldsymbol{\beta}) \times \dot{\boldsymbol{\beta}}\big)}{c\,(1 - \hat{\mathbf{n}}\cdot\boldsymbol{\beta})^3 R}}_{\text{Acceleration (radiation) field } \propto 1/R}\Bigg]_{t_r}$$
+                    $$\mathbf{B}(\mathbf{x}, t) = \frac{1}{c}\,\hat{\mathbf{n}}(t_r) \times \mathbf{E}(\mathbf{x}, t)$$
+                </div>
+
+                <p>The first term is the Lorentz-contracted Coulomb field ("pancaked" perpendicular to $\boldsymbol{\beta}$ by a factor of $\gamma = (1-\beta^2)^{-1/2}$): it travels along with the charge and falls off as $1/R^2$, carrying zero net energy to infinity. The second term falls off as $1/R$, is strictly transverse to $\hat{\mathbf{n}}$, and detaches as free electromagnetic radiation. Toggle <strong>Rad 1/R</strong> in the simulation above and push $\beta \to 0.90$: the beaming factor $(1 - \hat{\mathbf{n}}\cdot\boldsymbol{\beta})^{-3}$ focuses the spiral wavefront into a razor-sharp relativistic searchlight.</p>
+
+                <div class="flow">
+                    <div class="flow-viewport" role="region" tabindex="0" aria-label="Relativistic synchrotron radiation beaming geometry">
+                        <svg viewBox="0 0 840 165" xmlns="http://www.w3.org/2000/svg" font-family="'Inter', system-ui, sans-serif" role="img" aria-label="Relativistic synchrotron radiation beaming geometry">
+                            <rect x="16" y="16" width="390" height="133" rx="10" fill="var(--surface-elevated)" stroke="#38bdf8" stroke-width="1.5"/>
+                            <text x="211" y="40" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="800">Non-Relativistic (β ≪ 1): Symmetric Dipole</text>
+                            <circle cx="211" cy="94" r="5" fill="#fbbf24"/>
+                            <ellipse cx="164" cy="94" rx="40" ry="26" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>
+                            <ellipse cx="258" cy="94" rx="40" ry="26" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>
+                            <text x="211" y="138" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">P ∝ sin²θ · Broad bidirectional Larmor lobes</text>
+
+                            <rect x="434" y="16" width="390" height="133" rx="10" fill="var(--surface-elevated)" stroke="#f59e0b" stroke-width="1.5"/>
+                            <text x="629" y="40" text-anchor="middle" fill="#f59e0b" font-size="11.5" font-weight="800">Relativistic (β → 1): Synchrotron Headlight</text>
+                            <circle cx="520" cy="94" r="5" fill="#fbbf24"/>
+                            <path d="M 526 94 C 580 62, 740 72, 770 94 C 740 116, 580 126, 526 94 Z" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.8"/>
+                            <line x1="520" y1="94" x2="775" y2="94" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>
+                            <text x="675" y="75" fill="#f59e0b" font-size="10" font-weight="700">Δθ ~ 1/γ</text>
+                            <text x="629" y="138" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">dP/dΩ ∝ (1 − β cos θ)⁻⁵ · Swept like a lighthouse beam</text>
+                        </svg>
+                    </div>
+                    <div class="flow-caption">As $\beta \to 1$, Lorentz aberration folds the symmetric dipole pattern into a forward headlight cone of half-angle $\Delta\theta \sim 1/\gamma$, with total radiated power scaling as $\gamma^4$ (<a href="https://link.aps.org/doi/10.1103/PhysRev.75.1912" target="_blank" rel="noopener noreferrer">Schwinger, 1949</a>).</div>
+                </div>
+
+                <h2>3. Relativistic Radiated Power &amp; Why Circular Accelerators Leak Energy</h2>
+                <p>Integrating the Poynting flux $\mathbf{S} = \frac{1}{\mu_0}\mathbf{E}_{\text{rad}} \times \mathbf{B}_{\text{rad}}$ over a sphere at infinity gives Liénard's relativistic generalization of Larmor's formula, analyzed in full spectral detail by <a href="https://link.aps.org/doi/10.1103/PhysRev.75.1912" target="_blank" rel="noopener noreferrer">Julian Schwinger (1949)</a>:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Liénard Relativistic Power Formula (<a href="https://link.aps.org/doi/10.1103/PhysRev.75.1912" target="_blank" rel="noopener noreferrer">Schwinger, Phys. Rev. 75, 1912</a>)</div>
+                    $$P = \frac{q^2 \gamma^6}{6\pi\varepsilon_0 c}\Big(\|\dot{\boldsymbol{\beta}}\|^2 - \|\boldsymbol{\beta} \times \dot{\boldsymbol{\beta}}\|^2\Big)$$
+                </div>
+
+                <p>For circular synchrotron motion ($\boldsymbol{\beta} \perp \dot{\boldsymbol{\beta}}$), $\|\dot{\boldsymbol{\beta}}\|^2 - \beta^2 \|\dot{\boldsymbol{\beta}}\|^2 = \gamma^{-2}\|\dot{\boldsymbol{\beta}}\|^2$, so total power scales as $\gamma^4 \propto (E / m c^2)^4$ – which is why circular electron colliders hit a brutal synchrotron-radiation wall and why light sources deliberately bend GeV electron beams to generate brilliant X-rays.</p>
+
+                <details class="code-card">
+                    <summary><span>💻 GLSL: Per-Pixel Retarded-Time Newton Solver &amp; Exact Liénard–Wiechert Field</span><span class="badge-code">GLSL</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code class="language-glsl">// Solve f(tr) = tr + |x - r_s(tr)| - t = 0 (units c = 1)
+float solveRetardedTime(vec2 x, float t) {
+    vec2 r0, v0, a0;
+    trajectory(t, r0, v0, a0);
+    float tr = t - length(x - r0);
+    for (int i = 0; i &lt; 8; i++) {
+        vec2 rs, v, a;
+        trajectory(tr, rs, v, a);
+        vec2 R = x - rs;
+        float dist = max(length(R), 1e-4);
+        vec2 n = R / dist;
+        float f = tr + dist - t;
+        float df = max(1.0 - dot(n, v), 0.02); // strictly &gt; 0 for |v| &lt; c
+        tr -= f / df;
+    }
+    return tr;
+}
+
+// Evaluate velocity (1/R^2) and acceleration (1/R) electric field in the orbital plane
+void evalLW(vec2 x, float t, out vec2 E_vel, out vec2 E_rad, out float Bz) {
+    float tr = solveRetardedTime(x, t);
+    vec2 rs, beta, bdot;
+    trajectory(tr, rs, beta, bdot);
+    vec2 R = x - rs;
+    float dist = max(length(R), 0.035);
+    vec2 n = R / dist;
+    float kappa = max(1.0 - dot(n, beta), 0.015);
+    float invK3 = 1.0 / (kappa * kappa * kappa);
+
+    // 1. Velocity (Coulomb) term: (n - beta)(1 - beta^2) / (kappa^3 R^2)
+    float oneMinusB2 = max(1.0 - dot(beta, beta), 1e-4);
+    E_vel = (n - beta) * (oneMinusB2 * invK3 / (dist * dist));
+
+    // 2. Acceleration (radiation) term in 2D: n x ((n - beta) x bdot)
+    // Using a x (b x c) = b(a.c) - c(a.b)
+    vec2 nmB = n - beta;
+    float nDotBdot = dot(n, bdot);
+    float nDotNmB = dot(n, nmB); // equals kappa
+    E_rad = (nmB * nDotBdot - bdot * nDotNmB) * (invK3 / dist);
+
+    vec2 E_tot = E_vel + E_rad;
+    Bz = n.x * E_tot.y - n.y * E_tot.x; // (n x E)_z
+}</code></pre>
+                    </div>
+                </details>
+
+                <div class="callout callout-warn">
+                    <strong>Numerical Singularity Footgun at $\beta \to 1$:</strong> When $\beta = 0.92$ and the observer lies directly ahead of the charge ($\hat{\mathbf{n}}\cdot\boldsymbol{\beta} = 0.92$), the Doppler denominator $(1 - \hat{\mathbf{n}}\cdot\boldsymbol{\beta})^3 = 0.08^3 = 5.12 \times 10^{-4}$ amplifies the field by nearly $2000\times$! Without logarithmic/asinh tone compression on $|\mathbf{E}|$, the entire radiation spiral clips to flat white; and without clamping <code>df = max(1.0 - dot(n, v), 0.02)</code> inside the Newton loop, an initial overshoot can jump across the light cone.
+                </div>
+
+                <hr>
+
+                <h2>References</h2>
+                <ul>
+                    <li>Julian Schwinger (1949). <a href="https://link.aps.org/doi/10.1103/PhysRev.75.1912" target="_blank" rel="noopener noreferrer">On the Classical Radiation of Accelerated Electrons</a>, <em>Physical Review</em>, 75(12), 1912–1925.</li>
+                    <li>David J. Griffiths (2017). <em>Introduction to Electrodynamics</em> (4th ed., Chapter 10: Potentials and Fields), Cambridge University Press.</li>
+                    <li>John David Jackson (1998). <em>Classical Electrodynamics</em> (3rd ed., Chapter 14: Radiation by Moving Charges), Wiley.</li>
+                    <li><a href="https://en.wikipedia.org/wiki/Li%C3%A9nard%E2%80%93Wiechert_potential" target="_blank" rel="noopener noreferrer">Liénard–Wiechert Potential – Mathematical Formulation &amp; Light-Cone Uniqueness</a>.</li>
+                </ul>
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+    (function() {
+        const canvas = document.getElementById('lw-canvas');
+        const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: false });
+        const hud = document.getElementById('lw-hud');
+        const betaSlider = document.getElementById('lw-beta');
+        const betaVal = document.getElementById('lw-bval');
+
+        let mode = 0; // 0: synchrotron, 1: dipole, 2: bremsstrahlung kick
+        let view = 0; // 0: Total |E|, 1: Rad 1/R, 2: Bz signed
+        let beta = 0.72;
+
+        function updateHUD() {
+            const gamma = 1.0 / Math.sqrt(Math.max(1e-4, 1.0 - beta * beta));
+            const coneDeg = (180 / Math.PI) / gamma;
+            const mNames = ['Synchrotron Orbit', 'Dipole Oscillator', 'Bremsstrahlung Kick'];
+            const vNames = ['Total |E|', 'Radiation 1/R', 'Magnetic B_z'];
+            hud.textContent = `β = ${beta.toFixed(2)} · γ = ${gamma.toFixed(2)} · Cone 1/γ ≈ ${coneDeg.toFixed(1)}° · ${mNames[mode]} (${vNames[view]})`;
+        }
+
+        window.setLWMode = function(m) {
+            mode = m;
+            document.querySelectorAll('.lw-mode').forEach(b => {
+                const active = Number(b.dataset.m) === m;
+                b.style.background = active ? '#38bdf8' : '#1e293b';
+                b.style.color = active ? '#081018' : '#e2e8f0';
+                b.style.border = active ? '0' : '1px solid #475569';
+                b.style.fontWeight = active ? '700' : '600';
+            });
+            updateHUD();
+        };
+
+        window.setLWView = function(v) {
+            view = v;
+            document.querySelectorAll('.lw-view').forEach(b => {
+                const active = Number(b.dataset.v) === v;
+                b.style.background = active ? '#a78bfa' : '#1e293b';
+                b.style.color = active ? '#081018' : '#e2e8f0';
+                b.style.border = active ? '0' : '1px solid #475569';
+                b.style.fontWeight = active ? '700' : '600';
+            });
+            updateHUD();
+        };
+
+        betaSlider.addEventListener('input', () => {
+            beta = parseFloat(betaSlider.value);
+            betaVal.textContent = beta.toFixed(2);
+            updateHUD();
+        });
+
+        if (!gl) {
+            hud.textContent = 'WebGL2 unavailable in this browser.';
+            return;
+        }
+        canvas.addEventListener('webglcontextlost', e => {
+            e.preventDefault();
+            hud.textContent = 'WebGL2 context lost.';
+        });
+
+        const vsSrc = `#version 300 es
+        const vec2 pos[3] = vec2[](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+        void main() { gl_Position = vec4(pos[gl_VertexID], 0.0, 1.0); }`;
+
+        const fsSrc = `#version 300 es
+        precision highp float;
+        uniform vec2 u_res;
+        uniform float u_time;
+        uniform float u_beta;
+        uniform int u_mode;
+        uniform int u_view;
+        out vec4 fragColor;
+
+        void trajectory(float tau, out vec2 r, out vec2 v, out vec2 a) {
+            if (u_mode == 0) {
+                // Circular synchrotron orbit: |v| = R0 * omega = u_beta
+                float R0 = 0.62;
+                float w = u_beta / R0;
+                float th = w * tau;
+                float c = cos(th), s = sin(th);
+                r = vec2(R0 * c, R0 * s);
+                v = vec2(-u_beta * s, u_beta * c);
+                a = vec2(-u_beta * w * c, -u_beta * w * s);
+            } else if (u_mode == 1) {
+                // Relativistic harmonic oscillator along x: v_max = A * w = u_beta
+                float A = 0.72;
+                float w = u_beta / A;
+                float ph = w * tau;
+                r = vec2(A * sin(ph), 0.0);
+                v = vec2(u_beta * cos(ph), 0.0);
+                a = vec2(-u_beta * w * sin(ph), 0.0);
+            } else {
+                // Periodic bremsstrahlung kick (smooth tanh velocity reversal)
+                float period = 7.0;
+                float localT = mod(tau, period) - 0.5 * period;
+                float k = 3.2;
+                float th = tanh(k * localT);
+                float sech2 = 1.0 - th * th;
+                // Integral of u_beta * tanh(k*t) is (u_beta/k) * ln(cosh(k*t))
+                float lnCosh = abs(k * localT) + log(0.5 * (1.0 + exp(-2.0 * abs(k * localT))));
+                r = vec2((u_beta / k) * lnCosh - 1.1, 0.0);
+                v = vec2(u_beta * th, 0.0);
+                a = vec2(u_beta * k * sech2, 0.0);
+            }
+        }
+
+        vec3 inferno(float x) {
+            x = clamp(x, 0.0, 1.0);
+            vec3 c0 = vec3(0.015, 0.015, 0.055);
+            vec3 c1 = vec3(0.26, 0.05, 0.42);
+            vec3 c2 = vec3(0.74, 0.19, 0.31);
+            vec3 c3 = vec3(0.98, 0.55, 0.11);
+            vec3 c4 = vec3(0.99, 0.96, 0.68);
+            if (x < 0.25) return mix(c0, c1, x * 4.0);
+            if (x < 0.50) return mix(c1, c2, (x - 0.25) * 4.0);
+            if (x < 0.75) return mix(c2, c3, (x - 0.50) * 4.0);
+            return mix(c3, c4, (x - 0.75) * 4.0);
+        }
+
+        void main() {
+            vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
+            vec2 x = uv * 5.2; // world span ~ [-4.6, 4.6] x [-2.6, 2.6]
+
+            vec2 rNow, vNow, aNow;
+            trajectory(u_time, rNow, vNow, aNow);
+
+            // Solve retarded time tr + |x - r(tr)| = u_time via 8 Newton iterations
+            float tr = u_time - length(x - rNow);
+            for (int i = 0; i < 8; i++) {
+                vec2 rs, vs, as_;
+                trajectory(tr, rs, vs, as_);
+                vec2 R = x - rs;
+                float d = max(length(R), 1e-4);
+                vec2 n = R / d;
+                float f = tr + d - u_time;
+                float df = max(1.0 - dot(n, vs), 0.02);
+                tr -= clamp(f / df, -2.5, 2.5);
+            }
+
+            vec2 rs, beta, bdot;
+            trajectory(tr, rs, beta, bdot);
+            vec2 R = x - rs;
+            float dist = max(length(R), 0.04);
+            vec2 n = R / dist;
+            float kappa = max(1.0 - dot(n, beta), 0.02);
+            float invK3 = 1.0 / (kappa * kappa * kappa);
+
+            float oneMinusB2 = max(1.0 - dot(beta, beta), 1e-4);
+            vec2 E_vel = (n - beta) * (oneMinusB2 * invK3 / (dist * dist));
+            vec2 nmB = n - beta;
+            vec2 E_rad = (nmB * dot(n, bdot) - bdot * dot(n, nmB)) * (invK3 / dist);
+            vec2 E_tot = E_vel + E_rad;
+            float Bz = n.x * E_tot.y - n.y * E_tot.x;
+
+            vec3 col;
+            if (u_view == 0) {
+                float mag = length(E_tot);
+                float val = log(1.0 + mag * 1.45) / 3.4;
+                col = inferno(val);
+                // Subtle field-line contour ripples for direction cues
+                float ang = atan(E_tot.y, E_tot.x);
+                float lines = 0.5 + 0.5 * cos(16.0 * ang);
+                col += vec3(0.06, 0.08, 0.12) * pow(lines, 6.0) * smoothstep(0.05, 0.5, val);
+            } else if (u_view == 1) {
+                float mag = length(E_rad);
+                float val = log(1.0 + mag * 2.2) / 3.2;
+                col = inferno(val);
+            } else {
+                float s = asinh(Bz * 1.6) / 2.6;
+                vec3 posCol = vec3(0.98, 0.52, 0.16);
+                vec3 negCol = vec3(0.18, 0.68, 0.98);
+                vec3 base = vec3(0.03, 0.04, 0.08);
+                col = s >= 0.0 ? mix(base, posCol, clamp(s, 0.0, 1.0)) : mix(base, negCol, clamp(-s, 0.0, 1.0));
+            }
+
+            // Draw faint reference orbit ring in synchrotron mode
+            if (u_mode == 0) {
+                float ring = smoothstep(0.025, 0.005, abs(length(x) - 0.62));
+                col = mix(col, vec3(0.35, 0.45, 0.60), ring * 0.35);
+            }
+
+            // Draw current charge position glow
+            float dCharge = length(x - rNow);
+            float core = exp(-dCharge * dCharge * 180.0);
+            float halo = exp(-dCharge * dCharge * 24.0) * 0.45;
+            col += vec3(1.0, 0.97, 0.85) * core + vec3(0.35, 0.78, 1.0) * halo;
+
+            fragColor = vec4(col, 1.0);
+        }`;
+
+        function compile(type, src) {
+            const sh = gl.createShader(type);
+            gl.shaderSource(sh, src);
+            gl.compileShader(sh);
+            if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+                console.error(gl.getShaderInfoLog(sh));
+            }
+            return sh;
+        }
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            console.error(gl.getProgramInfoLog(prog));
+            hud.textContent = 'WebGL2 shader link error.';
+            return;
+        }
+        gl.useProgram(prog);
+
+        const uRes = gl.getUniformLocation(prog, 'u_res');
+        const uTime = gl.getUniformLocation(prog, 'u_time');
+        const uBeta = gl.getUniformLocation(prog, 'u_beta');
+        const uMode = gl.getUniformLocation(prog, 'u_mode');
+        const uView = gl.getUniformLocation(prog, 'u_view');
+
+        function resize() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = Math.floor(canvas.clientWidth * dpr);
+            const h = Math.floor(canvas.clientHeight * dpr);
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w; canvas.height = h;
+                gl.viewport(0, 0, w, h);
+            }
+        }
+
+        updateHUD();
+        const t0 = performance.now();
+        function frame(now) {
+            resize();
+            const t = (now - t0) * 0.001;
+            gl.uniform2f(uRes, canvas.width, canvas.height);
+            gl.uniform1f(uTime, t);
+            gl.uniform1f(uBeta, beta);
+            gl.uniform1i(uMode, mode);
+            gl.uniform1i(uView, view);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+    })();
+    </script>
+
+    <script>
+    function copyCode(btn) {
+        const pre = btn.closest('.code-card').querySelector('pre');
+        const text = pre.innerText;
+        const onCopied = () => {
+            btn.innerText = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
+        } else { fallbackCopy(text, onCopied); }
+    }
+    function fallbackCopy(text, callback) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); callback(); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>From Linear Sensor to Display Pixels: CIE 1931, Oklab &amp; AgX / ACES Filmic Tone Mapping in WebGL2 | arman1o1 blog</title>
+    <meta name="description" content="Interactive WebGL2 HDR color-pipeline sandbox comparing Naive Clip, Reinhard, ACES, and AgX tone mapping alongside CIE 1931 chromaticity and Oklab perceptual hue preservation." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/photography/color-science-cie-xyz-oklab-aces-filmic-tonemapping-webgl.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="From Linear Sensor to Display Pixels: CIE 1931, Oklab &amp; AgX / ACES Filmic Tone Mapping in WebGL2">
+    <meta property="og:description" content="Interactive WebGL2 HDR color-pipeline sandbox comparing Naive Clip, Reinhard, ACES, and AgX tone mapping alongside CIE 1931 chromaticity and Oklab perceptual hue preservation.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/photography/color-science-cie-xyz-oklab-aces-filmic-tonemapping-webgl.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_photos_2025.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-12-08">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "From Linear Sensor to Display Pixels: CIE 1931, Oklab & AgX / ACES Filmic Tone Mapping in WebGL2", "description": "Interactive WebGL2 HDR color-pipeline sandbox comparing Naive Clip, Reinhard, ACES, and AgX tone mapping alongside CIE 1931 chromaticity and Oklab perceptual hue preservation.", "image": "https://arman1o1.github.io/images/thumb_photos_2025.webp", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/photography/color-science-cie-xyz-oklab-aces-filmic-tonemapping-webgl.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/photography/color-science-cie-xyz-oklab-aces-filmic-tonemapping-webgl.html"}}</script>
+
+    <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script>
+      function initMath() {
+        if (window.renderMathInElement && document.body) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: '$$', right: '$$', display: true},
+              {left: '$', right: '$', display: false}
+            ],
+            throwOnError: false
+          });
+        }
+      }
+      document.addEventListener("DOMContentLoaded", initMath);
+    </script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
+                <a href="../physics/index.html" class="nav-link">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="index.html" class="nav-link active">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">Photography</span>
+                    <span class="tag">Color Science</span>
+                    <span class="tag">AgX</span>
+                    <span class="tag">ACES</span>
+                    <span class="tag">Oklab</span>
+                    <span class="tag">WebGL2</span>
+                </div>
+                <h1>From Linear Sensor to Display Pixels: CIE 1931, Oklab &amp; AgX / ACES Filmic Tone Mapping in WebGL2</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2026-12-08">December 8, 2026</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 11 min read</span>
+                </div>
+
+                <hr>
+
+                <!-- ===== LIVE INTERACTIVE HDR COLOR PIPELINE SANDBOX ===== -->
+                <figure style="margin:0 0 .8rem 0">
+                    <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#06080f;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
+                        <canvas id="tone-canvas" style="width:100%;height:100%;display:block"></canvas>
+                        <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;background:rgba(12,13,18,0.86);backdrop-filter:blur(8px);padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.2)">
+                                <button type="button" class="tm-btn" data-m="0" onclick="window.setToneMode(0)" style="background:#38bdf8;color:#081018;border:0;border-radius:5px;padding:4px 9px;font-weight:700;cursor:pointer;font-size:11px">Split: Clip | AgX</button>
+                                <button type="button" class="tm-btn" data-m="1" onclick="window.setToneMode(1)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">Naive Clip</button>
+                                <button type="button" class="tm-btn" data-m="2" onclick="window.setToneMode(2)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">Reinhard</button>
+                                <button type="button" class="tm-btn" data-m="3" onclick="window.setToneMode(3)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">ACES (Hill Fit)</button>
+                                <button type="button" class="tm-btn" data-m="4" onclick="window.setToneMode(4)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">AgX (Sobotka)</button>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;pointer-events:auto;background:rgba(12,13,18,0.86);backdrop-filter:blur(8px);padding:6px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);color:#e2e8f0">
+                                <label style="display:flex;align-items:center;gap:5px;font-size:11px">
+                                    <span>Exposure (EV):</span>
+                                    <input id="tm-ev" type="range" min="-2.0" max="4.5" step="0.1" value="1.5" style="width:82px">
+                                    <span id="tm-evval">+1.5</span>
+                                </label>
+                                <label style="display:flex;align-items:center;gap:5px;font-size:11px">
+                                    <span>Chroma:</span>
+                                    <input id="tm-sat" type="range" min="0.5" max="1.6" step="0.05" value="1.15" style="width:62px">
+                                </label>
+                            </div>
+                        </div>
+                        <div id="tm-hud" style="position:absolute;bottom:10px;left:12px;background:rgba(12,13,18,0.84);backdrop-filter:blur(6px);padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.2);color:#cbd5e1;font-family:monospace;font-size:11px">EV +1.5 · Left: Naive Clip (Notorious Six hue skews) · Right: AgX inset + sigmoid roll-off</div>
+                    </div>
+                    <figcaption style="font-size:.86rem;color:var(--text-muted);margin-top:.55rem">
+                        Live WebGL2 HDR color-formation sandbox: six saturated neon emitters (0.05 to 40+ linear radiance) plus a logarithmic exposure ramp and Macbeth-style swatches. Push EV above +2.0 to watch Clip and Reinhard skew reds to yellow and blues to cyan while AgX converges smoothly to neutral white.
+                    </figcaption>
+                </figure>
+
+                <p>In <a href="raw-sensor-physics-shot-noise-bayer-demosaicing-webgl.html">Raw Sensor Physics</a>, we ended right after Malvar–He–Cutler demosaicing produced linear RGB sensor values. Those numbers are <em>scene-referred</em> radiometric intensities ranging from $0$ to $100+$ – not displayable pixels. Compressing unbounded HDR light into a bounded $[0, 1]$ sRGB monitor without wrecking skin tones, neon signs, or sunset gradients is the job of <strong>color management and filmic image formation</strong>.</p>
+
+                <hr>
+
+                <h2>1. From Spectral Power to CIE 1931 XYZ &amp; Why RGB Is Perceptually Warped</h2>
+                <p>A physical light source carries a continuous spectral power distribution $S(\lambda)$ across $380\text{–}780\text{ nm}$. Human retinas collapse that infinite-dimensional spectrum into three cone integrals, standardized in 1931 by the CIE as tristimulus coordinates $(X, Y, Z)$:</p>
+
+                <div class="math-block">
+                    <div class="math-label">CIE 1931 Tristimulus Integrals &amp; Chromaticity Coordinates</div>
+                    $$X = \int S(\lambda)\,\bar{x}(\lambda)\,d\lambda, \qquad Y = \int S(\lambda)\,\bar{y}(\lambda)\,d\lambda, \qquad Z = \int S(\lambda)\,\bar{z}(\lambda)\,d\lambda$$
+                    $$x = \frac{X}{X+Y+Z}, \qquad y = \frac{Y}{X+Y+Z}$$
+                </div>
+
+                <p>Linear sRGB is just a $3 \times 3$ change of basis from CIE XYZ into a triangle spanned by three display primaries. That linearity is essential for physically based rendering and camera demosaicing, <em>but</em> linear RGB is notoriously non-uniform to the human eye: interpolating or scaling channels independently shifts perceived hue dramatically – especially in deep blues (which turn purple in CIELAB and cyan when clipped in sRGB).</p>
+
+                <h2>2. Oklab: Perceptual Hue Uniformity in Two Matrices &amp; a Cube Root</h2>
+                <p>To measure or adjust lightness $L$, chroma $C = \sqrt{a^2 + b^2}$, and hue $h = \mathrm{atan2}(b, a)$ without blue-to-purple bending, <a href="https://bottosson.github.io/posts/oklab/" target="_blank" rel="noopener noreferrer">Björn Ottosson (2020)</a> fitted <strong>Oklab</strong> against CAM16 and IPT perceptual datasets using just two $3\times 3$ matrices ($\mathbf{M}_1, \mathbf{M}_2$) sandwiching a cube-root cone nonlinearity:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Oklab Forward Transform from D65 CIE XYZ (<a href="https://bottosson.github.io/posts/oklab/" target="_blank" rel="noopener noreferrer">Ottosson, 2020</a>)</div>
+                    $$\begin{pmatrix} l \\ m \\ s \end{pmatrix} = \mathbf{M}_1 \begin{pmatrix} X \\ Y \\ Z \end{pmatrix}, \qquad \begin{pmatrix} l' \\ m' \\ s' \end{pmatrix} = \begin{pmatrix} l^{1/3} \\ m^{1/3} \\ s^{1/3} \end{pmatrix}, \qquad \begin{pmatrix} L \\ a \\ b \end{pmatrix} = \mathbf{M}_2 \begin{pmatrix} l' \\ m' \\ s' \end{pmatrix}$$
+                </div>
+
+                <p>Because the cube root acts in a fitted LMS-like cone basis rather than raw display RGB, constant-hue slices in Oklab stay visually straight all the way from dark shadows into bright highlights – making Oklab the gold standard for gamut mapping, gradient interpolation, and perceptual color grading.</p>
+
+                <h2>3. The "Notorious Six" Skew &amp; How AgX Fixes Per-Channel Tone Mapping</h2>
+                <p>Watch what happens in the WebGL2 sandbox above when you select <strong>Naive Clip</strong> or <strong>Reinhard</strong> ($c / (1+c)$) and raise Exposure to $+3.0\text{ EV}$. A pure bright red laser $(12.0, 0.4, 0.05)$ clips its red channel at $1.0$ while the green channel keeps climbing toward $0.4 \to 1.0$, turning fiery red into flat neon yellow! Across the color wheel, per-channel compression drags every bright primary toward the six corners of the RGB cube – the infamous <strong>"Notorious Six"</strong> (red→yellow, green→yellow/cyan, blue→cyan/magenta).</p>
+
+                <div class="flow">
+                    <div class="flow-viewport" role="region" tabindex="0" aria-label="AgX Image Formation Pipeline">
+                        <svg viewBox="0 0 850 150" xmlns="http://www.w3.org/2000/svg" font-family="'Inter', system-ui, sans-serif" role="img" aria-label="AgX Image Formation Pipeline">
+                            <defs>
+                                <marker id="arrow-agx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+                                </marker>
+                            </defs>
+                            <rect x="14" y="24" width="176" height="102" rx="10" fill="var(--surface-elevated)" stroke="#38bdf8" stroke-width="1.6"/>
+                            <text x="102" y="48" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">1. Inset Matrix</text>
+                            <text x="102" y="70" text-anchor="middle" fill="var(--text-color)" font-size="9.5">Rotate &amp; compress primaries</text>
+                            <text x="102" y="88" text-anchor="middle" fill="var(--text-muted)" font-size="9">inward toward achromatic</text>
+                            <text x="102" y="108" text-anchor="middle" fill="#34d399" font-size="9" font-weight="700">Prevents cube-corner clip</text>
+
+                            <line x1="190" y1="75" x2="220" y2="75" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-agx)"/>
+
+                            <rect x="224" y="24" width="182" height="102" rx="10" fill="var(--surface-elevated)" stroke="#a78bfa" stroke-width="1.6"/>
+                            <text x="315" y="48" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="800">2. Log2 EV Encoding</text>
+                            <text x="315" y="70" text-anchor="middle" fill="var(--text-color)" font-size="9.5">clamp(log₂(x), −12.47, +4.03)</text>
+                            <text x="315" y="88" text-anchor="middle" fill="var(--text-muted)" font-size="9">16.5 stops mapped to [0, 1]</text>
+                            <text x="315" y="108" text-anchor="middle" fill="#a78bfa" font-size="9" font-weight="700">Matches film density axis</text>
+
+                            <line x1="406" y1="75" x2="436" y2="75" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-agx)"/>
+
+                            <rect x="440" y="24" width="180" height="102" rx="10" fill="var(--surface-elevated)" stroke="#f59e0b" stroke-width="1.6"/>
+                            <text x="530" y="48" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="800">3. Sigmoid Contrast</text>
+                            <text x="530" y="70" text-anchor="middle" fill="var(--text-color)" font-size="9.5">6th-order polynomial S-curve</text>
+                            <text x="530" y="88" text-anchor="middle" fill="var(--text-muted)" font-size="9">Smooth toe + highlight shoulder</text>
+                            <text x="530" y="108" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="700">Natural path to white</text>
+
+                            <line x1="620" y1="75" x2="650" y2="75" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-agx)"/>
+
+                            <rect x="654" y="24" width="182" height="102" rx="10" fill="var(--surface-elevated)" stroke="#34d399" stroke-width="1.6"/>
+                            <text x="745" y="48" text-anchor="middle" fill="#34d399" font-size="11" font-weight="800">4. Outset &amp; Display</text>
+                            <text x="745" y="70" text-anchor="middle" fill="var(--text-color)" font-size="9.5">Apply inverse matrix M⁻¹</text>
+                            <text x="745" y="88" text-anchor="middle" fill="var(--text-muted)" font-size="9">Restores midtone chroma</text>
+                            <text x="745" y="108" text-anchor="middle" fill="#34d399" font-size="9" font-weight="700">Clean sRGB output</text>
+                        </svg>
+                    </div>
+                    <div class="flow-caption">Troy Sobotka's AgX view transform (adopted as Blender 4.0's default) solves hue-skewing by insetting primaries before applying the log-domain S-curve, then outsetting afterward.</div>
+                </div>
+
+                <p><strong>ACES</strong> (here using Stephen Hill's widely used <code>RRTAndODTFit</code>) improves hugely over Reinhard, but its narrow AP1 working gamut still pushes intensely saturated blues slightly toward violet and bright reds toward orange. <strong>AgX</strong> (<a href="https://github.com/sobotka/AgX" target="_blank" rel="noopener noreferrer">Troy Sobotka</a>, distilled into a minimal real-time GLSL polynomial by <a href="https://iolite-engine.com/blog_posts/minimal_agx_implementation" target="_blank" rel="noopener noreferrer">Benjamin Wrensch / IOLITE</a>) solves this cleanly: an <em>inset matrix</em> gently pulls high-purity colors inward toward the neutral axis before a 16.5-stop $\log_2$ sigmoid curve compresses highlights, and the inverse <em>outset matrix</em> restores midtone saturation afterward – so bright neon lights desaturate gracefully toward white just like photochemical silver-halide film.</p>
+
+                <details class="code-card">
+                    <summary><span>💻 GLSL: Minimal AgX Tone Mapper (Inset Matrix + 6th-Order Sigmoid + Outset)</span><span class="badge-code">GLSL</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code class="language-glsl">// Minimal AgX approximation (Troy Sobotka OCIO / Benjamin Wrensch IOLITE fit)
+vec3 agxDefaultContrastApprox(vec3 x) {
+    vec3 x2 = x * x;
+    vec3 x4 = x2 * x2;
+    return + 15.5     * x4 * x2
+           - 40.14    * x4 * x
+           + 31.96    * x4
+           -  6.868   * x2 * x
+           +  0.4298  * x2
+           +  0.1191  * x
+           -  0.00232;
+}
+
+vec3 toneMapAgX(vec3 linearSRGB) {
+    // Column-major GLSL mat3 for AgX inset (sRGB -&gt; AgX working space)
+    const mat3 agx_mat = mat3(
+        0.842479062253094,  0.0423282422610123, 0.0423756549057051,
+        0.0784335999999992, 0.878468636469772,  0.0784336,
+        0.0792237451477643, 0.0791661274605434, 0.879142973793104
+    );
+    const mat3 agx_mat_inv = mat3(
+         1.19687900512017,   -0.0528968517574562, -0.0529716355144438,
+        -0.0980208811401368,  1.15190312990417,   -0.0980434501171241,
+        -0.0990297440797205, -0.0989611768448433,  1.15107367264116
+    );
+    const float min_ev = -12.47393;
+    const float max_ev =   4.026069;
+
+    vec3 val = agx_mat * max(linearSRGB, vec3(1e-6));
+    val = clamp(log2(val), min_ev, max_ev);
+    val = (val - min_ev) / (max_ev - min_ev);
+    val = agxDefaultContrastApprox(val);
+    // Outset returns display-encoded (~gamma 2.2) sRGB directly
+    return clamp(agx_mat_inv * val, 0.0, 1.0);
+}</code></pre>
+                    </div>
+                </details>
+
+                <div class="callout callout-warn">
+                    <strong>Double-Gamma &amp; Column-Major Matrix Footgun:</strong>
+                    (1) In GLSL, <code>mat3(...)</code> arguments are <strong>column-major</strong>, whereas HLSL and NumPy write matrices row-major. Transposing <code>agx_mat</code> silently turns the inset matrix into a color-corrupting skew – always check that every row sums to $\approx 1.0$ so neutral D65 white $(1, 1, 1)$ stays neutral!
+                    (2) The IOLITE polynomial <code>agxDefaultContrastApprox</code> outputs values already encoded for a $\gamma \approx 2.2$ display EOTF. If your WebGL2 framebuffer or final pass applies <code>pow(col, 1.0/2.2)</code> a second time, midtones will wash out milky gray – either skip the extra OETF after <code>agx_mat_inv</code> or linearize via <code>pow(val, 2.2)</code> first.
+                </div>
+
+                <hr>
+
+                <h2>References</h2>
+                <ul>
+                    <li>Björn Ottosson (2020). <a href="https://bottosson.github.io/posts/oklab/" target="_blank" rel="noopener noreferrer">A Perceptual Color Space for Image Processing (Oklab)</a>.</li>
+                    <li>Troy Sobotka. <a href="https://github.com/sobotka/AgX" target="_blank" rel="noopener noreferrer">AgX OpenColorIO Configuration &amp; Image Formation</a>.</li>
+                    <li>Benjamin Wrensch / IOLITE (2023). <a href="https://iolite-engine.com/blog_posts/minimal_agx_implementation" target="_blank" rel="noopener noreferrer">Minimal AgX Implementation in GLSL</a>.</li>
+                    <li>Krzysztof Narkowicz (2016). <a href="https://knarkowicz.wordpress.com/2016/01/06/aces-filmic-tone-mapping-curve/" target="_blank" rel="noopener noreferrer">ACES Filmic Tone Mapping Curve</a> (and Stephen Hill's <code>RRTAndODTFit</code> approximation).</li>
+                </ul>
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+    (function() {
+        const canvas = document.getElementById('tone-canvas');
+        const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: false });
+        const hud = document.getElementById('tm-hud');
+        const evSlider = document.getElementById('tm-ev');
+        const evVal = document.getElementById('tm-evval');
+        const satSlider = document.getElementById('tm-sat');
+
+        let mode = 0; // 0: Split Clip|AgX, 1: Clip, 2: Reinhard, 3: ACES, 4: AgX
+        let ev = 1.5;
+        let chroma = 1.15;
+
+        function updateHUD() {
+            const sign = ev >= 0 ? '+' : '';
+            const names = [
+                'Left: Naive Clip (hue skews) · Right: AgX (smooth path to white)',
+                'Naive Clip: channels slam into 1.0 independently (Notorious Six)',
+                'Reinhard c/(1+c): soft highlights, desaturates unevenly & dulls contrast',
+                'ACES (Stephen Hill RRT+ODT fit): punchy cinema look, slight blue-violet shift',
+                'AgX (Troy Sobotka inset + sigmoid): uniform hue convergence into white'
+            ];
+            hud.textContent = `EV ${sign}${ev.toFixed(1)} · Chroma ${chroma.toFixed(2)}× · ${names[mode]}`;
+        }
+
+        window.setToneMode = function(m) {
+            mode = m;
+            document.querySelectorAll('.tm-btn').forEach(b => {
+                const active = Number(b.dataset.m) === m;
+                b.style.background = active ? '#38bdf8' : '#1e293b';
+                b.style.color = active ? '#081018' : '#e2e8f0';
+                b.style.border = active ? '0' : '1px solid #475569';
+                b.style.fontWeight = active ? '700' : '600';
+            });
+            updateHUD();
+        };
+
+        evSlider.addEventListener('input', () => {
+            ev = parseFloat(evSlider.value);
+            evVal.textContent = (ev >= 0 ? '+' : '') + ev.toFixed(1);
+            updateHUD();
+        });
+        satSlider.addEventListener('input', () => {
+            chroma = parseFloat(satSlider.value);
+            updateHUD();
+        });
+
+        if (!gl) {
+            hud.textContent = 'WebGL2 unavailable in this browser.';
+            return;
+        }
+        canvas.addEventListener('webglcontextlost', e => {
+            e.preventDefault();
+            hud.textContent = 'WebGL2 context lost.';
+        });
+
+        const vsSrc = `#version 300 es
+        const vec2 pos[3] = vec2[](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+        void main() { gl_Position = vec4(pos[gl_VertexID], 0.0, 1.0); }`;
+
+        const fsSrc = `#version 300 es
+        precision highp float;
+        uniform vec2 u_res;
+        uniform float u_time;
+        uniform float u_ev;
+        uniform float u_chroma;
+        uniform int u_mode;
+        out vec4 fragColor;
+
+        vec3 linearToSRGB(vec3 c) {
+            c = clamp(c, 0.0, 1.0);
+            return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+        }
+
+        vec3 toneClip(vec3 c) { return linearToSRGB(c); }
+
+        vec3 toneReinhard(vec3 c) { return linearToSRGB(c / (1.0 + c)); }
+
+        vec3 toneACES(vec3 v) {
+            // Stephen Hill sRGB -> AP1 -> RRT+ODT -> sRGB fit (column-major)
+            const mat3 mIn = mat3(
+                0.59719, 0.07600, 0.02840,
+                0.35458, 0.90834, 0.13383,
+                0.04823, 0.01566, 0.83777
+            );
+            const mat3 mOut = mat3(
+                 1.60475, -0.10208, -0.00327,
+                -0.53108,  1.10813, -0.07276,
+                -0.07367, -0.00605,  1.07602
+            );
+            v = mIn * max(v, vec3(0.0));
+            vec3 a = v * (v + 0.0245786) - 0.000090537;
+            vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081;
+            return linearToSRGB(mOut * (a / b));
+        }
+
+        vec3 agxDefaultContrastApprox(vec3 x) {
+            vec3 x2 = x * x;
+            vec3 x4 = x2 * x2;
+            return + 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4
+                   - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232;
+        }
+
+        vec3 toneAgX(vec3 val) {
+            const mat3 agx_mat = mat3(
+                0.842479062253094,  0.0423282422610123, 0.0423756549057051,
+                0.0784335999999992, 0.878468636469772,  0.0784336,
+                0.0792237451477643, 0.0791661274605434, 0.879142973793104
+            );
+            const mat3 agx_mat_inv = mat3(
+                 1.19687900512017,   -0.0528968517574562, -0.0529716355144438,
+                -0.0980208811401368,  1.15190312990417,   -0.0980434501171241,
+                -0.0990297440797205, -0.0989611768448433,  1.15107367264116
+            );
+            const float min_ev = -12.47393;
+            const float max_ev =   4.026069;
+            val = agx_mat * max(val, vec3(1e-6));
+            val = clamp(log2(val), min_ev, max_ev);
+            val = (val - min_ev) / (max_ev - min_ev);
+            val = agxDefaultContrastApprox(val);
+            return clamp(agx_mat_inv * val, 0.0, 1.0);
+        }
+
+        vec3 adjustChroma(vec3 c, float sat) {
+            float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
+            return max(mix(vec3(luma), c, sat), vec3(0.0));
+        }
+
+        vec3 sceneRadiance(vec2 uv) {
+            // Dark studio backdrop with subtle vignette
+            vec3 col = vec3(0.018, 0.022, 0.032) * (1.0 - 0.35 * dot(uv, uv));
+
+            // 1. Top-half: 6 intense HDR spectral light orbs (Red, Orange, Green, Cyan, Blue, Magenta)
+            vec3 primaries[6];
+            primaries[0] = vec3(1.00, 0.06, 0.03); // Deep Red
+            primaries[1] = vec3(1.00, 0.34, 0.02); // Amber/Orange
+            primaries[2] = vec3(0.06, 1.00, 0.08); // Pure Green
+            primaries[3] = vec3(0.03, 0.88, 1.00); // Cyan
+            primaries[4] = vec3(0.05, 0.14, 1.00); // Cobalt Blue
+            primaries[5] = vec3(0.96, 0.05, 0.92); // Magenta
+
+            for (int i = 0; i < 6; i++) {
+                float fi = float(i);
+                float cx = -0.68 + fi * 0.272;
+                float cy = 0.15 + 0.03 * sin(u_time * 1.1 + fi * 1.1);
+                float d = length(uv - vec2(cx, cy));
+                // Core reaches 18.0 linear radiance + soft inverse-square halo
+                float intensity = 16.0 * exp(-d * d * 190.0) + 0.16 / (d * d + 0.012);
+                col += primaries[i] * intensity;
+            }
+
+            // 2. Bottom strip: logarithmic HDR exposure ramp (2^-4 to 2^+5 linear) for 6 hues
+            if (uv.y < -0.10 && uv.y > -0.44 && abs(uv.x) < 0.80) {
+                float tx = (uv.x + 0.80) / 1.60;         // 0..1 left to right
+                float ty = (uv.y + 0.44) / 0.34;         // 0..1 bottom to top
+                int band = clamp(int(floor(ty * 6.0)), 0, 5);
+                float stops = mix(-3.5, 5.0, tx);
+                float energy = exp2(stops);
+                vec3 baseCol = primaries[5 - band];
+                // Thin dark separator lines between bands
+                float fracY = fract(ty * 6.0);
+                float mask = smoothstep(0.04, 0.09, fracY) * smoothstep(0.96, 0.91, fracY);
+                col = mix(vec3(0.012), baseCol * energy, mask);
+            }
+
+            return adjustChroma(col, u_chroma) * exp2(u_ev);
+        }
+
+        void main() {
+            vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
+            vec3 hdr = sceneRadiance(uv);
+
+            vec3 outCol;
+            if (u_mode == 0) {
+                bool rightHalf = gl_FragCoord.x > 0.5 * u_res.x;
+                outCol = rightHalf ? toneAgX(hdr) : toneClip(hdr);
+                float divider = smoothstep(1.6, 0.0, abs(gl_FragCoord.x - 0.5 * u_res.x));
+                outCol = mix(outCol, vec3(0.85, 0.92, 1.0), divider);
+            } else if (u_mode == 1) {
+                outCol = toneClip(hdr);
+            } else if (u_mode == 2) {
+                outCol = toneReinhard(hdr);
+            } else if (u_mode == 3) {
+                outCol = toneACES(hdr);
+            } else {
+                outCol = toneAgX(hdr);
+            }
+
+            fragColor = vec4(outCol, 1.0);
+        }`;
+
+        function compile(type, src) {
+            const sh = gl.createShader(type);
+            gl.shaderSource(sh, src);
+            gl.compileShader(sh);
+            if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+                console.error(gl.getShaderInfoLog(sh));
+            }
+            return sh;
+        }
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            console.error(gl.getProgramInfoLog(prog));
+            hud.textContent = 'WebGL2 shader link error.';
+            return;
+        }
+        gl.useProgram(prog);
+
+        const uRes = gl.getUniformLocation(prog, 'u_res');
+        const uTime = gl.getUniformLocation(prog, 'u_time');
+        const uEv = gl.getUniformLocation(prog, 'u_ev');
+        const uChroma = gl.getUniformLocation(prog, 'u_chroma');
+        const uMode = gl.getUniformLocation(prog, 'u_mode');
+
+        function resize() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = Math.floor(canvas.clientWidth * dpr);
+            const h = Math.floor(canvas.clientHeight * dpr);
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w; canvas.height = h;
+                gl.viewport(0, 0, w, h);
+            }
+        }
+
+        updateHUD();
+        const t0 = performance.now();
+        function frame(now) {
+            resize();
+            gl.uniform2f(uRes, canvas.width, canvas.height);
+            gl.uniform1f(uTime, (now - t0) * 0.001);
+            gl.uniform1f(uEv, ev);
+            gl.uniform1f(uChroma, chroma);
+            gl.uniform1i(uMode, mode);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+    })();
+    </script>
+
+    <script>
+    function copyCode(btn) {
+        const pre = btn.closest('.code-card').querySelector('pre');
+        const text = pre.innerText;
+        const onCopied = () => {
+            btn.innerText = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
+        } else { fallbackCopy(text, onCopied); }
+    }
+    function fallbackCopy(text, callback) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); callback(); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+    </script>
+
+</body>
+
+</html>

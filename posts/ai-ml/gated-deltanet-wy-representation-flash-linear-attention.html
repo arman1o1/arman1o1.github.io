@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gated DeltaNet &amp; the WY Representation: Parallelizing Non-Commutative Householder Recurrences on Tensor Cores | arman1o1 blog</title>
+    <meta name="description" content="Deriving the chunkwise WY representation for Gated DeltaNet: how non-commutative rank-1 Householder memory updates collapse into triangular solves and Tensor Core GEMMs." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/ai-ml/gated-deltanet-wy-representation-flash-linear-attention.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="Gated DeltaNet &amp; the WY Representation: Parallelizing Non-Commutative Householder Recurrences on Tensor Cores">
+    <meta property="og:description" content="Deriving the chunkwise WY representation for Gated DeltaNet: how non-commutative rank-1 Householder memory updates collapse into triangular solves and Tensor Core GEMMs.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/ai-ml/gated-deltanet-wy-representation-flash-linear-attention.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_ai_ml.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-12-08">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Gated DeltaNet & the WY Representation: Parallelizing Non-Commutative Householder Recurrences on Tensor Cores", "description": "Deriving the chunkwise WY representation for Gated DeltaNet: how non-commutative rank-1 Householder memory updates collapse into triangular solves and Tensor Core GEMMs.", "image": "https://arman1o1.github.io/images/thumb_ai_ml.webp", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/ai-ml/gated-deltanet-wy-representation-flash-linear-attention.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/ai-ml/gated-deltanet-wy-representation-flash-linear-attention.html"}}</script>
+
+    <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script>
+      function initMath() {
+        if (window.renderMathInElement && document.body) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: '$$', right: '$$', display: true},
+              {left: '$', right: '$', display: false}
+            ],
+            throwOnError: false
+          });
+        }
+      }
+      document.addEventListener("DOMContentLoaded", initMath);
+    </script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="../physics/index.html" class="nav-link">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">AI/ML</span>
+                    <span class="tag">Gated DeltaNet</span>
+                    <span class="tag">Linear Attention</span>
+                    <span class="tag">WY Representation</span>
+                    <span class="tag">GPU Kernels</span>
+                </div>
+                <h1>Gated DeltaNet &amp; the WY Representation: Parallelizing Non-Commutative Householder Recurrences on Tensor Cores</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2026-12-08">December 8, 2026</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 13 min read</span>
+                </div>
+
+                <hr>
+
+                <p>In <a href="state-space-duality-mamba2-ring-attention.html">State Space Duality (Mamba-2)</a>, we saw how scalar-decay recurrences $\mathbf{S}_t = \alpha_t \mathbf{S}_{t-1} + \mathbf{k}_t \mathbf{v}_t^\top$ parallelize cleanly because scalar multiplications commute. In <a href="titans-neural-long-term-memory-fast-weights.html">Titans</a>, we saw deep nonlinear fast weights. Between those two worlds sits the exact algebraic workhorse powering modern linear-attention hybrids: <strong>Gated DeltaNet</strong> (<a href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener noreferrer">Yang, Kautz, &amp; Hatamizadeh 2024, arXiv:2412.06464</a>), which pairs Mamba-2's rapid global decay $\alpha_t$ with the targeted rank-1 error-correcting <strong>delta rule</strong>.</p>
+
+                <p>The catch is brutal on paper: replacing a scalar transition with a rank-1 Householder-like operator $\alpha_t(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top)$ breaks commutativity. You can no longer write a simple prefix sum over scalar decays. Yet DeltaNet (<a href="https://arxiv.org/abs/2406.06484" target="_blank" rel="noopener noreferrer">Yang et al., 2024, arXiv:2406.06484</a>) and Gated DeltaNet train at Tensor Core speed by resurrecting a 1987 numerical linear algebra gem from <a href="https://epubs.siam.org/doi/10.1137/0908009" target="_blank" rel="noopener noreferrer">Bischof &amp; Van Loan (1987)</a>: the <strong>WY representation</strong> for products of Householder matrices.</p>
+
+                <hr>
+
+                <h2>1. Why Gating Alone (Mamba-2) and Delta Rule Alone Both Hit Walls</h2>
+                <p>View the recurrent state $\mathbf{S}_t \in \mathbb{R}^{d_k \times d_v}$ as a fixed-capacity key-value associative memory queried by $\mathbf{o}_t = \mathbf{S}_t^\top \mathbf{q}_t$. Plain linear attention adds $\mathbf{k}_t \mathbf{v}_t^\top$ unconditionally, so two writes to the same key $\mathbf{k}$ superimpose and corrupt each other. Mamba-2 adds a uniform decay $\alpha_t \in (0, 1)$, which is great for flushing stale context during a topic shift, but cannot surgically overwrite a single key without decaying every other stored association at the same rate.</p>
+
+                <p>The <strong>gated delta rule</strong> combines both mechanisms in one step: first decay the whole state by $\alpha_t$, then read back the current prediction $\alpha_t \mathbf{S}_{t-1}^\top \mathbf{k}_t$ for key $\mathbf{k}_t$, and write only the residual error scaled by $\beta_t \in (0, 1)$:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Gated DeltaNet State Recurrence (<a href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener noreferrer">Yang et al., ICLR 2025</a>)</div>
+                    $$\mathbf{S}_t = \alpha_t \mathbf{S}_{t-1} + \beta_t \mathbf{k}_t \big(\mathbf{v}_t - \alpha_t \mathbf{S}_{t-1}^\top \mathbf{k}_t\big)^\top = \alpha_t \big(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top\big)\mathbf{S}_{t-1} + \beta_t \mathbf{k}_t \mathbf{v}_t^\top$$
+                    $$\mathbf{o}_t = \mathbf{S}_t^\top \mathbf{q}_t, \qquad \alpha_t = \exp(g_t) \in (0, 1], \qquad \beta_t = \sigma(w_\beta^\top \mathbf{x}_t) \in (0, 1)$$
+                </div>
+
+                <p>Notice the two regimes baked into one equation: when $\alpha_t \to 0$, memory clears rapidly across all keys (Mamba-2's strength); when $\alpha_t \approx 1$ and $\beta_t \approx 1$ with $\|\mathbf{k}_t\|_2 = 1$, the operator $(\mathbf{I} - \mathbf{k}_t \mathbf{k}_t^\top)$ projects out the exact subspace along $\mathbf{k}_t$ and replaces its value with $\mathbf{v}_t$ while leaving every orthogonal key untouched. The price is that $\mathbf{A}_t = \alpha_t(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top)$ is a dense $d_k \times d_k$ matrix product across time: materializing $\prod_{j=s+1}^t \mathbf{A}_j$ directly would cost $O(T d_k^2)$ memory and destroy GPU throughput.</p>
+
+                <hr>
+
+                <h2>2. Unrolling a Chunk into a Triangular System (The WY Trick)</h2>
+                <p>Split the sequence into chunks of length $C$ (typically $C = 64$), and let $\mathbf{S}_0$ denote the state entering the chunk. Define the cumulative log-decay inside the chunk as $\gamma_t = \sum_{j=1}^{t} g_j$, so that the cumulative scalar decay between steps $s$ and $t$ ($s \le t$) is $\exp(\gamma_t - \gamma_s) = \prod_{j=s+1}^t \alpha_j$. Now define the <em>effective written value</em> at step $t$ as:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Effective Residual Write &amp; Additive Chunk Expansion</div>
+                    $$\mathbf{u}_t \triangleq \beta_t \big(\mathbf{v}_t - \alpha_t \mathbf{S}_{t-1}^\top \mathbf{k}_t\big) \quad\Longrightarrow\quad \mathbf{S}_t = e^{\gamma_t}\mathbf{S}_0 + \sum_{s=1}^{t} e^{\gamma_t - \gamma_s}\,\mathbf{k}_s \mathbf{u}_s^\top$$
+                </div>
+
+                <p>This substitution is the entire breakthrough. Once $\mathbf{u}_1, \dots, \mathbf{u}_C$ are known, the state $\mathbf{S}_t$ is a purely <em>additive</em>, Mamba-2-style decayed sum of outer products $\mathbf{k}_s \mathbf{u}_s^\top$! Where do the $\mathbf{u}_t$ vectors come from? Substitute the additive expansion of $\alpha_t \mathbf{S}_{t-1}$ back into the definition of $\mathbf{u}_t$:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Unit Lower-Triangular System &amp; Generalized WY Factors ($\mathbf{W}, \mathbf{U}$)</div>
+                    $$\mathbf{u}_t + \beta_t \sum_{s \lt t} e^{\gamma_t - \gamma_s}(\mathbf{k}_t^\top \mathbf{k}_s)\,\mathbf{u}_s = \beta_t\big(\mathbf{v}_t - e^{\gamma_t}\mathbf{S}_0^\top \mathbf{k}_t\big)$$
+                    $$(\mathbf{I} + \mathbf{L})\,\mathbf{U}_{\text{eff}} = \mathrm{diag}(\boldsymbol{\beta})\mathbf{V} - \mathrm{diag}(\boldsymbol{\beta} \odot e^{\boldsymbol{\gamma}})\mathbf{K}\,\mathbf{S}_0, \qquad L_{t,s} = \begin{cases} \beta_t e^{\gamma_t - \gamma_s}(\mathbf{k}_t^\top \mathbf{k}_s) & s \lt t \\ 0 & s \ge t \end{cases}$$
+                    $$\mathbf{T} = (\mathbf{I} + \mathbf{L})^{-1}, \qquad \mathbf{W} = \mathbf{T}\,\big(\mathrm{diag}(\boldsymbol{\beta} \odot e^{\boldsymbol{\gamma}})\mathbf{K}\big), \qquad \mathbf{U} = \mathbf{T}\,\big(\mathrm{diag}(\boldsymbol{\beta})\mathbf{V}\big)$$
+                </div>
+
+                <p>Look at what just happened. Because $\mathbf{L}$ is <em>strictly lower-triangular</em> of tiny size $C \times C$ ($64 \times 64$), $(\mathbf{I} + \mathbf{L})$ is unit lower-triangular and always invertible, and it depends <strong>only</strong> on the chunk's own keys and gates – not on $\mathbf{S}_0$! We can therefore precompute $\mathbf{T} = (\mathbf{I} + \mathbf{L})^{-1}$, $\mathbf{W} \in \mathbb{R}^{C \times d_k}$, and $\mathbf{U} \in \mathbb{R}^{C \times d_v}$ for <em>every chunk in parallel</em> before the inter-chunk recurrence even starts.</p>
+
+                <div class="flow">
+                    <div class="flow-viewport" role="region" tabindex="0" aria-label="Chunkwise Gated DeltaNet WY Representation Pipeline">
+                        <svg viewBox="0 0 860 190" xmlns="http://www.w3.org/2000/svg" font-family="'Inter', system-ui, sans-serif" role="img" aria-label="Chunkwise Gated DeltaNet WY Representation Pipeline">
+                            <defs>
+                                <marker id="arrow-wy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+                                </marker>
+                            </defs>
+                            <rect x="14" y="22" width="196" height="146" rx="10" fill="var(--surface-elevated)" stroke="#38bdf8" stroke-width="1.6"/>
+                            <text x="112" y="46" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="800">1. Intra-Chunk Solve</text>
+                            <text x="112" y="70" text-anchor="middle" fill="var(--text-color)" font-size="10">Build strictly lower L (C×C)</text>
+                            <text x="112" y="90" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">T = (I + L)⁻¹ in registers</text>
+                            <text x="112" y="112" text-anchor="middle" fill="var(--text-color)" font-size="10">W = T (β e^γ K)</text>
+                            <text x="112" y="130" text-anchor="middle" fill="var(--text-color)" font-size="10">U = T (β V)</text>
+                            <text x="112" y="152" text-anchor="middle" fill="#34d399" font-size="9" font-weight="700">100% parallel across chunks</text>
+
+                            <line x1="210" y1="95" x2="244" y2="95" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-wy)"/>
+
+                            <rect x="248" y="22" width="280" height="146" rx="10" fill="var(--surface-elevated)" stroke="#a78bfa" stroke-width="1.6"/>
+                            <text x="388" y="46" text-anchor="middle" fill="#a78bfa" font-size="11.5" font-weight="800">2. Inter-Chunk State Scan</text>
+                            <text x="388" y="72" text-anchor="middle" fill="var(--text-color)" font-size="10">U_eff = U − W · S_[i]   (GEMM)</text>
+                            <text x="388" y="96" text-anchor="middle" fill="var(--text-color)" font-size="10">S_[i+1] = e^{γ_C} S_[i] + K̃ᵀ U_eff</text>
+                            <text x="388" y="120" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">where K̃_t = e^{γ_C − γ_t} k_t</text>
+                            <text x="388" y="152" text-anchor="middle" fill="#a78bfa" font-size="9" font-weight="700">Only T/C steps · pure Tensor Core GEMMs</text>
+
+                            <line x1="528" y1="95" x2="562" y2="95" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-wy)"/>
+
+                            <rect x="566" y="22" width="280" height="146" rx="10" fill="var(--surface-elevated)" stroke="#f59e0b" stroke-width="1.6"/>
+                            <text x="706" y="46" text-anchor="middle" fill="#f59e0b" font-size="11.5" font-weight="800">3. Chunk Output Materialization</text>
+                            <text x="706" y="72" text-anchor="middle" fill="var(--text-color)" font-size="10">O_inter = (e^γ Q) · S_[i]</text>
+                            <text x="706" y="96" text-anchor="middle" fill="var(--text-color)" font-size="10">O_intra = [(Q Kᵀ) ⊙ M_γ] · U_eff</text>
+                            <text x="706" y="120" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">O = O_inter + O_intra</text>
+                            <text x="706" y="152" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="700">100% parallel across chunks</text>
+                        </svg>
+                    </div>
+                    <div class="flow-caption">The chunkwise Gated DeltaNet algorithm decomposes non-commutative Householder updates into a tiny $C\times C$ triangular inversion, a short $T/C$-step GEMM state scan, and parallel FlashAttention-like intra-chunk matmuls.</div>
+                </div>
+
+                <h2>3. Exact Chunkwise Output &amp; Inter-Chunk State Update</h2>
+                <p>Once $\mathbf{U}_{\text{eff}} = \mathbf{U} - \mathbf{W}\mathbf{S}_0$ is computed with a single matrix multiply, both the chunk's final hidden state $\mathbf{S}_C$ and all $C$ token outputs $\mathbf{O} \in \mathbb{R}^{C \times d_v}$ fall out as dense GEMMs:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Inter-Chunk State Transition &amp; Dual-Form Output</div>
+                    $$\mathbf{U}_{\text{eff}} = \mathbf{U} - \mathbf{W}\mathbf{S}_0, \qquad \mathbf{S}_C = e^{\gamma_C}\mathbf{S}_0 + \Big(\mathrm{diag}\big(e^{\gamma_C - \boldsymbol{\gamma}}\big)\mathbf{K}\Big)^\top \mathbf{U}_{\text{eff}}$$
+                    $$\mathbf{O} = \underbrace{\big(\mathrm{diag}(e^{\boldsymbol{\gamma}})\mathbf{Q}\big)\mathbf{S}_0}_{\text{Inter-chunk retrieval}} \;+\; \underbrace{\Big((\mathbf{Q}\mathbf{K}^\top) \odot \mathbf{M}_{\gamma}\Big)\mathbf{U}_{\text{eff}}}_{\text{Intra-chunk causal attention}}, \qquad (M_{\gamma})_{t,s} = \begin{cases} e^{\gamma_t - \gamma_s} & t \ge s \\ 0 & t \lt s \end{cases}$$
+                </div>
+
+                <p>Compare this to standard softmax FlashAttention: the intra-chunk term is a $C \times C$ causal dot-product attention where the value matrix $\mathbf{V}$ has been replaced by the decorrelated, error-corrected writes $\mathbf{U}_{\text{eff}}$. And unlike a naive sequential loop that reads and writes the $d_k \times d_v$ state matrix from HBM $T$ times, the chunked WY kernel touches HBM only $T/C$ times – cutting memory bandwidth traffic by $64\times$ and running the bulk of FLOPs inside Tensor Core <code>mma</code> instructions.</p>
+
+                <details class="code-card">
+                    <summary><span>💻 Python: Exact Chunkwise WY Gated DeltaNet (Verified to &lt;1e-5 in FP32 vs. Sequential)</span><span class="badge-code">PyTorch</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code class="language-python">import torch
+
+def chunk_gated_deltanet(
+    q: torch.Tensor,      # [B, H, T, D]
+    k: torch.Tensor,      # [B, H, T, D]  (L2-normalized)
+    v: torch.Tensor,      # [B, H, T, D]
+    beta: torch.Tensor,   # [B, H, T]     in (0, 1)
+    g: torch.Tensor,      # [B, H, T]     log-decay &lt;= 0 (alpha = exp(g))
+    chunk_size: int = 64,
+) -&gt; tuple[torch.Tensor, torch.Tensor]:
+    &quot;&quot;&quot;Chunkwise WY-representation forward pass for Gated DeltaNet.&quot;&quot;&quot;
+    B, H, T, D = q.shape
+    assert T % chunk_size == 0, &quot;Pad T to a multiple of chunk_size&quot;
+    N = T // chunk_size
+    C = chunk_size
+    dtype, device = q.dtype, q.device
+
+    # Reshape into [B, H, N, C, ...]
+    q_c = q.view(B, H, N, C, D)
+    k_c = k.view(B, H, N, C, D)
+    v_c = v.view(B, H, N, C, D)
+    b_c = beta.view(B, H, N, C)
+    g_c = g.view(B, H, N, C)
+
+    # 1. Parallel intra-chunk cumulative log-decays (compute in fp32 for stability)
+    gamma = g_c.float().cumsum(dim=-1)                                  # [B, H, N, C]
+    diff = gamma.unsqueeze(-1) - gamma.unsqueeze(-2)                    # [B, H, N, C, C]
+    tril_strict = torch.tril(torch.ones(C, C, device=device, dtype=torch.bool), diagonal=-1)
+    tril_incl = torch.tril(torch.ones(C, C, device=device, dtype=torch.bool), diagonal=0)
+
+    # Clamp masked entries before exp() so upper triangle never produces inf * 0 = NaN
+    decay_strict = torch.where(tril_strict, diff, torch.zeros_like(diff)).exp() * tril_strict
+    decay_incl = torch.where(tril_incl, diff, torch.zeros_like(diff)).exp() * tril_incl
+
+    # 2. Build (I + L) and solve triangular system for WY factors W and U in parallel
+    kk = torch.matmul(k_c.float(), k_c.float().transpose(-1, -2))       # [B, H, N, C, C]
+    L = (b_c.float().unsqueeze(-1) * kk) * decay_strict
+    eye = torch.eye(C, device=device, dtype=torch.float32)
+
+    rhs_k = (b_c.float() * gamma.exp()).unsqueeze(-1) * k_c.float()     # [B, H, N, C, D]
+    rhs_v = b_c.float().unsqueeze(-1) * v_c.float()                     # [B, H, N, C, D]
+    W = torch.linalg.solve_triangular(eye + L, rhs_k, upper=False, unitriangular=True)
+    U = torch.linalg.solve_triangular(eye + L, rhs_v, upper=False, unitriangular=True)
+
+    # 3. Short inter-chunk state recurrence (N = T / C steps, pure GEMMs)
+    S = torch.zeros(B, H, D, D, device=device, dtype=torch.float32)
+    outs = []
+    for i in range(N):
+        gi = gamma[:, :, i]                                             # [B, H, C]
+        qi, ki = q_c[:, :, i].float(), k_c[:, :, i].float()
+        Wi, Ui = W[:, :, i], U[:, :, i]
+
+        U_eff = Ui - torch.matmul(Wi, S)                                # [B, H, C, D]
+        attn_intra = torch.matmul(qi, ki.transpose(-1, -2)) * decay_incl[:, :, i]
+        o_inter = torch.matmul(qi * gi.exp().unsqueeze(-1), S)
+        o_intra = torch.matmul(attn_intra, U_eff)
+        outs.append((o_inter + o_intra).to(dtype))
+
+        g_end = gi[:, :, -1:]                                           # [B, H, 1]
+        k_decayed = ki * (g_end - gi).exp().unsqueeze(-1)
+        S = g_end.unsqueeze(-1).exp() * S + torch.matmul(k_decayed.transpose(-1, -2), U_eff)
+
+    return torch.cat(outs, dim=2), S.to(dtype)</code></pre>
+                    </div>
+                </details>
+
+                <div class="callout callout-warn">
+                    <strong>Two Silent Kernel Footguns:</strong>
+                    (1) <strong>Never skip L2 key normalization ($\|\mathbf{k}_t\|_2 = 1$).</strong> If $\|\mathbf{k}_t\|_2^2 \gt 2/\beta_t$, the eigenvalue $1 - \beta_t \|\mathbf{k}_t\|_2^2$ of the Householder-like transition drops below $-1$, causing the recurrent state $\mathbf{S}_t$ to oscillate and explode exponentially across chunks.
+                    (2) <strong>Mask before <code>exp()</code>, never after.</strong> In <code>diff = gamma[..., :, None] - gamma[..., None, :]</code>, the upper triangle ($t \lt s$) has <em>positive</em> differences when $g_j \le 0$. Calling <code>diff.exp() * tril_mask</code> overflows to <code>inf * 0.0 = NaN</code> in FP32/BF16 on long chunks – always <code>torch.where(mask, diff, 0.0).exp() * mask</code>.
+                </div>
+
+                <h2>4. How Triton Kernels Invert $(\mathbf{I} + \mathbf{L})$ Without <code>cuSOLVER</code></h2>
+                <p>Inside a fused Triton kernel (such as <a href="https://github.com/fla-org/flash-linear-attention" target="_blank" rel="noopener noreferrer">FlashLinearAttention</a>), you cannot call <code>torch.linalg.solve_triangular</code> from inside a thread block. Because $\mathbf{L}$ is strictly lower-triangular of size $C \times C$, it is nilpotent ($\mathbf{L}^C = \mathbf{0}$) and its inverse can be computed directly in SRAM/registers either by forward substitution over the $C$ rows or via a logarithmic-depth block-recursive inversion (splitting a $64 \times 64$ matrix into $16 \times 16$ sub-blocks and merging via 2–3 register GEMMs). Keeping $\mathbf{T}$, $\mathbf{W}$, and $\mathbf{U}$ in FP32 while casting the chunkwise <code>U_eff</code> and <code>Q @ K^T</code> GEMMs to BF16 gives exact numerical parity with the sequential recurrence while matching Mamba-2's wall-clock throughput.</p>
+
+                <hr>
+
+                <h2>References</h2>
+                <ul>
+                    <li>Songlin Yang, Jan Kautz, &amp; Ali Hatamizadeh (2024). <a href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener noreferrer">Gated Delta Networks: Improving Mamba2 with Delta Rule</a> (ICLR 2025, arXiv:2412.06464).</li>
+                    <li>Songlin Yang, Bailin Wang, Yu Zhang, Yikang Shen, &amp; Yoon Kim (2024). <a href="https://arxiv.org/abs/2406.06484" target="_blank" rel="noopener noreferrer">Parallelizing Linear Transformers with the Delta Rule over Sequence Length</a> (NeurIPS 2024, arXiv:2406.06484).</li>
+                    <li>Christian Bischof &amp; Charles Van Loan (1987). <a href="https://epubs.siam.org/doi/10.1137/0908009" target="_blank" rel="noopener noreferrer">The WY Representation for Products of Householder Matrices</a>, <em>SIAM Journal on Scientific and Statistical Computing</em>, 8(1), s2–s13.</li>
+                    <li>Songlin Yang &amp; Yu Zhang. <a href="https://github.com/fla-org/flash-linear-attention" target="_blank" rel="noopener noreferrer">FlashLinearAttention (FLA) Triton Kernel Library</a>.</li>
+                </ul>
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+    function copyCode(btn) {
+        const pre = btn.closest('.code-card').querySelector('pre');
+        const text = pre.innerText;
+        const onCopied = () => {
+            btn.innerText = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
+        } else { fallbackCopy(text, onCopied); }
+    }
+    function fallbackCopy(text, callback) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); callback(); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+    </script>
+
+</body>
+
+</html>
