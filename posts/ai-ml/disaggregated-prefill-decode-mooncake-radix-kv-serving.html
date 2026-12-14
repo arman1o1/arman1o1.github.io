@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Disaggregated Prefill–Decode LLM Serving: DistServe, Mooncake &amp; RadixAttention | arman1o1 blog</title>
+    <meta name="description" content="Eliminating prefill–decode interference and redundant prompt recomputation at cluster scale with DistServe goodput disaggregation, Mooncake KVCache-centric RDMA pools, and SGLang RadixAttention prefix trees." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/ai-ml/disaggregated-prefill-decode-mooncake-radix-kv-serving.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="Disaggregated Prefill–Decode LLM Serving: DistServe, Mooncake &amp; RadixAttention">
+    <meta property="og:description" content="Eliminating prefill–decode interference and redundant prompt recomputation at cluster scale with DistServe goodput disaggregation, Mooncake KVCache-centric RDMA pools, and SGLang RadixAttention prefix trees.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/ai-ml/disaggregated-prefill-decode-mooncake-radix-kv-serving.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_ai_ml.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-12-14">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Disaggregated Prefill\u2013Decode LLM Serving: DistServe, Mooncake & RadixAttention", "description": "Eliminating prefill\u2013decode interference and redundant prompt recomputation at cluster scale with DistServe goodput disaggregation, Mooncake KVCache-centric RDMA pools, and SGLang RadixAttention prefix trees.", "image": "https://arman1o1.github.io/images/thumb_ai_ml.webp", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/ai-ml/disaggregated-prefill-decode-mooncake-radix-kv-serving.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/ai-ml/disaggregated-prefill-decode-mooncake-radix-kv-serving.html"}}</script>
+
+    <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script>
+      var mathTries = 0;
+      function initMath() {
+        if (window.renderMathInElement && document.body) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: '$$', right: '$$', display: true},
+              {left: '$', right: '$', display: false}
+            ],
+            throwOnError: false
+          });
+        } else if (++mathTries < 40) {
+          setTimeout(initMath, 50);
+        }
+      }
+      document.addEventListener("DOMContentLoaded", initMath);
+    </script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="../physics/index.html" class="nav-link">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">AI/ML</span>
+                    <span class="tag">LLM Serving</span>
+                    <span class="tag">Disaggregation</span>
+                    <span class="tag">DistServe</span>
+                    <span class="tag">Mooncake</span>
+                    <span class="tag">RadixAttention</span>
+                </div>
+                <h1>Disaggregated Prefill–Decode LLM Serving: DistServe, Mooncake &amp; RadixAttention</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2026-12-14">December 14, 2026</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 14 min read</span>
+                </div>
+
+                <hr>
+
+                <p>In <a href="llm-speculative-decoding-inference.html">Speculative Decoding</a> and <a href="native-sparse-attention-kv-cache-eviction.html">Native Sparse Attention &amp; KV-Cache Eviction</a>, we attacked single-request decode latency and attention memory at the model level. Once you serve production traffic with long prompts (16k–128k tokens), agentic tool loops, and strict latency SLAs, the bottleneck shifts from the model forward pass to <strong>cluster scheduling</strong>. Colocating prefill and decode on the same GPU pool couples two fundamentally opposite workloads – one compute-bound, one memory-bandwidth-bound – forcing every request to pay for the other's tail latency. Four landmark systems papers – <strong>Splitwise</strong> (<a href="https://arxiv.org/abs/2311.18677" target="_blank" rel="noopener noreferrer">Patel et al., ISCA 2024</a>), <strong>DistServe</strong> (<a href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener noreferrer">Zhong et al., OSDI 2024</a>), <strong>Mooncake</strong> (<a href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener noreferrer">Qin et al., FAST 2025 Best Paper</a>), and <strong>SGLang RadixAttention</strong> (<a href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener noreferrer">Zheng et al., NeurIPS 2024</a>) – define the modern disaggregated, KV-cache-centric serving stack.</p>
+
+                <hr>
+
+                <h2>1. The Roofline Split: Why Colocated Batching Breaks TTFT and TPOT</h2>
+                <p>Autoregressive LLM serving splits every request into two phases with sharply different hardware profiles and Service Level Objectives (SLOs):</p>
+                <ul>
+                    <li><strong>Prefill (Prompt Processing):</strong> Processes all $s$ prompt tokens in parallel. Linear projections run as dense matrix–matrix multiplications (GEMMs) that amortize model weight reads across $s$ tokens, saturating Tensor Core FLOPs even at batch size 1. Its latency metric is <strong>Time-To-First-Token (TTFT)</strong>.</li>
+                    <li><strong>Decode (Token Generation):</strong> Generates one token per active sequence per step. Each forward pass streams all model weights plus the accumulated KV cache from HBM to compute a skinny matrix–vector product, leaving Tensor Cores severely underutilized unless dozens of sequences are batched together. Its latency metric is <strong>Time-Per-Output-Token (TPOT)</strong> (or Time-Between-Tokens, TBT).</li>
+                </ul>
+
+                <p>Hardware scaling has widened this gap. As <strong>Splitwise</strong> (<a href="https://arxiv.org/abs/2311.18677" target="_blank" rel="noopener noreferrer">Patel et al., 2024</a>) notes, moving from NVIDIA A100 to H100 delivers $3.43\times$ the compute FLOPs and $1.75\times$ the power, yet only $1.6\times$ the HBM bandwidth and identical 80 GB memory capacity. Running memory-bound decode on H100s wastes compute headroom while still bottlenecking on bandwidth.</p>
+
+                <p>In monolithic iteration-level batching engines (such as early vLLM and Orca), prefill and decode share the same GPU instances. Admitting a single long prompt into a running decode batch triggers a <strong>generation stall</strong>: every active decode stream freezes for hundreds of milliseconds to seconds waiting for the prefill GEMM to finish, blowing past TPOT SLOs. Conversely, throttling prefills to protect decode latency inflates queuing delay and violates TTFT.</p>
+
+                <p><strong>Chunked prefill</strong> – introduced in <strong>Sarathi-Serve</strong> (<a href="https://arxiv.org/abs/2403.02310" target="_blank" rel="noopener noreferrer">Agrawal et al., OSDI 2024</a>) – mitigates generation stalls on colocated GPUs by slicing long prompts into fixed token budgets and piggybacking memory-bound decode tokens onto compute-bound prefill chunks (delivering up to $2.6\times$ higher serving capacity on Mistral-7B on a single A100 GPU and $5.6\times$ on Falcon-180B with pipeline parallelism vs. vLLM). However, on very long contexts, chunked prefill runs into two fundamental walls:</p>
+
+                <div class="math-block">
+                    <div class="math-label">KV-Cache Footprint, Chunked Reload Overhead &amp; Occupation Cost (<a href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener noreferrer">DistServe, 2024</a>; <a href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener noreferrer">Mooncake, 2025</a>)</div>
+                    $$\text{KV}_{\text{bytes}}(s) = 2 \cdot L \cdot n_{\text{kv}} \cdot d_h \cdot s \cdot b$$
+                    $$\text{Chunked KV HBM Reads (}N\text{ chunks)} = \sum_{k=1}^{N} k \cdot \frac{S}{N} = \frac{N+1}{2}\,S = \mathcal{O}(N) \text{ passes } \big(\mathcal{O}(N^2)\text{ chunk-loads}\big)$$
+                    $$\text{HBM Occupation Cost} = S \times T_{\text{residency}}$$
+                </div>
+
+                <p>First, as DistServe highlights, slicing a prompt of KV size $S$ into $N$ equal chunks forces self-attention to reload prior KV chunks $1 + 2 + \dots + N = \mathcal{O}(N^2)$ chunk-loads from HBM instead of $\mathcal{O}(N)$ in a single prefill pass. Second, as Mooncake formalizes, a request's HBM occupation cost scales as $S \times T_{\text{residency}}$: stretching a long prompt's execution time $T$ by interleaving it with decodes pins gigabytes of KV cache in HBM longer, directly shrinking the decode batch size and hurting Model FLOPs Utilization (MFU).</p>
+
+                <h2>2. DistServe &amp; Splitwise: Goodput-Optimal Phase Disaggregation</h2>
+                <p><strong>DistServe</strong> (<a href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener noreferrer">Zhong et al., OSDI 2024</a>) breaks the interference and parallelism coupling completely by assigning <strong>prefill instances</strong> and <strong>decode instances</strong> to physically separate GPUs. A prefill instance processes the prompt, emits the first token, and transfers the resulting KV cache to a decode instance for all subsequent autoregressive steps.</p>
+
+                <p>Once decoupled, each phase can optimize its own parallelism and hardware strategy for <strong>per-GPU goodput</strong> – the maximum request rate (RPS/GPU) where $\gt 90\%$ of requests satisfy <em>both</em> TTFT and TPOT SLOs:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Prefill M/D/1 Queueing Model: Intra-Op vs. Inter-Op Parallelism (<a href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener noreferrer">DistServe, OSDI 2024</a>)</div>
+                    $$\text{Avg\_TTFT}_{\text{single}} = D + \frac{R D^2}{2(1 - RD)}, \qquad \text{Avg\_TTFT}_{\text{intra-2}} = \frac{D}{K} + \frac{R (D/K)^2}{2(1 - RD/K)}$$
+                </div>
+
+                <p>Here $D$ is single-GPU prefill execution time, $R$ is the Poisson arrival rate, and $1 \lt K \lt 2$ is the imperfect intra-op (tensor-parallel) speedup due to AllReduce communication. At low arrival rates, execution time $D/K$ dominates, so <strong>tensor parallelism</strong> wins on tight TTFT SLOs. At higher arrival rates, queuing delay dominates, and <strong>pipeline (inter-op) parallelism</strong> or instance replication delivers higher throughput per GPU. Meanwhile, decode instances run with minimal tensor parallelism and large batch sizes – often fed by multiple prefill instances – to maximize HBM bandwidth utilization.</p>
+
+                <p>To prevent KV-cache transfer from becoming the new bottleneck, DistServe uses two systems mechanisms: (1) a <strong>bandwidth-aware placement algorithm</strong> that collocates prefill and decode GPUs within the same node over NVLink whenever cross-node bandwidth is limited, and (2) <strong>pull-based KV transfer</strong>, where decode instances pull KV caches on demand rather than having prefill instances blindly push them, using prefill GPU memory as an elastic buffer against traffic bursts. Across OPT-13B/66B/175B models on ShareGPT chatbot, HumanEval coding, and LongBench summarization workloads on A100 clusters, DistServe serves up to <strong>$7.4\times$ more requests</strong> or meets <strong>$12.6\times$ tighter SLOs</strong> than colocated baselines. Parallel work in <strong>Splitwise</strong> (<a href="https://arxiv.org/abs/2311.18677" target="_blank" rel="noopener noreferrer">Patel et al., ISCA 2024</a>) further demonstrates on Azure LLM production traces that pairing H100 prefill pools with A100 decode pools (plus an elastic mixed pool) yields up to <strong>$1.4\times$ higher throughput at $20\%$ lower cost</strong>, or <strong>$2.35\times$ higher throughput</strong> under fixed cost and power budgets.</p>
+
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
+                    <thead>
+                        <tr><th>Serving Architecture</th><th>Core Mechanism</th><th>Strength</th><th>Primary Trade-Off</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Colocated vLLM (PagedAttention)</strong></td><td>Continuous batching + paged HBM blocks</td><td>Simple deployment; zero KV transfer</td><td>Prefill-induced generation stalls degrade TPOT</td></tr>
+                        <tr><td><strong>Sarathi-Serve</strong></td><td>Chunked prefill + stall-free hybrid batching</td><td>No disaggregation infra; hides decode under prefill</td><td>$\mathcal{O}(N^2)$ chunk KV reloads &amp; inflated $S \times T$ on long prompts</td></tr>
+                        <tr><td><strong>Splitwise</strong></td><td>Heterogeneous H100 prefill / A100 decode + mixed pool</td><td>$2.35\times$ throughput at fixed cost &amp; power</td><td>Requires high-speed fabric for KV migration</td></tr>
+                        <tr><td><strong>DistServe</strong></td><td>Goodput-optimal P/D placement + pull KV transfer</td><td>Up to $7.4\times$ goodput or $12.6\times$ tighter SLOs</td><td>Static placement needs periodic replanning on shift</td></tr>
+                        <tr><td><strong>Mooncake</strong></td><td>KVCache-centric DRAM/SSD pool + RDMA + Conductor</td><td>Up to $525\%$ sim / $75\%$ prod throughput on long context</td><td>High engineering complexity (RDMA Transfer Engine)</td></tr>
+                        <tr><td><strong>SGLang (RadixAttention)</strong></td><td>LRU radix-tree KV reuse + LPM scheduling</td><td>Up to $6.4\times$ throughput on shared-prefix workloads</td><td>Greedy LPM can starve unique-prefix requests</td></tr>
+                    </tbody>
+                </table></div>
+
+                <h2>3. Mooncake: KVCache-Centric Disaggregation at Cluster Scale</h2>
+                <p>While DistServe disaggregates compute, <strong>Mooncake</strong> (<a href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener noreferrer">Qin et al., FAST 2025 Best Paper</a>) – the production serving platform powering Moonshot AI's Kimi at over 100 billion tokens per day – goes one step further: it treats the <strong>KV cache itself</strong> as the central, first-class resource around which the entire cluster is scheduled.</p>
+
+                <p>GPU HBM is scarce and expensive, but GPU servers sit on terabytes of underutilized host CPU DRAM and NVMe SSDs connected by multi-hundred-Gbps RDMA NICs. Mooncake aggregates this idle memory into <strong>Mooncake Store</strong>, a distributed, content-addressed paged KV-cache pool indexed by prefix block hashes, coupled with a high-speed GPUDirect RDMA <strong>Transfer Engine</strong>.</p>
+
+                <div class="flow">
+                    <div class="flow-viewport" role="region" tabindex="0" aria-label="Disaggregated prefill-decode serving with Mooncake Store and RadixAttention">
+                        <svg viewBox="0 0 860 220" xmlns="http://www.w3.org/2000/svg" font-family="'Inter', system-ui, sans-serif" role="img" aria-label="Disaggregated prefill-decode architecture with Conductor, Prefill Pool, RDMA KV Pool, and Decode Pool">
+                            <defs>
+                                <marker id="arr-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+                                </marker>
+                                <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+                                </marker>
+                                <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+                                </marker>
+                            </defs>
+
+                            <!-- Conductor -->
+                            <rect x="16" y="54" width="165" height="112" rx="10" fill="var(--surface-color)" stroke="#f59e0b" stroke-width="1.6"/>
+                            <text x="98" y="80" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="800">Conductor Router</text>
+                            <text x="98" y="100" text-anchor="middle" fill="var(--text-muted)" font-size="10">Prefix-hash lookup</text>
+                            <text x="98" y="117" text-anchor="middle" fill="var(--text-muted)" font-size="10">TTFT / TBT SLO check</text>
+                            <text x="98" y="134" text-anchor="middle" fill="var(--text-muted)" font-size="10">Early rejection gate</text>
+                            <text x="98" y="151" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Routes (P-node, D-node)</text>
+
+                            <!-- Prefill Pool -->
+                            <rect x="225" y="18" width="185" height="112" rx="10" fill="var(--surface-color)" stroke="#38bdf8" stroke-width="1.6"/>
+                            <text x="317" y="42" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="800">Prefill Pool (Compute)</text>
+                            <text x="317" y="62" text-anchor="middle" fill="var(--text-muted)" font-size="10">GEMM-bound / CPP chunks</text>
+                            <text x="317" y="79" text-anchor="middle" fill="var(--text-muted)" font-size="10">Radix prefix tree hit</text>
+                            <text x="317" y="96" text-anchor="middle" fill="var(--text-muted)" font-size="10">Incremental prefill only</text>
+                            <text x="317" y="113" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Layer-wise async KV stream</text>
+
+                            <!-- Mooncake Store / RDMA Transfer Engine -->
+                            <rect x="454" y="18" width="180" height="184" rx="10" fill="var(--surface-color)" stroke="#34d399" stroke-width="1.6"/>
+                            <text x="544" y="44" text-anchor="middle" fill="#34d399" font-size="12" font-weight="800">Mooncake KV Pool</text>
+                            <text x="544" y="66" text-anchor="middle" fill="var(--text-muted)" font-size="10">CPU DRAM + NVMe SSD</text>
+                            <text x="544" y="84" text-anchor="middle" fill="var(--text-muted)" font-size="10">Paged prefix-hash blocks</text>
+                            <line x1="472" y1="100" x2="616" y2="100" stroke="var(--border-color)" stroke-width="1"/>
+                            <text x="544" y="122" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">RDMA Transfer Engine</text>
+                            <text x="544" y="142" text-anchor="middle" fill="var(--text-muted)" font-size="10">GPUDirect RDMA / NVLink</text>
+                            <text x="544" y="160" text-anchor="middle" fill="var(--text-muted)" font-size="10">Zero-copy block scatter</text>
+                            <text x="544" y="178" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Overlaps transfer &amp; compute</text>
+
+                            <!-- Decode Pool -->
+                            <rect x="676" y="48" width="168" height="124" rx="10" fill="var(--surface-color)" stroke="#a78bfa" stroke-width="1.6"/>
+                            <text x="760" y="74" text-anchor="middle" fill="#a78bfa" font-size="12" font-weight="800">Decode Pool (BW)</text>
+                            <text x="760" y="94" text-anchor="middle" fill="var(--text-muted)" font-size="10">Memory-bandwidth bound</text>
+                            <text x="760" y="111" text-anchor="middle" fill="var(--text-muted)" font-size="10">Pulls KV into HBM</text>
+                            <text x="760" y="128" text-anchor="middle" fill="var(--text-muted)" font-size="10">Large batch continuous</text>
+                            <text x="760" y="145" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Stall-free TPOT SLO</text>
+
+                            <!-- Prefix cache note below Prefill -->
+                            <rect x="225" y="148" width="185" height="54" rx="8" fill="var(--surface-color)" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3"/>
+                            <text x="317" y="170" text-anchor="middle" fill="var(--text-color)" font-size="10.5" font-weight="700">KV Reuse Fast-Path</text>
+                            <text x="317" y="187" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Loads cached prefix via RDMA</text>
+
+                            <!-- Arrows -->
+                            <line x1="181" y1="88" x2="221" y2="74" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+                            <line x1="410" y1="74" x2="450" y2="74" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-sky)"/>
+                            <line x1="454" y1="175" x2="414" y2="175" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-green)"/>
+                            <line x1="634" y1="110" x2="672" y2="110" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+                        </svg>
+                    </div>
+                    <div class="flow-caption">A KVCache-centric disaggregated serving cluster: the Conductor routes requests by prefix-cache locality and SLO headroom, Prefill nodes stream KV blocks layer-by-layer over RDMA, and Decode nodes pull blocks for stall-free generation.</div>
+                </div>
+
+                <p>Four design choices make Mooncake hold up under real production traffic:</p>
+                <ol>
+                    <li><strong>Layer-Wise Pipelined Load &amp; Store:</strong> Instead of finishing all 80 Transformer layers before transmitting the KV cache, prefill nodes stream each layer's KV blocks asynchronously to the destination decode node's CPU DRAM while computing the next layer, hiding RDMA latency behind GEMM compute.</li>
+                    <li><strong>Chunked Pipeline Parallelism (CPP):</strong> For ultra-long prompts (e.g., 128k tokens) that exceed a single prefill node's latency budget, Mooncake pipelines prompt chunks ($\ge 1000$ tokens) across multiple prefill nodes, avoiding the heavy AllGather/Ring communication overhead of sequence parallelism.</li>
+                    <li><strong>KVCache-Centric Conductor Scheduling:</strong> Routing solely for highest prefix-cache hit rate creates hot spots on nodes holding popular system prompts; routing solely for lowest compute load destroys cache hit rates. The Conductor scores candidate prefill nodes jointly on prefix-cache transfer/reuse savings and current TTFT queue pressure.</li>
+                    <li><strong>Prediction-Based Early Rejection:</strong> During traffic spikes where every queued request would miss its TTFT/TBT SLO, naive admission causes cascading goodput collapse (doing wasted compute for requests that time out). Mooncake predicts overload ahead of execution and rejects excess requests immediately to preserve SLOs for admitted traffic.</li>
+                </ol>
+
+                <p>Under simulated long-context scenarios, Mooncake delivers up to a <strong>$525\%$ throughput increase</strong> while meeting latency SLOs; on real production Kimi workloads, it enables the cluster to handle <strong>$75\%$ more requests</strong> (and in the extended ACM Transactions on Storage evaluation, $115\%$ and $107\%$ more requests on A800 and H800 clusters, respectively).</p>
+
+                <h2>4. RadixAttention: Prefix-Tree KV Reuse &amp; Cache-Aware Scheduling</h2>
+                <p>Disaggregation stops prefill from stalling decode, but it does not eliminate redundant prefill compute when thousands of agent calls, multi-turn chats, or RAG queries share the same system prompt, tool schema, or retrieved context. Traditional engines discard a request's KV cache the moment generation finishes. <strong>RadixAttention</strong> in <strong>SGLang</strong> (<a href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener noreferrer">Zheng et al., NeurIPS 2024</a>) turns the KV cache into a persistent, automatically shared <strong>radix tree</strong> (compressed prefix tree).</p>
+
+                <p>Each edge in the radix tree holds a variable-length sequence of token IDs mapped to paged KV-cache blocks in HBM. When a new request arrives, the runtime walks the tree to find the longest cached prefix, splits an edge if the match ends mid-edge, and only prefills the uncached suffix. Because HBM is finite, RadixAttention pairs the tree with two lightweight policies:</p>
+                <ul>
+                    <li><strong>Leaf-Only LRU Eviction with Active Pinning:</strong> Every running request increments a reference count along its root-to-leaf path so active KV blocks are never evicted. When memory is needed, only unpinned leaf nodes (refcount $= 0$) are evicted in Least-Recently-Used order; if a parent loses all children and has refcount $= 0$, it becomes an evictable leaf.</li>
+                    <li><strong>Cache-Aware Scheduling (Longest-Shared-Prefix-First):</strong> Standard First-Come, First-Served (FCFS) scheduling jumps randomly across unrelated prompts, thrashing hot prefixes out of HBM. SGLang sorts waiting requests by matched prefix length instead. In Theorem 3.1 of the paper, the authors prove that in the offline setting (with cache capacity $\ge$ maximum request length), visiting the radix tree in <strong>depth-first search (DFS) order</strong> – equivalent to longest-shared-prefix-first – achieves the optimal cache hit rate.</li>
+                </ul>
+
+                <p>Crucially, RadixAttention composes cleanly with continuous batching, PagedAttention, tensor parallelism (each TP rank runs identical tree operations on its local KV shard with zero extra synchronization), and disaggregated prefill pools – achieving up to <strong>$6.4\times$ higher throughput</strong> on Llama-7B and Mixtral-8x7B multi-call LM programs with negligible overhead when prompts share no prefix.</p>
+
+                <p>Below is a self-contained Python simulator combining both halves of the modern stack: a <strong>RadixAttention prefix tree</strong> (with edge splitting, reference pinning, and leaf-only LRU eviction) paired with a <strong>Llama-3 70B KV-cache transfer estimator</strong> showing exactly how prefix reuse shrinks both prefill compute and RDMA transfer latency.</p>
+
+                <details class="code-card">
+                    <summary><span>💻 Python: RadixAttention Prefix Tree (Leaf-Only LRU) + Disaggregated KV Transfer Estimator</span><span class="badge-code">Python 3</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code class="language-python">from __future__ import annotations
+from dataclasses import dataclass, field
+import heapq
+import time
+
+@dataclass
+class RadixNode:
+    tokens: tuple[int, ...] = ()
+    parent: RadixNode | None = None
+    children: dict[int, RadixNode] = field(default_factory=dict)
+    ref_count: int = 0
+    last_access: float = field(default_factory=time.monotonic)
+
+class RadixPrefixCache:
+    """Minimal SGLang-style RadixAttention cache with leaf-only LRU eviction."""
+
+    def __init__(self, max_tokens: int):
+        self.max_tokens = max_tokens
+        self.cached_tokens = 0
+        self.root = RadixNode()
+
+    def _touch(self, node: RadixNode) -&gt; None:
+        now = time.monotonic()
+        cur: RadixNode | None = node
+        while cur is not None:
+            cur.last_access = now
+            cur = cur.parent
+
+    def match_prefix(self, tokens: tuple[int, ...]) -&gt; tuple[int, RadixNode]:
+        """Return (matched_token_count, deepest_matched_node), splitting edges if needed."""
+        node = self.root
+        idx = 0
+        while idx &lt; len(tokens):
+            first = tokens[idx]
+            if first not in node.children:
+                break
+            child = node.children[first]
+            edge = child.tokens
+            # Find longest common prefix between tokens[idx:] and child.tokens
+            common = 0
+            limit = min(len(edge), len(tokens) - idx)
+            while common &lt; limit and edge[common] == tokens[idx + common]:
+                common += 1
+            if common == len(edge):
+                node = child
+                idx += common
+            else:
+                # Split child edge at `common`
+                mid = RadixNode(tokens=edge[:common], parent=node, ref_count=child.ref_count)
+                child.tokens = edge[common:]
+                child.parent = mid
+                mid.children[child.tokens[0]] = child
+                node.children[first] = mid
+                node = mid
+                idx += common
+                break
+        self._touch(node)
+        return idx, node
+
+    def pin(self, node: RadixNode, delta: int) -&gt; None:
+        """Increment (+1) or decrement (-1) ref_count along root-to-node path."""
+        cur: RadixNode | None = node
+        while cur is not None and cur is not self.root:
+            cur.ref_count += delta
+            cur = cur.parent
+
+    def evict(self, needed_tokens: int) -&gt; int:
+        """Evict unpinned leaves in LRU order until `needed_tokens` are freed."""
+        leaves: list[tuple[float, int, RadixNode]] = []
+        stack = list(self.root.children.values())
+        while stack:
+            n = stack.pop()
+            if not n.children and n.ref_count == 0:
+                heapq.heappush(leaves, (n.last_access, id(n), n))
+            else:
+                stack.extend(n.children.values())
+
+        freed = 0
+        while freed &lt; needed_tokens and leaves:
+            _, _, leaf = heapq.heappop(leaves)
+            if leaf.children or leaf.ref_count &gt; 0 or leaf.parent is None:
+                continue
+            parent = leaf.parent
+            del parent.children[leaf.tokens[0]]
+            freed += len(leaf.tokens)
+            self.cached_tokens -= len(leaf.tokens)
+            if parent is not self.root and not parent.children and parent.ref_count == 0:
+                heapq.heappush(leaves, (parent.last_access, id(parent), parent))
+        return freed
+
+    def insert(self, tokens: tuple[int, ...]) -&gt; tuple[int, int]:
+        """Insert prompt into radix tree; return (hit_tokens, new_prefill_tokens)."""
+        hit, node = self.match_prefix(tokens)
+        suffix = tokens[hit:]
+        if not suffix:
+            return hit, 0
+        if self.cached_tokens + len(suffix) &gt; self.max_tokens:
+            self.pin(node, 1)
+            try:
+                self.evict(self.cached_tokens + len(suffix) - self.max_tokens)
+            finally:
+                self.pin(node, -1)
+        new_node = RadixNode(tokens=suffix, parent=node)
+        node.children[suffix[0]] = new_node
+        self.cached_tokens += len(suffix)
+        self._touch(new_node)
+        return hit, len(suffix)
+
+def estimate_kv_transfer_ms(
+    num_tokens: int,
+    layers: int = 80,        # Llama-3 70B defaults (illustrative calculation)
+    kv_heads: int = 8,
+    head_dim: int = 128,
+    dtype_bytes: int = 2,    # FP16 / BF16
+    effective_gb_per_s: float = 40.0,  # ~400 Gbps IB/RoCE at ~80% efficiency (GB/s)
+) -&gt; tuple[float, float]:
+    """Return (kv_gib, raw_transfer_ms) for disaggregated prefill -&gt; decode."""
+    kv_bytes = 2 * layers * kv_heads * head_dim * num_tokens * dtype_bytes
+    kv_gib = kv_bytes / (1024 ** 3)
+    transfer_ms = (kv_bytes / (effective_gb_per_s * 1e9)) * 1000.0
+    return kv_gib, transfer_ms
+
+if __name__ == "__main__":
+    cache = RadixPrefixCache(max_tokens=11)
+    sys_prompt = (101, 102, 103, 104, 105, 106)
+    for name, q in [
+        ("req_A", sys_prompt + (201, 202)),
+        ("req_B", sys_prompt + (201, 203, 204)),
+        ("req_C", sys_prompt + (301, 302)),
+    ]:
+        hit, miss = cache.insert(q)
+        print(f"{name}: hit={hit} tokens, prefill_miss={miss} tokens, cached={cache.cached_tokens}")
+
+    kv_gib, ms = estimate_kv_transfer_ms(num_tokens=32768)
+    print(f"Llama-3 70B @ 32k ctx: KV={kv_gib:.2f} GiB, raw 40 GB/s RDMA transfer={ms:.1f} ms")</code></pre>
+                    </div>
+                </details>
+
+                <h2>5. Production Footguns: When Disaggregation Hurts</h2>
+                <p>Disaggregated serving and prefix caching are not free wins. In production clusters, three operational failure modes routinely erase the theoretical speedups:</p>
+
+                <div class="callout callout-warn">
+                    <strong>Footgun 1 – Dynamic Prefix Ordering Destroys Radix Hit Rates:</strong> Because KV tensors depend causally on every preceding token, placing a per-request timestamp, trace UUID, or shuffled JSON tool definition at the <em>top</em> of a prompt invalidates the entire radix tree at token 0. Always enforce strict static-to-dynamic prompt ordering: system prompt $\rightarrow$ stable tool schemas $\rightarrow$ shared retrieved documents $\rightarrow$ user turn and volatile metadata.
+                </div>
+
+                <div class="callout callout-warn">
+                    <strong>Footgun 2 – Ethernet Fabrics Invert the Disaggregation Crossover:</strong> For a Llama-3 70B model ($L=80$, $n_{\text{kv}}=8$, $d_h=128$, BF16), each token requires $2 \times 80 \times 8 \times 128 \times 2 = 320\text{ KiB}$ of KV cache – meaning a 32k-token prompt occupies <strong>10.0 GiB</strong> (illustrative calculation). Over 400 Gbps InfiniBand/RoCE ($\sim 40\text{ GB/s}$ effective), raw transfer takes $\sim 268\text{ ms}$ and can be hidden behind layer-wise prefill streaming. Over 25 Gbps Ethernet ($\sim 3\text{ GB/s}$), that same transfer stalls for $\gt 3.5\text{ seconds}$ – making colocated chunked prefill (Sarathi-Serve) or intra-node NVLink disaggregation strictly faster unless KV is compressed (e.g., FP8 KV or DeepSeek MLA).
+                </div>
+
+                <div class="callout callout-warn">
+                    <strong>Footgun 3 – LPM Starvation &amp; Push-Based Decode OOMs:</strong> Pure Longest-Prefix-Match (LPM) scheduling maximizes cache hit rate but can indefinitely starve unique-prefix requests under sustained load – pair it with bounded waiting-age promotion. Similarly, never let prefill nodes push KV blocks unconditionally into decode HBM; use pull-based handoff (DistServe) and SLO-aware early rejection (Mooncake) so bursty arrivals fail fast instead of triggering cascading OOMs across the decode fleet.
+                </div>
+
+                <h2>References</h2>
+                <ul>
+                    <li>Yinmin Zhong et al., <a href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener noreferrer"><em>DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving</em></a>, USENIX OSDI 2024 (arXiv:2401.09670).</li>
+                    <li>Pratyush Patel et al., <a href="https://arxiv.org/abs/2311.18677" target="_blank" rel="noopener noreferrer"><em>Splitwise: Efficient Generative LLM Inference Using Phase Splitting</em></a>, ISCA 2024 (arXiv:2311.18677).</li>
+                    <li>Ruoyu Qin, Zheming Li, et al., <a href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener noreferrer"><em>Mooncake: Trading More Storage for Less Computation – A KVCache-centric Architecture for Serving LLM Chatbot</em></a>, USENIX FAST 2025 Best Paper (arXiv:2407.00079).</li>
+                    <li>Lianmin Zheng et al., <a href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener noreferrer"><em>SGLang: Efficient Execution of Structured Language Model Programs</em></a>, NeurIPS 2024 (arXiv:2312.07104).</li>
+                    <li>Amey Agrawal et al., <a href="https://arxiv.org/abs/2403.02310" target="_blank" rel="noopener noreferrer"><em>Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve</em></a>, USENIX OSDI 2024 (arXiv:2403.02310).</li>
+                    <li>Woosuk Kwon et al., <a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener noreferrer"><em>Efficient Memory Management for Large Language Model Serving with PagedAttention</em></a>, ACM SOSP 2023 (arXiv:2309.06180).</li>
+                </ul>
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+    function copyCode(btn) {
+        const pre = btn.closest('.code-card').querySelector('pre');
+        const text = pre.innerText;
+        const onCopied = () => {
+            btn.innerText = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
+        } else { fallbackCopy(text, onCopied); }
+    }
+    function fallbackCopy(text, callback) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); callback(); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flow-Matching Vision-Language-Action Models: π₀, Diffusion Policy &amp; Action Chunking | arman1o1 blog</title>
+    <meta name="description" content="Why discrete action tokenization stalls on high-frequency dexterous robotics, and how Action Chunking, Diffusion Policy, and π₀'s PaliGemma + Flow-Matching Action Expert generate smooth 50 Hz continuous robot control." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/ai-ml/flow-matching-vla-pi0-action-chunking.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="Flow-Matching Vision-Language-Action Models: π₀, Diffusion Policy &amp; Action Chunking">
+    <meta property="og:description" content="Why discrete action tokenization stalls on high-frequency dexterous robotics, and how Action Chunking, Diffusion Policy, and π₀'s PaliGemma + Flow-Matching Action Expert generate smooth 50 Hz continuous robot control.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/ai-ml/flow-matching-vla-pi0-action-chunking.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_ai_ml.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-12-14">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Flow-Matching Vision-Language-Action Models: \u03c0\u2080, Diffusion Policy & Action Chunking", "description": "Why discrete action tokenization stalls on high-frequency dexterous robotics, and how Action Chunking, Diffusion Policy, and \u03c0\u2080's PaliGemma + Flow-Matching Action Expert generate smooth 50 Hz continuous robot control.", "image": "https://arman1o1.github.io/images/thumb_ai_ml.webp", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/ai-ml/flow-matching-vla-pi0-action-chunking.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/ai-ml/flow-matching-vla-pi0-action-chunking.html"}}</script>
+
+    <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script>
+      var mathTries = 0;
+      function initMath() {
+        if (window.renderMathInElement && document.body) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: '$$', right: '$$', display: true},
+              {left: '$', right: '$', display: false}
+            ],
+            throwOnError: false
+          });
+        } else if (++mathTries < 40) {
+          setTimeout(initMath, 50);
+        }
+      }
+      document.addEventListener("DOMContentLoaded", initMath);
+    </script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="../physics/index.html" class="nav-link">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">AI/ML</span>
+                    <span class="tag">Robotics</span>
+                    <span class="tag">VLA</span>
+                    <span class="tag">Flow Matching</span>
+                    <span class="tag">π₀</span>
+                    <span class="tag">Diffusion Policy</span>
+                </div>
+                <h1>Flow-Matching Vision-Language-Action Models: π₀, Diffusion Policy &amp; Action Chunking</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2026-12-14">December 14, 2026</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 14 min read</span>
+                </div>
+
+                <hr>
+
+                <p>In <a href="flow-matching-diffusion-transformers.html">Flow Matching &amp; Diffusion Transformers</a> and <a href="world-models-video-dit-3d-causal-vae.html">World Models &amp; Video DiTs</a>, we saw optimal-transport conditional flow matching displace multi-step stochastic diffusion across images and video. Over the past two years, the exact same mathematical shift has transformed <strong>embodied robotics</strong>. Controlling a bimanual robot arm at 50 Hz exposes two failure modes that standard language-model next-token prediction and naive MSE behavior cloning cannot survive: <strong>multimodal mode averaging</strong> and <strong>high-frequency quantization collapse</strong>. Four papers – <strong>Diffusion Policy</strong> (<a href="https://arxiv.org/abs/2303.04137" target="_blank" rel="noopener noreferrer">Chi et al., RSS 2023</a>), <strong>ACT</strong> (<a href="https://arxiv.org/abs/2304.13705" target="_blank" rel="noopener noreferrer">Zhao et al., RSS 2023</a>), <strong>$\pi_0$</strong> (<a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener noreferrer">Black et al., 2024</a>), and <strong>FAST</strong> (<a href="https://arxiv.org/abs/2501.09747" target="_blank" rel="noopener noreferrer">Pertsch et al., 2025</a>) – form the modern blueprint for generalist Vision-Language-Action (VLA) control.</p>
+
+                <hr>
+
+                <h2>1. Why MSE Regression and Discrete Action Tokens Break at 50 Hz</h2>
+                <p>Suppose a robot arm approaches an obstacle and half of your human teleoperation demonstrations route <em>left</em> ($a = -1$) while the other half route <em>right</em> ($a = +1$). Training a deterministic policy with mean-squared error ($\mathcal{L}_{\text{MSE}} = \|\pi_\theta(\mathbf{o}_t) - \mathbf{a}_t\|_2^2$) converges to the conditional expectation $\mathbb{E}[\mathbf{a}_t \mid \mathbf{o}_t] = 0$ – driving the gripper straight into the obstacle.</p>
+
+                <p>Early generalist VLAs such as RT-2 and <strong>OpenVLA</strong> (<a href="https://arxiv.org/abs/2406.09246" target="_blank" rel="noopener noreferrer">Kim et al., CoRL 2024</a>) avoided mode averaging by treating robot control as discrete next-token prediction: quantizing each continuous action dimension into <strong>256 uniform bins</strong> between the 1st and 99th training percentiles and overwriting the 256 least-used tokens in a 7B VLM vocabulary. While effective on low-frequency 3–5 Hz datasets (such as BridgeV2), naive per-step discrete tokenization breaks down on high-frequency (20–50 Hz) dexterous tasks like laundry folding or cable insertion for two reasons documented in <strong>FAST</strong> (<a href="https://arxiv.org/abs/2501.09747" target="_blank" rel="noopener noreferrer">Pertsch et al., 2025</a>):</p>
+                <ul>
+                    <li><strong>Autoregressive Copy Collapse:</strong> At 50 Hz, consecutive joint targets differ by tiny increments. A cross-entropy loss can achieve deceptively low perplexity simply by copying the previous action token, trapping the policy in sluggish local optima that ignore visual feedback.</li>
+                    <li><strong>Token-Rate &amp; Precision Bottleneck:</strong> Controlling a 14-DoF bimanual arm for a 1-second chunk at 50 Hz requires $14 \times 50 = 700$ discrete tokens per inference call – far too slow for autoregressive decoding inside a real-time control loop.</li>
+                </ul>
+
+                <h2>2. Action Chunking &amp; Multimodal Generative Policies</h2>
+                <p>Single-step imitation learning also suffers from <strong>compounding covariate shift</strong>: a small prediction error nudges the arm slightly off the training manifold, increasing the next error until deviation grows quadratically as $\mathcal{O}(T^2)$ over horizon $T$. <strong>Action Chunking with Transformers (ACT)</strong> (<a href="https://arxiv.org/abs/2304.13705" target="_blank" rel="noopener noreferrer">Zhao et al., RSS 2023</a>) breaks this loop by predicting an entire sequence of $H$ future actions $\mathbf{A}_t = [\mathbf{a}_t, \mathbf{a}_{t+1}, \dots, \mathbf{a}_{t+H-1}] \in \mathbb{R}^{H \times d_a}$ in one forward pass (e.g., $H = 100$ steps $= 2\text{ s}$ at 50 Hz), shrinking the effective decision horizon by a factor of $H$ and naturally absorbing non-Markovian human pauses.</p>
+
+                <p>To express multimodal distributions over entire trajectory chunks without averaging them, <strong>Diffusion Policy</strong> (<a href="https://arxiv.org/abs/2303.04137" target="_blank" rel="noopener noreferrer">Chi et al., RSS 2023 / IJRR 2024</a>) replaced the CVAE decoder with iterative DDPM/DDIM denoising over action chunks – improving success rates by an average of $46.9\%$ across 12 tasks from 4 benchmarks (Robomimic, Push-T, Block Pushing, and Franka Kitchen) over baselines such as LSTM-GMM, IBC, and BET. Executing a chunk in closed loop follows one of two distinct protocols (which are frequently conflated):</p>
+
+                <div class="math-block">
+                    <div class="math-label">Receding-Horizon Control (Diffusion Policy / $\pi_0$) vs. Temporal Ensembling (ACT)</div>
+                    $$\text{Receding Horizon:}\quad \text{predict } \mathbf{A}_{t:t+H},\;\; \text{execute } \mathbf{a}_{t:t+T_a}\; (T_a \le H),\;\; \text{discard tail \&amp; replan}$$
+                    $$\text{Temporal Ensembling:}\quad \hat{\mathbf{a}}_t = \frac{\sum_{i} w_i \,\mathbf{A}^{(t-i)}_{t}}{\sum_{i} w_i}, \qquad w_i = \exp(-m \cdot i)$$
+                </div>
+
+                <p>In <strong>receding-horizon execution</strong>, the policy commits to a single sampled trajectory mode for $T_a$ steps before re-observing and replanning. In ACT's <strong>temporal ensembling</strong>, overlapping chunks predicted at every step vote via exponentially decaying weights $w_i = \exp(-m \cdot i)$ – smoothing jitter on unimodal trajectories, but dangerous when paired with multimodal diffusion or flow policies (averaging a "go left" chunk with a fresh "go right" chunk resurrects mode collapse).</p>
+
+                <h2>3. Inside $\pi_0$: Coupling a PaliGemma VLM to a Flow-Matching Action Expert</h2>
+                <p><strong>$\pi_0$</strong> (<a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener noreferrer">Black et al., Physical Intelligence, 2024</a>) marries Internet-scale semantic reasoning with 50 Hz continuous dexterity by splitting a single Transformer into a <strong>Mixture-of-Experts (MoE)</strong> with two specialized weight sets sharing one attention sequence:</p>
+                <ol>
+                    <li><strong>VLM Backbone (PaliGemma, 3B parameters):</strong> Processes multi-camera RGB observations (SigLIP vision tokens) and natural-language instructions. Its weights inherit Internet-scale visual-semantic grounding.</li>
+                    <li><strong>Action Expert (300M parameters):</strong> A smaller, dedicated set of QKV projections, FFNs, and layer norms that exclusively processes the robot's proprioceptive state $\mathbf{q}_t$ and the noisy continuous action chunk $\mathbf{A}_t^\tau \in \mathbb{R}^{H \times d_a}$ ($H = 50$ steps).</li>
+                </ol>
+
+                <div class="flow">
+                    <div class="flow-viewport" role="region" tabindex="0" aria-label="pi0 VLM Backbone and Flow-Matching Action Expert architecture with blockwise causal mask">
+                        <svg viewBox="0 0 860 225" xmlns="http://www.w3.org/2000/svg" font-family="'Inter', system-ui, sans-serif" role="img" aria-label="pi0 architecture showing PaliGemma VLM prefix, Action Expert, blockwise causal attention mask, and 10-step Euler ODE rollout">
+                            <defs>
+                                <marker id="arr-vla-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+                                </marker>
+                                <marker id="arr-vla-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+                                </marker>
+                                <marker id="arr-vla-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+                                </marker>
+                            </defs>
+
+                            <!-- VLM Prefix Block -->
+                            <rect x="16" y="20" width="215" height="122" rx="10" fill="var(--surface-color)" stroke="#38bdf8" stroke-width="1.6"/>
+                            <text x="123" y="46" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="800">PaliGemma VLM (3B)</text>
+                            <text x="123" y="66" text-anchor="middle" fill="var(--text-muted)" font-size="10">SigLIP multi-camera images</text>
+                            <text x="123" y="84" text-anchor="middle" fill="var(--text-muted)" font-size="10">+ Language instruction</text>
+                            <text x="123" y="104" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">Block 1: Bidirectional Mask</text>
+                            <text x="123" y="122" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">KV cached once per obs step</text>
+
+                            <!-- Blockwise Attention Bridge -->
+                            <rect x="268" y="20" width="228" height="122" rx="10" fill="var(--surface-color)" stroke="#a78bfa" stroke-width="1.6"/>
+                            <text x="382" y="46" text-anchor="middle" fill="#a78bfa" font-size="12" font-weight="800">Action Expert (300M)</text>
+                            <text x="382" y="66" text-anchor="middle" fill="var(--text-muted)" font-size="10">Block 2: Proprioception q_t</text>
+                            <text x="382" y="84" text-anchor="middle" fill="var(--text-muted)" font-size="10">Block 3: Noisy chunk A_t^τ + τ</text>
+                            <text x="382" y="104" text-anchor="middle" fill="#a78bfa" font-size="10" font-weight="700">Causal to Prefix, Bidir in Chunk</text>
+                            <text x="382" y="122" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Separate QKV &amp; MLP weights</text>
+
+                            <!-- ODE Rollout -->
+                            <rect x="534" y="20" width="160" height="122" rx="10" fill="var(--surface-color)" stroke="#f59e0b" stroke-width="1.6"/>
+                            <text x="614" y="46" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="800">Euler ODE Solver</text>
+                            <text x="614" y="68" text-anchor="middle" fill="var(--text-muted)" font-size="10">10 integration steps</text>
+                            <text x="614" y="86" text-anchor="middle" fill="var(--text-muted)" font-size="10">Δτ = 0.1 (τ: 0 → 1)</text>
+                            <text x="614" y="104" text-anchor="middle" fill="var(--text-muted)" font-size="10">A ← A + Δτ · v_θ</text>
+                            <text x="614" y="122" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Reuses VLM KV cache</text>
+
+                            <!-- Robot Control -->
+                            <rect x="726" y="38" width="118" height="86" rx="10" fill="var(--surface-color)" stroke="#34d399" stroke-width="1.6"/>
+                            <text x="785" y="68" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="800">50 Hz Control</text>
+                            <text x="785" y="88" text-anchor="middle" fill="var(--text-muted)" font-size="10">Chunk H = 50</text>
+                            <text x="785" y="105" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Continuous joints</text>
+
+                            <!-- Attention Mask Legend Strip -->
+                            <rect x="16" y="160" width="828" height="46" rx="8" fill="var(--surface-color)" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3"/>
+                            <text x="430" y="180" text-anchor="middle" fill="var(--text-color)" font-size="10.5" font-weight="700">Blockwise Causal Isolation Guarantee</text>
+                            <text x="430" y="196" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Prefix tokens never attend to noisy action tokens → VLM KV cache is computed once and reused across all 10 flow-matching ODE steps.</text>
+
+                            <!-- Arrows -->
+                            <line x1="231" y1="81" x2="264" y2="81" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-vla-sky)"/>
+                            <line x1="496" y1="81" x2="530" y2="81" stroke="#a78bfa" stroke-width="1.8" marker-end="url(#arr-vla-violet)"/>
+                            <line x1="694" y1="81" x2="722" y2="81" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-vla-green)"/>
+                        </svg>
+                    </div>
+                    <div class="flow-caption">Because prefix image/language tokens cannot attend to the noisy action block, $\pi_0$ computes the 3B PaliGemma KV cache once per observation and runs only the 300M Action Expert inside the 10-step ODE denoising loop.</div>
+                </div>
+
+                <p>The Action Expert is trained with <strong>Conditional Flow Matching (CFM)</strong> along a straight linear-Gaussian (optimal transport) interpolation path between standard Gaussian noise $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$ at $\tau = 0$ and the ground-truth action chunk $\mathbf{A}_t$ at $\tau = 1$:</p>
+
+                <div class="math-block">
+                    <div class="math-label">$\pi_0$ Conditional Flow Matching Objective &amp; Shifted Beta Timestep Sampling (<a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener noreferrer">Black et al., 2024</a>)</div>
+                    $$\mathbf{A}_t^\tau = \tau\,\mathbf{A}_t + (1 - \tau)\,\boldsymbol{\epsilon}, \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}), \qquad \mathbf{u}(\mathbf{A}_t^\tau \mid \mathbf{A}_t) = \mathbf{A}_t - \boldsymbol{\epsilon}$$
+                    $$\mathcal{L}_\tau(\theta) = \mathbb{E}_{p(\mathbf{A}_t \mid \mathbf{o}_t),\, q(\mathbf{A}_t^\tau \mid \mathbf{A}_t)}\!\left[\left\|\mathbf{v}_\theta(\mathbf{A}_t^\tau, \mathbf{o}_t, \tau) - \mathbf{u}(\mathbf{A}_t^\tau \mid \mathbf{A}_t)\right\|_2^2\right]$$
+                    $$p(\tau) = \mathrm{Beta}\!\left(\frac{s - \tau}{s};\; \alpha = 1.5,\; \beta = 1.0\right), \qquad s = 0.999$$
+                </div>
+
+                <p>Why the shifted Beta distribution instead of uniform $\tau \sim \mathcal{U}[0, 1]$? Uniform sampling wastes capacity near $\tau \to 1$, where the action chunk is almost clean and trivial to denoise. Skewing $\tau$ toward lower (noisier) timesteps with cutoff $s = 0.999$ concentrates gradient updates on the harder early-trajectory decisions that pick the global manipulation mode. At inference, $\pi_0$ integrates $\mathbf{A}_t^{\tau + \Delta\tau} = \mathbf{A}_t^\tau + \Delta\tau\,\mathbf{v}_\theta(\mathbf{A}_t^\tau, \mathbf{o}_t, \tau)$ in just <strong>10 Euler steps</strong> ($\Delta\tau = 0.1$) while reusing the cached PaliGemma prefix KV tensors.</p>
+
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
+                    <thead>
+                        <tr><th>Policy Architecture</th><th>Action Representation</th><th>Multimodal?</th><th>Control Rate</th><th>Primary Trade-Off</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Vanilla BC (MSE)</strong></td><td>Single continuous vector</td><td>No (mode averages)</td><td>Any</td><td>Averages conflicting paths into collisions</td></tr>
+                        <tr><td><strong>OpenVLA (7B)</strong></td><td>256-bin discrete tokens</td><td>Yes (categorical)</td><td>3–10 Hz</td><td>Copy collapse &amp; slow decoding at 50 Hz</td></tr>
+                        <tr><td><strong>ACT (ALOHA)</strong></td><td>CVAE continuous chunk ($H=100$)</td><td>Limited (latent $z$)</td><td>50 Hz</td><td>Temporal ensembling blurs multimodal forks</td></tr>
+                        <tr><td><strong>Diffusion Policy</strong></td><td>DDPM/DDIM action chunk</td><td>Yes (denoising)</td><td>10–50 Hz</td><td>No Internet-scale VLM semantic backbone</td></tr>
+                        <tr><td><strong>$\pi_0$ (Flow VLA)</strong></td><td>PaliGemma 3B + 300M Flow Expert</td><td>Yes (10-step ODE)</td><td>50 Hz</td><td>Slower training convergence than discrete CE</td></tr>
+                        <tr><td><strong>$\pi_0$-FAST</strong></td><td>DCT + BPE frequency tokens</td><td>Yes (autoregressive)</td><td>50 Hz</td><td>Up to $5\times$ faster training; slower autoregressive decode</td></tr>
+                    </tbody>
+                </table></div>
+
+                <h2>4. Minimal PyTorch Implementation: Flow-Matching Action Expert</h2>
+                <p>The code card below implements the core $\pi_0$ Action Expert mechanics in PyTorch: the 3-block causal/bidirectional attention mask, shifted Beta timestep sampling, conditional flow-matching loss, and 10-step Euler ODE action-chunk rollout.</p>
+
+                <details class="code-card">
+                    <summary><span>💻 Python: Minimal Flow-Matching Action Expert with Blockwise Mask &amp; Euler Rollout</span><span class="badge-code">PyTorch</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code class="language-python">import math
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+def sample_pi0_tau(batch_size: int, device: torch.device, s: float = 0.999) -&gt; torch.Tensor:
+    """Shifted Beta(1.5, 1.0) favoring noisier (lower) flow timesteps in [0, s]."""
+    u = torch.distributions.Beta(1.5, 1.0).sample((batch_size,)).to(device)
+    return s * (1.0 - u)
+
+def build_blockwise_mask(n_prefix: int, n_state: int, n_action: int, device: torch.device) -&gt; torch.Tensor:
+    """
+    Boolean attention mask (True = allowed) for [prefix | proprio_state | noisy_actions]:
+      - prefix attends only to prefix (enables one-shot VLM KV caching)
+      - proprio_state attends to prefix + proprio_state
+      - noisy_actions attend to prefix + proprio_state + full bidirectional noisy_actions
+    """
+    total = n_prefix + n_state + n_action
+    mask = torch.zeros((total, total), dtype=torch.bool, device=device)
+    p_end = n_prefix
+    s_end = n_prefix + n_state
+    mask[:p_end, :p_end] = True
+    mask[p_end:s_end, :s_end] = True
+    mask[s_end:, :] = True
+    return mask
+
+class FlowMatchingActionExpert(nn.Module):
+    def __init__(self, d_model: int = 128, action_dim: int = 14, state_dim: int = 14, horizon: int = 50):
+        super().__init__()
+        self.horizon = horizon
+        self.action_dim = action_dim
+        self.state_proj = nn.Linear(state_dim, d_model)
+        self.action_in = nn.Linear(action_dim, d_model)
+        self.time_mlp = nn.Sequential(nn.Linear(d_model, d_model), nn.SiLU(), nn.Linear(d_model, d_model))
+        self.pos_emb = nn.Parameter(torch.randn(1, horizon, d_model) * 0.02)
+        layer = nn.TransformerEncoderLayer(d_model=d_model, nhead=4, dim_feedforward=4 * d_model, batch_first=True)
+        self.expert = nn.TransformerEncoder(layer, num_layers=2)
+        self.action_out = nn.Linear(d_model, action_dim)
+
+    def _sinusoidal_tau(self, tau: torch.Tensor, d_model: int) -&gt; torch.Tensor:
+        half = d_model // 2
+        freqs = torch.exp(-math.log(10000.0) * torch.arange(half, device=tau.device) / half)
+        args = tau[:, None] * freqs[None, :]
+        return torch.cat([torch.sin(args), torch.cos(args)], dim=-1)
+
+    def forward(self, prefix_emb: torch.Tensor, state: torch.Tensor, noisy_actions: torch.Tensor, tau: torch.Tensor) -&gt; torch.Tensor:
+        # prefix_emb: [B, P, D], state: [B, state_dim], noisy_actions: [B, H, action_dim]
+        B, P, D = prefix_emb.shape
+        s_tok = self.state_proj(state).unsqueeze(1)                    # [B, 1, D]
+        t_emb = self.time_mlp(self._sinusoidal_tau(tau, D)).unsqueeze(1)  # [B, 1, D]
+        a_tok = self.action_in(noisy_actions) + self.pos_emb + t_emb  # [B, H, D]
+
+        seq = torch.cat([prefix_emb, s_tok, a_tok], dim=1)            # [B, P + 1 + H, D]
+        allow = build_blockwise_mask(P, 1, self.horizon, seq.device)
+        # PyTorch TransformerEncoder expects float additive mask (0.0 = attend, -inf = block)
+        attn_mask = torch.where(allow, 0.0, float("-inf"))
+        out = self.expert(seq, mask=attn_mask)
+        return self.action_out(out[:, -self.horizon:, :])
+
+    def cfm_loss(self, prefix_emb: torch.Tensor, state: torch.Tensor, target_actions: torch.Tensor) -&gt; torch.Tensor:
+        B = target_actions.shape[0]
+        tau = sample_pi0_tau(B, target_actions.device)
+        eps = torch.randn_like(target_actions)
+        tau_view = tau[:, None, None]
+        noisy = tau_view * target_actions + (1.0 - tau_view) * eps
+        target_v = target_actions - eps
+        pred_v = self.forward(prefix_emb, state, noisy, tau)
+        return F.mse_loss(pred_v, target_v)
+
+    @torch.no_grad()
+    def sample_chunk(self, prefix_emb: torch.Tensor, state: torch.Tensor, steps: int = 10) -&gt; torch.Tensor:
+        B = prefix_emb.shape[0]
+        actions = torch.randn(B, self.horizon, self.action_dim, device=prefix_emb.device)
+        dt = 1.0 / steps
+        for k in range(steps):
+            tau = torch.full((B,), k * dt, device=prefix_emb.device)
+            actions = actions + dt * self.forward(prefix_emb, state, actions, tau)
+        return actions
+
+if __name__ == "__main__":
+    model = FlowMatchingActionExpert()
+    prefix = torch.randn(2, 16, 128)
+    state = torch.randn(2, 14)
+    gt_chunk = torch.randn(2, 50, 14)
+    loss = model.cfm_loss(prefix, state, gt_chunk)
+    sampled = model.sample_chunk(prefix, state, steps=10)
+    print(f"CFM loss={loss.item():.4f}, sampled chunk shape={tuple(sampled.shape)}")</code></pre>
+                    </div>
+                </details>
+
+                <h2>5. Deployment Footguns on Real Hardware</h2>
+                <div class="callout callout-warn">
+                    <strong>Footgun 1 – Never Mix Temporal Ensembling with Multimodal Flow/Diffusion Chunks:</strong> Temporal ensembling works cleanly on deterministic unimodal ACT policies, but if a flow-matching policy samples a "reach left" chunk at $t$ and a "reach right" chunk at $t+1$, exponentially averaging them steers the gripper straight into the obstacle. Use receding-horizon execution ($T_a$ steps open-loop) or asynchronous chunk-prefix conditioning (Real-Time Chunking) instead.
+                </div>
+
+                <div class="callout callout-warn">
+                    <strong>Footgun 2 – Control-Loop Stalls During Inference Latency:</strong> Even with 10 Euler steps and VLM KV caching, a 3B VLA takes tens of milliseconds per chunk. If the robot pauses at the end of every chunk waiting for the next forward pass, physical momentum drops and contact-rich grasps slip. Overlap inference asynchronously while the arm executes the tail of the current chunk, and drop stale actions that already elapsed during compute.
+                </div>
+
+                <div class="callout callout-warn">
+                    <strong>Footgun 3 – Min–Max Normalization vs. Quantile Normalization:</strong> A single teleoperation spike or sensor glitch in min–max action scaling compresses 99% of normal joint commands into a tiny sub-interval of $[-1, 1]$, starving flow matching of signal-to-noise precision. Always normalize continuous actions using 1st–99th percentile bounds (or per-dimension z-scores) and clip outliers identically at training and deployment.
+                </div>
+
+                <h2>References</h2>
+                <ul>
+                    <li>Kevin Black et al. (Physical Intelligence), <a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener noreferrer"><em>$\pi_0$: A Vision-Language-Action Flow Model for General Robot Control</em></a>, arXiv:2410.24164 (2024).</li>
+                    <li>Cheng Chi et al., <a href="https://arxiv.org/abs/2303.04137" target="_blank" rel="noopener noreferrer"><em>Diffusion Policy: Visuomotor Policy Learning via Action Diffusion</em></a>, RSS 2023 / IJRR 2024 (arXiv:2303.04137).</li>
+                    <li>Tony Z. Zhao et al., <a href="https://arxiv.org/abs/2304.13705" target="_blank" rel="noopener noreferrer"><em>Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware (ACT / ALOHA)</em></a>, RSS 2023 (arXiv:2304.13705).</li>
+                    <li>Moo Jin Kim et al., <a href="https://arxiv.org/abs/2406.09246" target="_blank" rel="noopener noreferrer"><em>OpenVLA: An Open-Source Vision-Language-Action Model</em></a>, CoRL 2024 (arXiv:2406.09246).</li>
+                    <li>Karl Pertsch et al., <a href="https://arxiv.org/abs/2501.09747" target="_blank" rel="noopener noreferrer"><em>FAST: Efficient Action Tokenization for Vision-Language-Action Models</em></a>, arXiv:2501.09747 (2025).</li>
+                </ul>
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+    function copyCode(btn) {
+        const pre = btn.closest('.code-card').querySelector('pre');
+        const text = pre.innerText;
+        const onCopied = () => {
+            btn.innerText = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
+        } else { fallbackCopy(text, onCopied); }
+    }
+    function fallbackCopy(text, callback) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); callback(); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+    </script>
+
+</body>
+
+</html>

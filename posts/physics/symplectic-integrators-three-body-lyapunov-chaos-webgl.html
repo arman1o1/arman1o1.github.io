@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Symplectic Integrators, Three-Body Choreographies &amp; Lyapunov Chaos Maps in WebGL2 | arman1o1 blog</title>
+    <meta name="description" content="Why RK4 drifts secularly in orbital energy while 4th-order Yoshida symplectic integrators preserve a shadow Hamiltonian, plus a live interactive 3-body choreography sandbox and GPU WebGL2 Finite-Time Lyapunov Exponent (FTLE) chaos map." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/physics/symplectic-integrators-three-body-lyapunov-chaos-webgl.html">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+    <meta name="theme-color" content="#0c0d12">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="Symplectic Integrators, Three-Body Choreographies &amp; Lyapunov Chaos Maps in WebGL2">
+    <meta property="og:description" content="Why RK4 drifts secularly in orbital energy while 4th-order Yoshida symplectic integrators preserve a shadow Hamiltonian, plus a live interactive 3-body choreography sandbox and GPU WebGL2 Finite-Time Lyapunov Exponent (FTLE) chaos map.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/physics/symplectic-integrators-three-body-lyapunov-chaos-webgl.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_blackhole.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-12-14">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Symplectic Integrators, Three-Body Choreographies & Lyapunov Chaos Maps in WebGL2", "description": "Why RK4 drifts secularly in orbital energy while 4th-order Yoshida symplectic integrators preserve a shadow Hamiltonian, plus a live interactive 3-body choreography sandbox and GPU WebGL2 Finite-Time Lyapunov Exponent (FTLE) chaos map.", "image": "https://arman1o1.github.io/images/thumb_blackhole.webp", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/physics/symplectic-integrators-three-body-lyapunov-chaos-webgl.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/physics/symplectic-integrators-three-body-lyapunov-chaos-webgl.html"}}</script>
+
+    <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script>
+      var mathTries = 0;
+      function initMath() {
+        if (window.renderMathInElement && document.body) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: '$$', right: '$$', display: true},
+              {left: '$', right: '$', display: false}
+            ],
+            throwOnError: false
+          });
+        } else if (++mathTries < 40) {
+          setTimeout(initMath, 50);
+        }
+      }
+      document.addEventListener("DOMContentLoaded", initMath);
+    </script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
+                <a href="index.html" class="nav-link active">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">Physics</span>
+                    <span class="tag">Hamiltonian Mechanics</span>
+                    <span class="tag">Three-Body Problem</span>
+                    <span class="tag">Chaos</span>
+                    <span class="tag">WebGL2</span>
+                    <span class="tag">GLSL</span>
+                </div>
+                <h1>Symplectic Integrators, Three-Body Choreographies &amp; Lyapunov Chaos Maps in WebGL2</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2026-12-14">December 14, 2026</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 13 min read</span>
+                </div>
+
+                <hr>
+
+                <!-- ===== LIVE INTERACTIVE 3-BODY SANDBOX + WEBGL2 FTLE CHAOS MAP ===== -->
+                <figure style="margin:0 0 .8rem 0">
+                    <div id="tb-sim-wrapper" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#07080d;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
+                        <canvas id="tb-gl-canvas" style="position:absolute;inset:0;width:100%;height:100%;display:none;cursor:crosshair"></canvas>
+                        <canvas id="tb-2d-canvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair"></canvas>
+
+                        <!-- Interactive HUD Controls -->
+                        <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.2)">
+                                <button type="button" class="tb-mode-btn" data-mode="orbit" onclick="window.setTbMode('orbit')" style="background:#38bdf8;color:#081018;border:0;border-radius:5px;padding:4px 9px;font-weight:700;cursor:pointer;font-size:11px">3-Body Sandbox</button>
+                                <button type="button" class="tb-mode-btn" data-mode="ftle" onclick="window.setTbMode('ftle')" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">WebGL2 FTLE Chaos Map</button>
+                                <span style="width:1px;background:rgba(148,163,184,0.28);margin:0 2px"></span>
+                                <button type="button" class="tb-preset-btn" data-preset="figure8" onclick="window.setTbPreset('figure8')" style="background:#34d399;color:#052e16;border:0;border-radius:5px;padding:4px 8px;font-weight:700;cursor:pointer;font-size:11px">Figure-8</button>
+                                <button type="button" class="tb-preset-btn" data-preset="perturbed" onclick="window.setTbPreset('perturbed')" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 8px;font-weight:600;cursor:pointer;font-size:11px">Break Fig-8 Chaos</button>
+                                <button type="button" class="tb-preset-btn" data-preset="lagrange" onclick="window.setTbPreset('lagrange')" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 8px;font-weight:600;cursor:pointer;font-size:11px">Lagrange Triangle</button>
+                                <button type="button" class="tb-preset-btn" data-preset="slingshot" onclick="window.setTbPreset('slingshot')" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 8px;font-weight:600;cursor:pointer;font-size:11px">Slingshot Escape</button>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);color:#e2e8f0">
+                                <label style="display:flex;align-items:center;gap:5px;font-size:11px">
+                                    <span>Integrator:</span>
+                                    <select id="tb-integrator-select" onchange="window.updateTbParams()" style="background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:4px;padding:2px 6px;font-size:11px">
+                                        <option value="yoshida4">Yoshida-4 (Symplectic 4th)</option>
+                                        <option value="verlet">Velocity Verlet (Symplectic 2nd)</option>
+                                        <option value="rk4">RK4 (Non-Symplectic 4th)</option>
+                                        <option value="euler">Explicit Euler (1st)</option>
+                                    </select>
+                                </label>
+                                <label style="display:flex;align-items:center;gap:5px;font-size:11px">
+                                    <span>$\Delta t$:</span>
+                                    <input id="tb-dt-slider" type="range" min="0.002" max="0.040" step="0.002" value="0.012" oninput="window.updateTbParams()" style="width:68px;accent-color:#38bdf8">
+                                    <span id="tb-dt-val" style="font-family:monospace;color:#38bdf8">0.012</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="tb-telemetry" style="position:absolute;bottom:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;font-family:monospace;font-size:11px;color:#94a3b8">
+                            <span id="tb-telemetry-text" style="background:rgba(12,13,18,0.80);padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.18)">
+                                Integrator: Yoshida-4 | t = 0.00 | |ΔH/H₀| = 0.00e+0
+                            </span>
+                            <span id="tb-hint-text" style="background:rgba(12,13,18,0.80);padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.18);color:#cbd5e1">
+                                Raise Δt to 0.030 and compare RK4 drift vs. Yoshida-4
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flow-caption" style="margin-top:.6rem">
+                        <strong>Live Three-Body Symplectic Sandbox &amp; WebGL2 FTLE Chaos Map.</strong> Watch the Figure-8 choreography hold its energy under <strong>Yoshida-4</strong> vs. secularly drift under <strong>RK4</strong> or explode under <strong>Euler</strong>. Switch to <strong>WebGL2 FTLE Chaos Map</strong> to inspect Finite-Time Lyapunov Exponent ridges around the binary potential, and click any point to launch a 3rd body from that initial coordinate.
+                    </div>
+                </figure>
+
+                <hr>
+
+                <p>Two bodies attracting under Newtonian gravity trace exact, closed conic sections forever. Add a third equal mass and the closed-form solution vanishes: Poincaré proved in 1890 that the general three-body problem admits no additional uniform analytic first integrals, hosting a fractal sea of sensitive chaos interspersed with razor-thin periodic islands. Integrating those orbits numerically exposes a deep geometric lesson: <strong>local order of accuracy is not enough</strong>. A classic 4th-order Runge–Kutta solver (RK4) silently bleeds or injects orbital energy over thousands of steps, whereas a <strong>symplectic integrator</strong> – like Velocity Verlet or Haruo Yoshida's 4th-order splitting (<a href="https://doi.org/10.1016/0375-9601(90)90092-3" target="_blank" rel="noopener noreferrer">Yoshida, 1990</a>) – preserves the exact symplectic 2-form of Hamiltonian phase space and locks energy error to a tiny, bounded oscillation for millions of orbits.</p>
+
+                <hr>
+
+                <h2>0. Anatomy of a Hamiltonian Chaos Solver</h2>
+                <dl class="kv">
+                    <dt>Separable Hamiltonian</dt>
+                    <dd>$H(\mathbf{q}, \mathbf{p}) = T(\mathbf{p}) + V(\mathbf{q}) = \sum_{i=1}^3 \frac{\|\mathbf{p}_i\|^2}{2m_i} - \sum_{1 \le i \lt j \le 3} \frac{G m_i m_j}{\sqrt{\|\mathbf{q}_i - \mathbf{q}_j\|^2 + \varepsilon^2}}$ (with softening $\varepsilon \to 0$).</dd>
+                    <dt>Symplectic 2-Form</dt>
+                    <dd>Exact Hamiltonian flow preserves phase-space area $\omega = \sum_i dq_i \wedge dp_i$ (Liouville's theorem). Symplectic maps satisfy $M^\top J M = J$ exactly at every discrete step $\Delta t$.</dd>
+                    <dt>Shadow Hamiltonian</dt>
+                    <dd>By Baker–Campbell–Hausdorff (BCH) backward error analysis (<a href="https://link.springer.com/book/10.1007/3-540-30666-8" target="_blank" rel="noopener noreferrer">Hairer, Lubich &amp; Wanner, 2006</a>), a $p$-th order symplectic step is the <em>exact</em> flow of a nearby modified Hamiltonian $\tilde{H} = H + \Delta t^p H_p + \dots$, preventing secular energy drift.</dd>
+                    <dt>FTLE Chaos Field</dt>
+                    <dd>The Finite-Time Lyapunov Exponent $\sigma_T(\mathbf{x}_0) = \frac{1}{T}\ln\sqrt{\lambda_{\max}(\mathbf{J}_T^\top \mathbf{J}_T)}$ measures the maximal exponential divergence rate of nearby trajectories over horizon $T$.</dd>
+                </dl>
+
+                <hr>
+
+                <h2>1. Shadow Hamiltonians &amp; Yoshida's 4th-Order Symplectic Splitting</h2>
+                <p>Any separable Hamiltonian $H = T(\mathbf{p}) + V(\mathbf{q})$ generates time evolution via the Liouville operator $e^{\Delta t (A + B)}$, where $A = \{\cdot, T\}$ drifts positions at constant momentum ($\mathbf{q} \mapsto \mathbf{q} + \Delta t\,\mathbf{p}/m$) and $B = \{\cdot, V\}$ kicks momenta at constant position ($\mathbf{p} \mapsto \mathbf{p} - \Delta t\,\nabla V(\mathbf{q})$). Each drift or kick alone is an exact canonical (symplectic) transformation; therefore, any composition of drifts and kicks is automatically symplectic.</p>
+
+                <p>The 2nd-order symmetric leapfrog (Velocity Verlet) step $S_2(\Delta t) = e^{\frac{\Delta t}{2} A}\,e^{\Delta t B}\,e^{\frac{\Delta t}{2} A}$ eliminates the $\mathcal{O}(\Delta t^2)$ BCH commutator term by time-reversal symmetry, leaving an $\mathcal{O}(\Delta t^3)$ local error. <strong>Haruo Yoshida</strong> (<a href="https://doi.org/10.1016/0375-9601(90)90092-3" target="_blank" rel="noopener noreferrer"><em>Physics Letters A</em>, 1990</a>) showed that composing three symmetric Verlet steps with one <em>backward</em> substep cancels the $\mathcal{O}(\Delta t^3)$ error completely, producing an explicit, time-reversible 4th-order symplectic integrator:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Yoshida 4th-Order Symplectic Composition &amp; Shadow Hamiltonian (<a href="https://doi.org/10.1016/0375-9601(90)90092-3" target="_blank" rel="noopener noreferrer">Yoshida, 1990</a>)</div>
+                    $$S_4(\Delta t) = S_2(w_1 \Delta t)\; S_2(w_0 \Delta t)\; S_2(w_1 \Delta t), \qquad 2w_1 + w_0 = 1, \qquad 2w_1^3 + w_0^3 = 0$$
+                    $$w_1 = \frac{1}{2 - 2^{1/3}} \approx 1.35120719, \qquad w_0 = -\frac{2^{1/3}}{2 - 2^{1/3}} \approx -1.70241438$$
+                    $$c_1 = c_4 = \frac{w_1}{2}, \quad c_2 = c_3 = \frac{w_0 + w_1}{2}, \quad d_1 = d_3 = w_1, \quad d_2 = w_0$$
+                    $$\tilde{H}_{\text{Yoshida-4}}(\mathbf{q}, \mathbf{p}) = H(\mathbf{q}, \mathbf{p}) + \Delta t^4 H_4(\mathbf{q}, \mathbf{p}) + \Delta t^6 H_6(\mathbf{q}, \mathbf{p}) + \dots$$
+                </div>
+
+                <p>Because $\tilde{H}$ is conserved to exponential accuracy over exponentially long times, the true energy $H(t)$ oscillates within $\mathcal{O}(\Delta t^4)$ of $H(0)$ without drifting. In contrast, RK4 is <em>not</em> symplectic: its phase-space Jacobian determinant deviates from 1 at $\mathcal{O}(\Delta t^5)$, introducing systematic numerical damping or pumping that steadily corrupts orbital periods and breaks delicate choreographies.</p>
+
+                <h2>2. The Figure-8 Choreography &amp; Finite-Time Lyapunov Chaos Maps</h2>
+                <p>Discovered numerically by <strong>Cris Moore</strong> (1993) and proven rigorously via variational action minimization by <strong>Alain Chenciner and Richard Montgomery</strong> (<a href="https://arxiv.org/abs/math/0011268" target="_blank" rel="noopener noreferrer"><em>Annals of Mathematics</em>, 2000</a>), the planar <strong>Figure-8 choreography</strong> places three equal masses ($G = m_1 = m_2 = m_3 = 1$) chasing one another along a single closed $\infty$-shaped curve with period $T \approx 6.3259$:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Chenciner–Montgomery Figure-8 Initial Conditions (<a href="https://arxiv.org/abs/math/0011268" target="_blank" rel="noopener noreferrer">arXiv:math/0011268</a>)</div>
+                    $$\mathbf{q}_1 = (-0.97000436,\; 0.24308753), \qquad \mathbf{q}_2 = -\mathbf{q}_1, \qquad \mathbf{q}_3 = (0,\; 0)$$
+                    $$\mathbf{v}_3 = (-0.93240737,\; -0.86473146), \qquad \mathbf{v}_1 = \mathbf{v}_2 = -\frac{1}{2}\mathbf{v}_3$$
+                </div>
+
+                <p>The Figure-8 sits inside a small finite KAM stability island: tiny symmetric nudges ($\lt 2\%$) merely deform it onto a nearby quasi-periodic torus, whereas a larger symmetry-breaking velocity perturbation (click <strong>Break Fig-8 Chaos</strong> above) pushes the system past the KAM boundary into chaotic braiding and close encounters until one star is violently slingshotted away.</p>
+
+                <p>To visualize the boundary between regular orbits and chaotic scattering across an entire 2D slice of initial conditions at 60 FPS, we evaluate the <strong>Finite-Time Lyapunov Exponent (FTLE)</strong> directly inside a WebGL2 fragment shader. Each pixel $(x_0, y_0)$ initializes a test body (plus two infinitesimal offset neighbors $(x_0 + \delta, y_0)$ and $(x_0, y_0 + \delta)$) in the gravitational field of a rotating equal-mass binary ($R = 0.72$, Keplerian angular frequency $\omega = \frac{1}{2R^{3/2}} \approx 0.8184$), integrates all three trajectories forward for time $T$ using Velocity Verlet, and computes the largest singular value of the flow-map Jacobian $\mathbf{J}_T = \partial \boldsymbol{\phi}_T / \partial \mathbf{x}_0$:</p>
+
+                <div class="math-block">
+                    <div class="math-label">Finite-Time Lyapunov Exponent (FTLE) via Cauchy–Green Strain Tensor</div>
+                    $$\mathbf{J}_T(\mathbf{x}_0) \approx \begin{bmatrix} \frac{\boldsymbol{\phi}_T(\mathbf{x}_0 + \delta\hat{\mathbf{e}}_x) - \boldsymbol{\phi}_T(\mathbf{x}_0)}{\delta} &amp; \frac{\boldsymbol{\phi}_T(\mathbf{x}_0 + \delta\hat{\mathbf{e}}_y) - \boldsymbol{\phi}_T(\mathbf{x}_0)}{\delta} \end{bmatrix}, \qquad \mathbf{C}_T = \mathbf{J}_T^\top \mathbf{J}_T$$
+                    $$\sigma_T(\mathbf{x}_0) = \frac{1}{T}\ln\sqrt{\lambda_{\max}(\mathbf{C}_T)}$$
+                </div>
+
+                <p>Bright fiery ridges mark <strong>Lagrangian Coherent Structures (LCS)</strong> – the stable manifolds of unstable periodic orbits where microscopic initial differences separate exponentially – while dark indigo basins mark stable, quasi-periodic islands.</p>
+
+                <details class="code-card">
+                    <summary><span>💻 GLSL: WebGL2 Fragment Shader Computing the Cauchy–Green FTLE Chaos Field</span><span class="badge-code">GLSL ES 3.00</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code class="language-glsl">#version 300 es
+precision highp float;
+
+uniform vec2 u_res;
+uniform float u_dt;
+out vec4 fragColor;
+
+vec2 accelBinary(vec2 p, float t) {
+    // Rotating equal-mass Keplerian binary (a = 0.72, omega = 1 / (2 * a^(3/2)) ≈ 0.8184)
+    float ang = 0.8184 * t;
+    vec2 b1 = vec2(cos(ang), sin(ang)) * 0.72;
+    vec2 b2 = -b1;
+    vec2 d1 = b1 - p;
+    vec2 d2 = b2 - p;
+    float r1 = pow(dot(d1, d1) + 0.035, 1.5);
+    float r2 = pow(dot(d2, d2) + 0.035, 1.5);
+    return d1 / r1 + d2 / r2;
+}
+
+vec2 integrateVerlet(vec2 q0, vec2 v0, float dt, int steps) {
+    vec2 q = q0;
+    vec2 v = v0;
+    float t = 0.0;
+    vec2 a = accelBinary(q, t);
+    for (int i = 0; i &lt; 180; i++) {
+        if (i &gt;= steps) break;
+        v += 0.5 * dt * a;
+        q += dt * v;
+        t += dt;
+        a = accelBinary(q, t);
+        v += 0.5 * dt * a;
+    }
+    return q;
+}
+
+void main() {
+    vec2 uv = (gl_FragCoord.xy / u_res) * 2.0 - 1.0;
+    uv.x *= u_res.x / u_res.y;
+    vec2 x0 = uv * 1.95;
+    // Initial tangential velocity proportional to radius
+    vec2 v0 = vec2(-x0.y, x0.x) * 0.35;
+
+    float eps = 1e-3;
+    float dt = clamp(u_dt * 2.2, 0.015, 0.045);
+    int steps = 110;
+    float T = dt * float(steps);
+
+    vec2 f0 = integrateVerlet(x0, v0, dt, steps);
+    vec2 fx = integrateVerlet(x0 + vec2(eps, 0.0), v0, dt, steps);
+    vec2 fy = integrateVerlet(x0 + vec2(0.0, eps), v0, dt, steps);
+
+    vec2 jx = (fx - f0) / eps;
+    vec2 jy = (fy - f0) / eps;
+
+    // 2x2 Cauchy-Green tensor C = J^T J eigenvalues
+    float c11 = dot(jx, jx);
+    float c22 = dot(jy, jy);
+    float c12 = dot(jx, jy);
+    float tr = c11 + c22;
+    float disc = sqrt(max(0.0, (c11 - c22) * (c11 - c22) + 4.0 * c12 * c12));
+    float lambdaMax = max(1.0, 0.5 * (tr + disc));
+    float ftle = log(sqrt(lambdaMax)) / T;
+
+    float g = clamp(ftle * 0.55, 0.0, 1.0);
+    vec3 col = mix(vec3(0.03, 0.05, 0.14), vec3(0.14, 0.48, 0.78), smoothstep(0.0, 0.45, g));
+    col = mix(col, vec3(0.98, 0.55, 0.16), smoothstep(0.40, 0.78, g));
+    col = mix(col, vec3(1.0, 0.96, 0.84), smoothstep(0.76, 1.0, g));
+    fragColor = vec4(col, 1.0);
+}</code></pre>
+                    </div>
+                </details>
+
+                <h2>3. Numerical Footguns in Symplectic Integration</h2>
+                <div class="callout callout-warn">
+                    <strong>Footgun 1 – Naive Adaptive Timesteps Destroy Symplecticity:</strong> Plugging an off-the-shelf adaptive step-size controller ($\Delta t = f(\mathbf{q})$) directly into Verlet or Yoshida-4 breaks time-reversibility and destroys the shadow Hamiltonian, bringing back secular energy drift just like RK4. For close gravitational encounters, either use a fixed micro-step, Levi-Civita regularization, or a time-symmetric Sundman transformation $dt = g(\mathbf{q})\,ds$.
+                </div>
+
+                <div class="callout callout-warn">
+                    <strong>Footgun 2 – Yoshida-4's Negative Substep ($w_0 \approx -1.7024$):</strong> Because $w_0 \lt 0$, Yoshida-4 takes a large backward substep inside every forward step. While harmless for conservative Hamiltonian systems, any dissipative drag term (or diffusive PDE) becomes unstable on negative time substeps. Stick to symplectic integrators for conservative dynamics, or split dissipation symmetrically as an outer Strang operator.
+                </div>
+
+                <h2>References</h2>
+                <ul>
+                    <li>Haruo Yoshida, <a href="https://doi.org/10.1016/0375-9601(90)90092-3" target="_blank" rel="noopener noreferrer"><em>Construction of higher order symplectic integrators</em></a>, <em>Physics Letters A</em> 150(5–7), 262–268 (1990).</li>
+                    <li>Alain Chenciner &amp; Richard Montgomery, <a href="https://arxiv.org/abs/math/0011268" target="_blank" rel="noopener noreferrer"><em>A remarkable periodic solution of the three-body problem in the case of equal masses</em></a>, <em>Annals of Mathematics</em> 152(3), 881–901 (2000) (arXiv:math/0011268).</li>
+                    <li>Cris Moore, <a href="https://doi.org/10.1103/PhysRevLett.70.3675" target="_blank" rel="noopener noreferrer"><em>Braids in classical dynamics</em></a>, <em>Physical Review Letters</em> 70(24), 3675–3679 (1993).</li>
+                    <li>Milovan Šuvakov &amp; Veljko Dmitrašinović, <a href="https://arxiv.org/abs/1303.0181" target="_blank" rel="noopener noreferrer"><em>Three Classes of Newtonian Three-Body Planar Periodic Orbits</em></a>, <em>Physical Review Letters</em> 110(11), 114301 (2013) (arXiv:1303.0181).</li>
+                    <li>Ernst Hairer, Christian Lubich &amp; Gerhard Wanner, <a href="https://link.springer.com/book/10.1007/3-540-30666-8" target="_blank" rel="noopener noreferrer"><em>Geometric Numerical Integration: Structure-Preserving Algorithms for Ordinary Differential Equations</em></a>, Springer (2006).</li>
+                </ul>
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+    (function () {
+        const canvas2d = document.getElementById('tb-2d-canvas');
+        const canvasGl = document.getElementById('tb-gl-canvas');
+        const ctx = canvas2d.getContext('2d');
+        const telEl = document.getElementById('tb-telemetry-text');
+        const hintEl = document.getElementById('tb-hint-text');
+
+        // Yoshida 4th-order symplectic constants
+        const CBRT2 = Math.cbrt(2.0);
+        const W1 = 1.0 / (2.0 - CBRT2);
+        const W0 = -CBRT2 / (2.0 - CBRT2);
+        const C = [W1 * 0.5, (W0 + W1) * 0.5, (W0 + W1) * 0.5, W1 * 0.5];
+        const D = [W1, W0, W1, 0.0];
+
+        const COLORS = ['#38bdf8', '#f59e0b', '#a78bfa'];
+
+        let mode = 'orbit';
+        let preset = 'figure8';
+        let integrator = 'yoshida4';
+        let dt = 0.012;
+        let soft2 = 1e-6;
+        let simTime = 0.0;
+        let H0 = 0.0;
+        let bodies = [];
+        let trails = [[], [], []];
+        let errHistory = [];
+
+        function zeroComVelocity(bs) {
+            let M = 0.0, vxCm = 0.0, vyCm = 0.0;
+            for (let i = 0; i < bs.length; i++) {
+                M += bs[i].m;
+                vxCm += bs[i].m * bs[i].vx;
+                vyCm += bs[i].m * bs[i].vy;
+            }
+            vxCm /= M;
+            vyCm /= M;
+            for (let i = 0; i < bs.length; i++) {
+                bs[i].vx -= vxCm;
+                bs[i].vy -= vyCm;
+            }
+            return bs;
+        }
+
+        function makePreset(name) {
+            if (name === 'figure8') {
+                const vx3 = -0.93240737;
+                const vy3 = -0.86473146;
+                return [
+                    { x: -0.97000436, y:  0.24308753, vx: -0.5 * vx3, vy: -0.5 * vy3, m: 1.0 },
+                    { x:  0.97000436, y: -0.24308753, vx: -0.5 * vx3, vy: -0.5 * vy3, m: 1.0 },
+                    { x:  0.0,        y:  0.0,        vx:  vx3,       vy:  vy3,       m: 1.0 }
+                ];
+            }
+            if (name === 'perturbed') {
+                const vx3 = -0.93240737;
+                const vy3 = -0.86473146;
+                const dv = 0.12;
+                return [
+                    { x: -0.97000436, y:  0.24308753, vx: -0.5 * vx3 * (1.0 + dv), vy: -0.5 * vy3 + 0.3 * dv, m: 1.0 },
+                    { x:  0.97000436, y: -0.24308753, vx: -0.5 * vx3 * (1.0 + dv), vy: -0.5 * vy3 - 0.3 * dv, m: 1.0 },
+                    { x:  0.0,        y:  0.0,        vx:  vx3 * (1.0 + dv),       vy:  vy3,                   m: 1.0 }
+                ];
+            }
+            if (name === 'lagrange') {
+                const R = 1.0;
+                const omega = Math.sqrt(1.0 / (Math.sqrt(3.0) * R * R * R));
+                const out = [];
+                for (let k = 0; k < 3; k++) {
+                    const ang = (2.0 * Math.PI * k) / 3.0;
+                    const x = R * Math.cos(ang);
+                    const y = R * Math.sin(ang);
+                    out.push({ x, y, vx: -omega * y, vy: omega * x, m: 1.0 });
+                }
+                return out;
+            }
+            // Slingshot escape: binary + intruder encounter (COM momentum subtracted)
+            return zeroComVelocity([
+                { x: -0.65, y: 0.0, vx:  0.0,  vy:  0.62, m: 1.0 },
+                { x:  0.65, y: 0.0, vx:  0.0,  vy: -0.62, m: 1.0 },
+                { x:  0.80, y: 1.3, vx: -0.25, vy: -0.15, m: 0.7 }
+            ]);
+        }
+
+        function computeEnergy(bs) {
+            let K = 0.0, U = 0.0;
+            for (let i = 0; i < bs.length; i++) {
+                K += 0.5 * bs[i].m * (bs[i].vx * bs[i].vx + bs[i].vy * bs[i].vy);
+                for (let j = i + 1; j < bs.length; j++) {
+                    const dx = bs[j].x - bs[i].x;
+                    const dy = bs[j].y - bs[i].y;
+                    U -= (bs[i].m * bs[j].m) / Math.sqrt(dx * dx + dy * dy + soft2);
+                }
+            }
+            return K + U;
+        }
+
+        function computeAccels(bs) {
+            const ax = [0, 0, 0];
+            const ay = [0, 0, 0];
+            for (let i = 0; i < 3; i++) {
+                for (let j = i + 1; j < 3; j++) {
+                    const dx = bs[j].x - bs[i].x;
+                    const dy = bs[j].y - bs[i].y;
+                    const r2 = dx * dx + dy * dy + soft2;
+                    const invR3 = 1.0 / (r2 * Math.sqrt(r2));
+                    const fx = dx * invR3;
+                    const fy = dy * invR3;
+                    ax[i] += fx * bs[j].m;
+                    ay[i] += fy * bs[j].m;
+                    ax[j] -= fx * bs[i].m;
+                    ay[j] -= fy * bs[i].m;
+                }
+            }
+            return [ax, ay];
+        }
+
+        function stepEuler(bs, h) {
+            const [ax, ay] = computeAccels(bs);
+            for (let i = 0; i < 3; i++) {
+                bs[i].x += bs[i].vx * h;
+                bs[i].y += bs[i].vy * h;
+                bs[i].vx += ax[i] * h;
+                bs[i].vy += ay[i] * h;
+            }
+        }
+
+        function stepVerlet(bs, h) {
+            const [ax0, ay0] = computeAccels(bs);
+            for (let i = 0; i < 3; i++) {
+                bs[i].vx += 0.5 * h * ax0[i];
+                bs[i].vy += 0.5 * h * ay0[i];
+                bs[i].x += h * bs[i].vx;
+                bs[i].y += h * bs[i].vy;
+            }
+            const [ax1, ay1] = computeAccels(bs);
+            for (let i = 0; i < 3; i++) {
+                bs[i].vx += 0.5 * h * ax1[i];
+                bs[i].vy += 0.5 * h * ay1[i];
+            }
+        }
+
+        function stepYoshida4(bs, h) {
+            for (let s = 0; s < 4; s++) {
+                const ch = C[s] * h;
+                for (let i = 0; i < 3; i++) {
+                    bs[i].x += bs[i].vx * ch;
+                    bs[i].y += bs[i].vy * ch;
+                }
+                if (D[s] !== 0.0) {
+                    const [ax, ay] = computeAccels(bs);
+                    const dh = D[s] * h;
+                    for (let i = 0; i < 3; i++) {
+                        bs[i].vx += ax[i] * dh;
+                        bs[i].vy += ay[i] * dh;
+                    }
+                }
+            }
+        }
+
+        function derivs(bs) {
+            const [ax, ay] = computeAccels(bs);
+            return bs.map((b, i) => ({ x: b.vx, y: b.vy, vx: ax[i], vy: ay[i] }));
+        }
+
+        function stepRK4(bs, h) {
+            const k1 = derivs(bs);
+            const b2 = bs.map((b, i) => ({ x: b.x + 0.5 * h * k1[i].x, y: b.y + 0.5 * h * k1[i].y, vx: b.vx + 0.5 * h * k1[i].vx, vy: b.vy + 0.5 * h * k1[i].vy, m: b.m }));
+            const k2 = derivs(b2);
+            const b3 = bs.map((b, i) => ({ x: b.x + 0.5 * h * k2[i].x, y: b.y + 0.5 * h * k2[i].y, vx: b.vx + 0.5 * h * k2[i].vx, vy: b.vy + 0.5 * h * k2[i].vy, m: b.m }));
+            const k3 = derivs(b3);
+            const b4 = bs.map((b, i) => ({ x: b.x + h * k3[i].x, y: b.y + h * k3[i].y, vx: b.vx + h * k3[i].vx, vy: b.vy + h * k3[i].vy, m: b.m }));
+            const k4 = derivs(b4);
+            for (let i = 0; i < 3; i++) {
+                bs[i].x  += (h / 6.0) * (k1[i].x  + 2 * k2[i].x  + 2 * k3[i].x  + k4[i].x);
+                bs[i].y  += (h / 6.0) * (k1[i].y  + 2 * k2[i].y  + 2 * k3[i].y  + k4[i].y);
+                bs[i].vx += (h / 6.0) * (k1[i].vx + 2 * k2[i].vx + 2 * k3[i].vx + k4[i].vx);
+                bs[i].vy += (h / 6.0) * (k1[i].vy + 2 * k2[i].vy + 2 * k3[i].vy + k4[i].vy);
+            }
+        }
+
+        function resetSim() {
+            soft2 = (preset === 'figure8' || preset === 'lagrange') ? 1e-6 : 4e-3;
+            bodies = makePreset(preset);
+            trails = [[], [], []];
+            errHistory = [];
+            simTime = 0.0;
+            H0 = computeEnergy(bodies);
+        }
+
+        // ---- WebGL2 FTLE Chaos Map ----
+        let gl = null, glProg = null, glVao = null, uResLoc = null, uDtLoc = null, glError = null;
+        function initWebGL2() {
+            glError = null;
+            gl = canvasGl.getContext('webgl2', { antialias: false, preserveDrawingBuffer: false });
+            if (!gl) {
+                glError = 'WebGL2 context unavailable in this browser.';
+                return false;
+            }
+            const vsSrc = `#version 300 es
+            in vec2 a_pos;
+            void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`;
+            const fsSrc = `#version 300 es
+            precision highp float;
+            uniform vec2 u_res;
+            uniform float u_dt;
+            out vec4 fragColor;
+            vec2 accelBinary(vec2 p, float t) {
+                float ang = 0.8184 * t;
+                vec2 b1 = vec2(cos(ang), sin(ang)) * 0.72;
+                vec2 b2 = -b1;
+                vec2 d1 = b1 - p;
+                vec2 d2 = b2 - p;
+                float r1 = pow(dot(d1, d1) + 0.035, 1.5);
+                float r2 = pow(dot(d2, d2) + 0.035, 1.5);
+                return d1 / r1 + d2 / r2;
+            }
+            vec2 integrateVerlet(vec2 q0, vec2 v0, float h, int steps) {
+                vec2 q = q0, v = v0;
+                float t = 0.0;
+                vec2 a = accelBinary(q, t);
+                for (int i = 0; i < 180; i++) {
+                    if (i >= steps) break;
+                    v += 0.5 * h * a;
+                    q += h * v;
+                    t += h;
+                    a = accelBinary(q, t);
+                    v += 0.5 * h * a;
+                }
+                return q;
+            }
+            void main() {
+                vec2 uv = (gl_FragCoord.xy / u_res) * 2.0 - 1.0;
+                uv.x *= u_res.x / u_res.y;
+                vec2 x0 = uv * 1.95;
+                vec2 v0 = vec2(-x0.y, x0.x) * 0.35;
+                float eps = 1e-3;
+                float h = clamp(u_dt * 2.2, 0.015, 0.045);
+                int steps = 110;
+                float T = h * float(steps);
+                vec2 f0 = integrateVerlet(x0, v0, h, steps);
+                vec2 fx = integrateVerlet(x0 + vec2(eps, 0.0), v0, h, steps);
+                vec2 fy = integrateVerlet(x0 + vec2(0.0, eps), v0, h, steps);
+                vec2 jx = (fx - f0) / eps;
+                vec2 jy = (fy - f0) / eps;
+                float c11 = dot(jx, jx), c22 = dot(jy, jy), c12 = dot(jx, jy);
+                float tr = c11 + c22;
+                float disc = sqrt(max(0.0, (c11 - c22) * (c11 - c22) + 4.0 * c12 * c12));
+                float lmax = max(1.0, 0.5 * (tr + disc));
+                float ftle = log(sqrt(lmax)) / T;
+                float g = clamp(ftle * 0.55, 0.0, 1.0);
+                vec3 col = mix(vec3(0.03, 0.05, 0.14), vec3(0.14, 0.48, 0.78), smoothstep(0.0, 0.45, g));
+                col = mix(col, vec3(0.98, 0.55, 0.16), smoothstep(0.40, 0.78, g));
+                col = mix(col, vec3(1.0, 0.96, 0.84), smoothstep(0.76, 1.0, g));
+                fragColor = vec4(col, 1.0);
+            }`;
+            function compile(type, src) {
+                const sh = gl.createShader(type);
+                gl.shaderSource(sh, src);
+                gl.compileShader(sh);
+                if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+                    const log = gl.getShaderInfoLog(sh) || 'Shader compile error';
+                    console.error('WebGL2 shader compile failed:', log);
+                    glError = 'WebGL2 shader compilation failed.';
+                    gl.deleteShader(sh);
+                    return null;
+                }
+                return sh;
+            }
+            const vs = compile(gl.VERTEX_SHADER, vsSrc);
+            const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+            if (!vs || !fs) {
+                gl = null;
+                return false;
+            }
+            glProg = gl.createProgram();
+            gl.attachShader(glProg, vs);
+            gl.attachShader(glProg, fs);
+            gl.linkProgram(glProg);
+            if (!gl.getProgramParameter(glProg, gl.LINK_STATUS)) {
+                console.error('WebGL2 program link failed:', gl.getProgramInfoLog(glProg));
+                glError = 'WebGL2 program link failed.';
+                gl = null;
+                return false;
+            }
+            glVao = gl.createVertexArray();
+            gl.bindVertexArray(glVao);
+            const buf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+            const loc = gl.getAttribLocation(glProg, 'a_pos');
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+            uResLoc = gl.getUniformLocation(glProg, 'u_res');
+            uDtLoc = gl.getUniformLocation(glProg, 'u_dt');
+            return true;
+        }
+
+        function renderFTLE() {
+            if (!gl && !initWebGL2()) {
+                telEl.textContent = glError || 'WebGL2 unavailable.';
+                hintEl.textContent = 'Switch back to 3-Body Sandbox for Canvas 2D mode';
+                return;
+            }
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            const w = Math.max(320, Math.floor(canvasGl.clientWidth * dpr));
+            const h = Math.max(180, Math.floor(canvasGl.clientHeight * dpr));
+            if (canvasGl.width !== w || canvasGl.height !== h) {
+                canvasGl.width = w;
+                canvasGl.height = h;
+            }
+            gl.viewport(0, 0, w, h);
+            gl.useProgram(glProg);
+            gl.bindVertexArray(glVao);
+            gl.uniform2f(uResLoc, w, h);
+            gl.uniform1f(uDtLoc, dt);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            const horizonT = Math.min(0.045, Math.max(0.015, dt * 2.2)) * 110;
+            telEl.textContent = `WebGL2 GPU FTLE Chaos Map | T = ${horizonT.toFixed(2)} | Bright ridges = high σ_T (chaotic scattering)`;
+            hintEl.textContent = 'Click any coordinate on the map to launch a 3-body orbit from (x₀, y₀)';
+        }
+
+        canvasGl.addEventListener('webglcontextlost', (e) => {
+            e.preventDefault();
+            gl = null;
+            glProg = null;
+            if (mode === 'ftle') {
+                telEl.textContent = 'WebGL2 context lost – waiting for GPU restore...';
+            }
+        });
+        canvasGl.addEventListener('webglcontextrestored', () => {
+            if (mode === 'ftle') renderFTLE();
+        });
+        window.addEventListener('resize', () => {
+            if (mode === 'ftle') renderFTLE();
+        });
+
+        canvasGl.addEventListener('click', (ev) => {
+            const rect = canvasGl.getBoundingClientRect();
+            const nx = ((ev.clientX - rect.left) / rect.width) * 2.0 - 1.0;
+            const ny = 1.0 - ((ev.clientY - rect.top) / rect.height) * 2.0;
+            const aspect = rect.width / rect.height;
+            const x0 = nx * aspect * 1.95;
+            const y0 = ny * 1.95;
+            preset = 'ftle-launch';
+            soft2 = 4e-3;
+            document.querySelectorAll('.tb-preset-btn').forEach(btn => {
+                btn.style.background = '#1e293b';
+                btn.style.color = '#e2e8f0';
+                btn.style.border = '1px solid #475569';
+            });
+            bodies = zeroComVelocity([
+                { x:  0.72, y: 0.0, vx:  0.0,       vy:  0.5893,    m: 1.0 },
+                { x: -0.72, y: 0.0, vx:  0.0,       vy: -0.5893,    m: 1.0 },
+                { x:  x0,   y: y0,  vx: -0.35 * y0, vy:  0.35 * x0, m: 0.05 }
+            ]);
+            trails = [[], [], []];
+            errHistory = [];
+            simTime = 0.0;
+            H0 = computeEnergy(bodies);
+            window.setTbMode('orbit');
+        });
+
+        function resize2d() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = Math.floor(canvas2d.clientWidth * dpr);
+            const h = Math.floor(canvas2d.clientHeight * dpr);
+            if (canvas2d.width !== w || canvas2d.height !== h) {
+                canvas2d.width = w;
+                canvas2d.height = h;
+            }
+        }
+
+        function drawOrbitFrame() {
+            resize2d();
+            const w = canvas2d.width, h = canvas2d.height;
+            const cx = w * 0.5, cy = h * 0.5;
+            const scale = Math.min(w, h) * 0.27;
+
+            const substeps = Math.max(1, Math.round(0.036 / dt));
+            for (let s = 0; s < substeps; s++) {
+                if (integrator === 'yoshida4') stepYoshida4(bodies, dt);
+                else if (integrator === 'verlet') stepVerlet(bodies, dt);
+                else if (integrator === 'rk4') stepRK4(bodies, dt);
+                else stepEuler(bodies, dt);
+                simTime += dt;
+            }
+
+            const H = computeEnergy(bodies);
+            const relErr = Math.abs((H - H0) / (Math.abs(H0) + 1e-12));
+            errHistory.push(relErr);
+            if (errHistory.length > 220) errHistory.shift();
+
+            for (let i = 0; i < 3; i++) {
+                trails[i].push([bodies[i].x, bodies[i].y]);
+                if (trails[i].length > 340) trails[i].shift();
+            }
+
+            ctx.fillStyle = '#07080d';
+            ctx.fillRect(0, 0, w, h);
+
+            // Subtle coordinate grid
+            ctx.strokeStyle = 'rgba(148,163,184,0.08)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+            ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+            ctx.stroke();
+
+            // Trails
+            for (let i = 0; i < 3; i++) {
+                const tr = trails[i];
+                if (tr.length < 2) continue;
+                ctx.beginPath();
+                ctx.strokeStyle = COLORS[i];
+                ctx.lineWidth = Math.max(1.5, w * 0.0022);
+                ctx.globalAlpha = 0.72;
+                ctx.moveTo(cx + tr[0][0] * scale, cy - tr[0][1] * scale);
+                for (let k = 1; k < tr.length; k++) {
+                    ctx.lineTo(cx + tr[k][0] * scale, cy - tr[k][1] * scale);
+                }
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+            }
+
+            // Bodies
+            for (let i = 0; i < 3; i++) {
+                const px = cx + bodies[i].x * scale;
+                const py = cy - bodies[i].y * scale;
+                const rad = Math.max(5, w * 0.0065) * (bodies[i].m < 0.5 ? 0.75 : 1.0);
+                const grad = ctx.createRadialGradient(px, py, 1, px, py, rad * 3.0);
+                grad.addColorStop(0, COLORS[i]);
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(px, py, rad * 3.0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(px, py, rad * 0.7, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Energy-drift sparkline (bottom-right)
+            const sw = Math.min(200, w * 0.24), sh = 42;
+            const sx = w - sw - 16, sy = h - sh - 42;
+            ctx.fillStyle = 'rgba(12,13,18,0.78)';
+            ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+            ctx.fillRect(sx, sy, sw, sh);
+            ctx.strokeRect(sx, sy, sw, sh);
+            const maxE = Math.max(1e-7, ...errHistory);
+            ctx.beginPath();
+            ctx.strokeStyle = (integrator === 'yoshida4' || integrator === 'verlet') ? '#34d399' : '#fb7185';
+            ctx.lineWidth = 1.6;
+            for (let k = 0; k < errHistory.length; k++) {
+                const ex = sx + (k / Math.max(1, errHistory.length - 1)) * sw;
+                const ey = sy + sh - 4 - (errHistory[k] / maxE) * (sh - 8);
+                if (k === 0) ctx.moveTo(ex, ey); else ctx.lineTo(ex, ey);
+            }
+            ctx.stroke();
+
+            const labels = { yoshida4: 'Yoshida-4', verlet: 'Velocity Verlet', rk4: 'RK4', euler: 'Explicit Euler' };
+            telEl.textContent = `Integrator: ${labels[integrator]} | t = ${simTime.toFixed(2)} | |ΔH/H₀| = ${relErr.toExponential(2)}`;
+            hintEl.textContent = 'Raise Δt to 0.030 and compare RK4 drift vs. Yoshida-4';
+        }
+
+        function tick() {
+            if (mode === 'orbit') drawOrbitFrame();
+            requestAnimationFrame(tick);
+        }
+
+        window.setTbMode = function (m) {
+            mode = m;
+            document.querySelectorAll('.tb-mode-btn').forEach(btn => {
+                const active = btn.dataset.mode === m;
+                btn.style.background = active ? '#38bdf8' : '#1e293b';
+                btn.style.color = active ? '#081018' : '#e2e8f0';
+                btn.style.border = active ? '0' : '1px solid #475569';
+            });
+            canvas2d.style.display = m === 'orbit' ? 'block' : 'none';
+            canvasGl.style.display = m === 'ftle' ? 'block' : 'none';
+            if (m === 'ftle') renderFTLE();
+        };
+
+        window.setTbPreset = function (p) {
+            preset = p;
+            document.querySelectorAll('.tb-preset-btn').forEach(btn => {
+                const active = btn.dataset.preset === p;
+                btn.style.background = active ? '#34d399' : '#1e293b';
+                btn.style.color = active ? '#052e16' : '#e2e8f0';
+                btn.style.border = active ? '0' : '1px solid #475569';
+            });
+            resetSim();
+            if (mode !== 'orbit') window.setTbMode('orbit');
+        };
+
+        window.updateTbParams = function () {
+            integrator = document.getElementById('tb-integrator-select').value;
+            dt = parseFloat(document.getElementById('tb-dt-slider').value);
+            document.getElementById('tb-dt-val').textContent = dt.toFixed(3);
+            if (mode === 'ftle') renderFTLE();
+            else if (preset === 'ftle-launch') {
+                // Keep current launched bodies from resetting; just restart telemetry
+                trails = [[], [], []];
+                errHistory = [];
+                simTime = 0.0;
+                H0 = computeEnergy(bodies);
+            } else {
+                resetSim();
+            }
+        };
+
+        resetSim();
+        requestAnimationFrame(tick);
+    })();
+
+    function copyCode(btn) {
+        const pre = btn.closest('.code-card').querySelector('pre');
+        const text = pre.innerText;
+        const onCopied = () => {
+            btn.innerText = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
+        } else { fallbackCopy(text, onCopied); }
+    }
+    function fallbackCopy(text, callback) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); callback(); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+    </script>
+
+</body>
+
+</html>

@@ -4,10 +4,31 @@
   <link href="https://arman1o1.github.io/" />
   <link href="https://arman1o1.github.io/feed.xml" rel="self" />
   <id>https://arman1o1.github.io/</id>
-  <updated>2026-12-08T00:00:00Z</updated>
+  <updated>2026-12-14T00:00:00Z</updated>
   <author>
     <name>arman1o1</name>
   </author>
+  <entry>
+    <title>Flow-Matching Vision-Language-Action Models: π₀, Diffusion Policy &amp; Action Chunking</title>
+    <id>https://arman1o1.github.io/posts/ai-ml/flow-matching-vla-pi0-action-chunking.html</id>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <summary>Why discrete action tokenization stalls on high-frequency dexterous robotics, and how Action Chunking, Diffusion Policy, and π₀'s PaliGemma + Flow-Matching Action Expert generate smooth 50 Hz continuous robot control.</summary>
+    <link href="https://arman1o1.github.io/posts/ai-ml/flow-matching-vla-pi0-action-chunking.html" />
+  </entry>
+  <entry>
+    <title>Symplectic Integrators, Three-Body Choreographies &amp; Lyapunov Chaos Maps in WebGL2</title>
+    <id>https://arman1o1.github.io/posts/physics/symplectic-integrators-three-body-lyapunov-chaos-webgl.html</id>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <summary>Why RK4 drifts secularly in orbital energy while 4th-order Yoshida symplectic integrators preserve a shadow Hamiltonian, plus a live interactive 3-body choreography sandbox and GPU WebGL2 Finite-Time Lyapunov Exponent (FTLE) chaos map.</summary>
+    <link href="https://arman1o1.github.io/posts/physics/symplectic-integrators-three-body-lyapunov-chaos-webgl.html" />
+  </entry>
+  <entry>
+    <title>Disaggregated Prefill–Decode LLM Serving: DistServe, Mooncake &amp; RadixAttention</title>
+    <id>https://arman1o1.github.io/posts/ai-ml/disaggregated-prefill-decode-mooncake-radix-kv-serving.html</id>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <summary>Eliminating prefill–decode interference and redundant prompt recomputation at cluster scale with DistServe goodput disaggregation, Mooncake KVCache-centric RDMA pools, and SGLang RadixAttention prefix trees.</summary>
+    <link href="https://arman1o1.github.io/posts/ai-ml/disaggregated-prefill-decode-mooncake-radix-kv-serving.html" />
+  </entry>
   <entry>
     <title>Gated DeltaNet &amp; the WY Representation: Parallelizing Non-Commutative Householder Recurrences on Tensor Cores</title>
     <id>https://arman1o1.github.io/posts/ai-ml/gated-deltanet-wy-representation-flash-linear-attention.html</id>

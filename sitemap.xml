@@ -8,11 +8,19 @@
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/archives.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/ai-ml/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://arman1o1.github.io/posts/ai-ml/flow-matching-vla-pi0-action-chunking.html</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://arman1o1.github.io/posts/ai-ml/disaggregated-prefill-decode-mooncake-radix-kv-serving.html</loc>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/ai-ml/gated-deltanet-wy-representation-flash-linear-attention.html</loc>
@@ -148,7 +156,11 @@
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/physics/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://arman1o1.github.io/posts/physics/symplectic-integrators-three-body-lyapunov-chaos-webgl.html</loc>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/physics/lienard-wiechert-retarded-potentials-synchrotron-webgl.html</loc>
