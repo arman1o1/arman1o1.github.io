@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Building a Custom MCP Server: The Port & Process Manager | arman1o1 blog</title>
     <meta name="description"
@@ -28,14 +29,12 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script
-        src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -48,11 +47,12 @@
 
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
-<a href="index.html" class="nav-link active">AI/ML</a>
+<a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
 <a href="../physics/index.html" class="nav-link">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -86,28 +86,38 @@
 
                 <p>What if your LLM copilot could handle that for you? Since Claude, Codex, Cursor, Antigravity, and a growing number of modern developer tools and AI agents support the Model Context Protocol (MCP), we can equip them with tools to inspect open ports and clean up ghost processes directly from chat. This tutorial details how to build a robust, cross-platform Port & Process Manager server using Python's <code>FastMCP</code> and <code>psutil</code>.</p>
 
-                <h2>Why Not Just Run Shell Commands?</h2>
+                <h2 id="why-not-just-run-shell-commands">Why Not Just Run Shell Commands?</h2>
                 <p>You could theoretically write a basic bash or powershell terminal tool and let the model execute raw commands. However, that approach is highly fragile. Parsing stdout from shell commands like <code>lsof</code> is error-prone, handles cross-platform discrepancies terribly, and introduces command injection vectors. By writing a dedicated python service wrapper utilizing Python's system utilities library <code>psutil</code>, we get clean data structures, structured logs, and cross-platform compatibility out of the box.</p>
 
                 <hr>
 
-                <h2>1. Setup the Project</h2>
+                <h2 id="setup-the-project">1. Setup the Project</h2>
                 <p>Using <code>uv</code>, setup the project environment and add the necessary dependencies. We need <code>mcp[cli]</code> for protocol communication and <code>psutil</code> to handle the heavy OS-level process matching.</p>
-                <pre><code class="language-bash"># Initialize a new python project
+                <details class="code-card">
+                    <summary><span>Project setup</span><span class="badge-code">Bash</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code class="language-bash"># Initialize a new python project
 uv init port-manager-mcp
 cd port-manager-mcp
 
 # Add dependencies
 uv add "mcp[cli]" psutil</code></pre>
+                    </div>
+                </details>
 
                 <hr>
 
-                <h2>2. Code the Server (<code>server.py</code>)</h2>
+                <h2 id="code-the-server-server-py">2. Code the Server (<code>server.py</code>)</h2>
                 <p>We'll construct our server in a single <code>server.py</code> file. Our server exposes two tools (to search by port and terminate by PID) and one dynamic resource (to fetch the active connections table).</p>
                 
                 <p>Here is the full implementation:</p>
 
-                <pre><code class="language-python">import logging
+                <details class="code-card">
+                    <summary><span>Port manager server</span><span class="badge-code">Python</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code class="language-python">import logging
 import sys
 import psutil
 from mcp.server.fastmcp import FastMCP
@@ -136,7 +146,7 @@ def get_connections():
 
 # 2. Register Tool: Find process occupying a specific port
 @mcp.tool()
-def find_process_by_port(port: int) -> str:
+def find_process_by_port(port: int) -&gt; str:
     """Find which process is listening on a specific network port.
     
     Args:
@@ -185,7 +195,7 @@ def find_process_by_port(port: int) -> str:
 
 # 3. Register Tool: Terminate process by PID
 @mcp.tool()
-def kill_process(pid: int, force: bool = True) -> str:
+def kill_process(pid: int, force: bool = True) -&gt; str:
     """Forcefully or gracefully terminate a process by its Process ID (PID).
     
     Args:
@@ -216,7 +226,7 @@ def kill_process(pid: int, force: bool = True) -> str:
 
 # 4. Register Resource: Stream list of active listening ports
 @mcp.resource("ports://active")
-def list_active_ports() -> str:
+def list_active_ports() -&gt; str:
     """Return a plain text list of all active listening ports on the host system."""
     logger.info("Generating list of active listening ports...")
     try:
@@ -244,10 +254,12 @@ def list_active_ports() -> str:
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")</code></pre>
+                    </div>
+                </details>
 
                 <hr>
 
-                <h2>The macOS &amp; Windows Permissions Nuance</h2>
+                <h2 id="the-macos-windows-permissions-nuance">The macOS &amp; Windows Permissions Nuance</h2>
                 <p>Because network table queries and process termination are sensitive system operations, you may run into permission barriers depending on your platform:</p>
                 <ul>
                     <li><strong>macOS:</strong> By default, <code>psutil.net_connections()</code> raises <code>psutil.AccessDenied</code> on macOS unless run with root privileges (due to OS-level kernel restrictions). To handle this gracefully, the server code falls back to iterating over user-owned processes using <code>psutil.process_iter()</code>, which successfully retrieves connections for local development processes you own. If you need to monitor or manage ports owned by other users or the system, you must run the server with root privileges (e.g., using <code>sudo</code>).</li>
@@ -256,11 +268,15 @@ if __name__ == "__main__":
 
                 <hr>
 
-                <h2>3. Connect to Your LLM Client / Editor</h2>
+                <h2 id="connect-to-your-llm-client-editor">3. Connect to Your LLM Client / Editor</h2>
                 <p>Register the server using the standard configuration format. Whether you're using Cursor (project-scoped or global), Claude Desktop, Codex, Antigravity, Windsurf, or extensions like Cline, the server definition uses the exact same JSON structure.</p>
                 
                 <p>For a project-scoped setup in Cursor, create a <code>.cursor/mcp.json</code> file at the root of your workspace (or add the entry to your global Claude Desktop/Windsurf config):</p>
-                <pre><code class="language-json">{
+                <details class="code-card">
+                    <summary><span>MCP client configuration</span><span class="badge-code">JSON</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code class="language-json">{
   "mcpServers": {
     "port-manager": {
       "command": "uv",
@@ -273,14 +289,22 @@ if __name__ == "__main__":
     }
   }
 }</code></pre>
+                    </div>
+                </details>
                 
                 <p>Make sure to replace <code>/absolute/path/to/port-manager-mcp</code> with the literal absolute path of the directory you initialized in Step 1.</p>
 
                 <hr>
 
-                <h2>Testing the Integration</h2>
+                <h2 id="testing-the-integration">Testing the Integration</h2>
                 <p>Once connected, test the capability directly in Composer or Chat. Try starting a test HTTP server on port 8000 using python:</p>
-                <pre><code class="language-bash">python -m http.server 8000</code></pre>
+                <details class="code-card">
+                    <summary><span>Start the test server</span><span class="badge-code">Bash</span></summary>
+                    <div class="code-body">
+                        <button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code class="language-bash">python -m http.server 8000</code></pre>
+                    </div>
+                </details>
                 
                 <p>Now ask your assistant:</p>
                 <blockquote>
@@ -306,6 +330,7 @@ if __name__ == "__main__":
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"

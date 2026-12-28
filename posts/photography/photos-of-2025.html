@@ -3,6 +3,8 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
+    <meta name="robots" content="noindex">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Photos of 2025 | arman1o1 blog</title>
     <meta name="description" content="A collection of photographs from 2025." />
@@ -28,7 +30,7 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
     <style>
         .gallery-grid {
@@ -92,8 +94,9 @@
         <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
 <a href="../physics/index.html" class="nav-link">Physics</a>
         <a href="../movies/index.html" class="nav-link">Movies</a>
-        <a href="index.html" class="nav-link active">Photography</a>
+        <a href="index.html" class="nav-link active" aria-current="location">Photography</a>
         <a href="../life/index.html" class="nav-link">Life</a>
+        <a href="../archives.html" class="nav-link">Archives</a>
         <a href="../../about/index.html" class="nav-link">About</a>
       </nav>
 
@@ -119,13 +122,14 @@
                 <p>A visual journey through the moments in 2025.</p>
 
                 <div class="gallery-grid" style="display:flex; align-items:center; justify-content:center; min-height:200px;">
-                    <p style="color:#888; font-size:1.1rem; text-align:center;">📷 Photos yet to be uploaded — stay tuned! (0 Photos)</p>
+                    <p style="color:#888; font-size:1.1rem; text-align:center;">📷 Photos yet to be uploaded – stay tuned! (0 Photos)</p>
                 </div>
             </article>
         </div>
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub"
                 class="icon github">

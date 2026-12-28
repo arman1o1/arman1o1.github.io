@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Negative-Index Metamaterials &amp; Talkbox Waveguides: Solving Yee-Grid FDTD &amp; Formant Tubes at 60 FPS | arman1o1 blog</title>
     <meta name="description"
@@ -27,34 +28,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -68,10 +52,11 @@
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
                 <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
-                <a href="index.html" class="nav-link active">Physics</a>
+                <a href="index.html" class="nav-link active" aria-current="location">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -105,9 +90,9 @@
 
                 <!-- ===== LIVE INTERACTIVE YEE-GRID FDTD & TALKBOX WAVEGUIDE SIMULATION ===== -->
                 <figure style="margin:0 0 .8rem 0">
-                    <div id="fdtd-sim-wrapper" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#06080f;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
-                        <canvas id="fdtd-canvas" style="width:100%;height:100%;display:block;cursor:crosshair"></canvas>
-                        <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
+                    <div id="fdtd-sim-wrapper" class="sim-panel" style="position:relative;width:100%;border-radius:12px;overflow:hidden;background:#06080f;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
+                        <canvas id="fdtd-canvas" style="width:100%;display:block;cursor:crosshair"></canvas>
+                        <div class="sim-controls" style="top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
                             <div style="display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.2)">
                                 <button type="button" class="fdtd-preset-btn" data-fdtd="superlens" onclick="window.setFdtdPreset('superlens')" style="background:#38bdf8;color:#081018;border:0;border-radius:5px;padding:4px 9px;font-weight:700;cursor:pointer;font-size:11px">Pendry Negative-Index Superlens (n = −1)</button>
                                 <button type="button" class="fdtd-preset-btn" data-fdtd="photonic" onclick="window.setFdtdPreset('photonic')" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">Photonic Crystal 90° Bend</button>
@@ -121,7 +106,7 @@
                                 </label>
                             </div>
                         </div>
-                        <div id="fdtd-telemetry" style="position:absolute;bottom:10px;left:12px;pointer-events:none;background:rgba(12,13,18,0.80);padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.18);font-family:monospace;font-size:11px;color:#94a3b8">
+                        <div id="fdtd-telemetry" class="sim-status" style="bottom:10px;left:12px;pointer-events:none;background:rgba(12,13,18,0.80);padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.18);font-family:monospace;font-size:11px;color:#94a3b8">
                             ε_eff(ω₀) = −1.00 | n_eff = −1.00 (Veselago Double-Negative) | Click anywhere to inject dipole pulse
                         </div>
                     </div>
@@ -138,7 +123,7 @@
 
                 <hr>
 
-                <h2>0. Why You Cannot Just Set $\epsilon = -1$ in Time-Domain FDTD</h2>
+                <h2 id="why-you-cannot-just-set-epsilon-1-in-time-domain-fdtd">0. Why You Cannot Just Set $\epsilon = -1$ in Time-Domain FDTD</h2>
                 <p>A common beginner mistake when coding a negative-index metamaterial ($n = -\sqrt{\epsilon\mu} = -1$) in FDTD is setting a static constant $\epsilon = -1$ in $\partial_t E_z = \frac{1}{\epsilon}(\partial_x H_y - \partial_y H_x)$. That immediately violates causality and explodes within 10 timesteps because a passive lossless medium with $\epsilon(\omega) \lt 0$ must be <strong>temporally dispersive</strong> ($\frac{\partial(\omega\epsilon)}{\partial\omega} \gt 0$) so electromagnetic energy density $W = \frac{1}{2}\frac{\partial(\omega\epsilon)}{\partial\omega}|\vec{E}|^2$ stays positive!</p>
 
                 <div class="math-block">
@@ -173,10 +158,10 @@ gl_FragColor = vec4(Ez, Hx, Hy, Jp);</code></pre>
 
                 <hr>
 
-                <h2>1. Electromagnetic-to-Acoustic Duality: From Superlenses to 1984 Talkbox Vocoders</h2>
+                <h2 id="electromagnetic-to-acoustic-duality-from-superlenses-to-1984-talkbox-vocoders">1. Electromagnetic-to-Acoustic Duality: From Superlenses to 1984 Talkbox Vocoders</h2>
                 <p>When you switch the live simulator above to <strong>1984 Talkbox Formant Tube</strong>, the exact same Yee-grid equations solve the Webster–Euler acoustic wave equations inside a variable-area vocal tract tube $A(x)$ driven at the glottis/mouthpiece by a harmonically rich sawtooth synth carrier ($f_0 \in [110\,\text{Hz}, 330\,\text{Hz}]$, baritone <code>A2–E4</code>):</p>
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr>
                             <th>2D $\mathrm{TM}_z$ Maxwell Quantity</th>
@@ -201,12 +186,13 @@ gl_FragColor = vec4(Ez, Hx, Hy, Jp);</code></pre>
                             <td>Shapes the signature 1984 11-band talkbox formant Q-factor and nasal anti-resonances</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
             </article>
         </div>
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -222,35 +208,8 @@ gl_FragColor = vec4(Ez, Hx, Hy, Jp);</code></pre>
         </div>
     </footer>
 
-    <script>
-    function copyCode(btn) {
-        const pre = btn.parentElement.querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => {
-                btn.innerText = 'Copy';
-                btn.classList.remove('copied');
-            }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else {
-            fallbackCopy(text, onCopied);
-        }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-
+    <script src="../../assets/simulation-loop.js"></script>
+<script>
     (function initFdtdSimulation() {
         const canvas = document.getElementById('fdtd-canvas');
         if (!canvas) return;
@@ -413,7 +372,6 @@ gl_FragColor = vec4(Ez, Hx, Hy, Jp);</code></pre>
             }
             ctx.imageSmoothingEnabled = true;
             ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
-            requestAnimationFrame(renderFdtd);
         }
 
         canvas.addEventListener('pointerdown', e => {
@@ -432,9 +390,8 @@ gl_FragColor = vec4(Ez, Hx, Hy, Jp);</code></pre>
 
         setupGeometry('superlens');
         window.updateFdtdParams();
-        requestAnimationFrame(renderFdtd);
+        startSimulation(canvas, renderFdtd);
     })();
-
     </script>
 </body>
 

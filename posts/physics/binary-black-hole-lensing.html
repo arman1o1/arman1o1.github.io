@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>When Two Shadows Collide: Ray-Tracing a Binary Black Hole Merger | arman1o1 blog</title>
     <meta name="description"
@@ -27,34 +28,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -68,10 +52,11 @@
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
                 <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
-                <a href="index.html" class="nav-link active">Physics</a>
+                <a href="index.html" class="nav-link active" aria-current="location">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -105,7 +90,7 @@
                 <figure style="margin:0 0 .5rem 0">
                     <iframe src="../../assets/binary-black-hole.html"
                         title="Live binary black hole simulation: a Majumdar–Papapetrou two-hole relativistic ray tracer running in real time"
-                        loading="eager" allow="fullscreen"
+                        loading="lazy" allow="fullscreen"
                         style="display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000;box-shadow:0 12px 40px rgba(0,0,0,.35)"></iframe>
                     <div class="flow-caption" style="margin-top:.6rem">
                         <strong>Live Binary Black Hole Ray Tracer.</strong> Every pixel above integrates a light ray through a two-center Majumdar–Papapetrou spacetime ($M_{\text{tot}} = M_1 + M_2 = 1$). Drag to orbit, open <strong>⚙ Controls</strong> to sweep the binary separation $d/M \in [0, 5.5]$ from a wide pair down to a single merged remnant, adjust the mass ratio $q = M_2/M_1$, or click <strong>Eyebrow Bridge (d=2.4M)</strong> and <strong>Eclipsing Ring</strong> to inspect the figure-eight photon bridge and secondary eyebrow shadows.
@@ -114,7 +99,7 @@
 
                 <hr>
 
-                <p>In <a href="rendering-a-black-hole.html">Part 1 (Schwarzschild)</a>, <a href="traversable-wormhole-ray-tracer.html">Part 2 (Morris–Thorne Wormhole)</a>, and <a href="spinning-up-gargantua-kerr-black-hole.html">Part 3 (Boyer–Lindquist Kerr)</a>, every spacetime we ray-traced shared a hidden luxury: integrability. A single black hole—even a spinning one—has enough continuous symmetries (energy $E$, axial angular momentum $L_z$, and Carter's constant $Q$) to reduce every photon trajectory to decoupled 1D equations.</p>
+                <p>In <a href="rendering-a-black-hole.html">Part 1 (Schwarzschild)</a>, <a href="traversable-wormhole-ray-tracer.html">Part 2 (Morris–Thorne Wormhole)</a>, and <a href="spinning-up-gargantua-kerr-black-hole.html">Part 3 (Boyer–Lindquist Kerr)</a>, every spacetime we ray-traced shared a hidden luxury: integrability. A single black hole – even a spinning one – has enough continuous symmetries (energy $E$, axial angular momentum $L_z$, and Carter's constant $Q$) to reduce every photon trajectory to decoupled 1D equations.</p>
 
                 <p>What happens when <em>two</em> black holes orbit each other on the verge of merging? All continuous spatial symmetries vanish. Light rays can skim the photon sphere of Black Hole 1, cross the gravitational saddle point between the pair, wind around Black Hole 2 in a figure-eight ($\infty$), and either escape to the camera or plunge into the companion horizon. As the Simulating eXtreme Spacetimes (SXS) collaboration and the <em>Interstellar</em> team showed (Bohn et al., 2015), a binary black hole does not just cast two circular shadows: each primary shadow is flanked by a fractal hierarchy of thin, crescent-shaped <strong>"eyebrow" shadows</strong> bridged by a glowing saddle caustic.</p>
 
@@ -123,7 +108,7 @@
                 <hr>
 
                 <!-- ===== 0. ANATOMY OF A BINARY SPACETIME ===== -->
-                <h2>0. Anatomy of a Binary Black Hole Image</h2>
+                <h2 id="anatomy-of-a-binary-black-hole-image">0. Anatomy of a Binary Black Hole Image</h2>
                 <p>Measuring lengths and masses in units of the total system mass $M_{\text{tot}} = M_1 + M_2 = 1$ ($G = c = 1$), the binary geometry is governed by the separation $d = |\vec x_1 - \vec x_2|$ and mass ratio $q = M_2 / M_1 \in (0, 1]$:</p>
 
                 <dl class="kv">
@@ -136,19 +121,19 @@
                     <dt>Eyebrow Shadows</dt>
                     <dd>Rays aimed just outside Primary Shadow 1 are deflected across the inter-hole saddle point and captured by Black Hole 2, carving thin crescent "eyebrows" outside the main shadows.</dd>
                     <dt>Three-Zone Disks</dt>
-                    <dd>Gravitational torques clear a central cavity inside the outer <strong>circumbinary disk</strong> ($r > r_{\text{cb,in}}$) while feeding two co-moving <strong>mini-disks</strong> around $\vec x_1(t)$ and $\vec x_2(t)$.</dd>
+                    <dd>Gravitational torques clear a central cavity inside the outer <strong>circumbinary disk</strong> ($r \gt r_{\text{cb,in}}$) while feeding two co-moving <strong>mini-disks</strong> around $\vec x_1(t)$ and $\vec x_2(t)$.</dd>
                 </dl>
 
                 <hr>
 
                 <!-- ===== 1. MAJUMDAR-PAPAPETROU & FERMAT OPTICS ===== -->
-                <h2>1. The Majumdar–Papapetrou Metric and Fermat's Refractive Index</h2>
+                <h2 id="the-majumdarpapapetrou-metric-and-fermat-s-refractive-index">1. The Majumdar–Papapetrou Metric and Fermat's Refractive Index</h2>
                 <p>In general relativity, Einstein's field equations are nonlinear: you cannot normally superpose two black hole solutions by adding their potentials. Remarkably, <strong>Majumdar (1947)</strong> and <strong>Papapetrou (1945)</strong> discovered that for extremal black holes in Einstein–Maxwell theory, the nonlinear gravitational cross-terms cancel the Maxwell stress tensor identically, reducing the entire Einstein system to the linear 3D Laplace equation $\nabla^2 U = 0$:</p>
 
                 <div class="math-block">
                     <div class="math-label">Exact Two-Center Majumdar–Papapetrou Metric ($G = c = 1$)</div>
                     $$ds^2 = -\frac{dt^2}{U^2(\vec x)} + U^2(\vec x)\,\big(dx^2 + dy^2 + dz^2\big), \qquad U(\vec x) = 1 + \frac{M_1}{|\vec x - \vec x_1|} + \frac{M_2}{|\vec x - \vec x_2|}$$
-                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">Because $\lim_{r_i \to 0} U(\vec x)\,r_i = M_i$, a coordinate sphere of infinitesimal Euclidean radius $r_i = \epsilon$ around $\vec x_i$ has proper circumferential area $\lim_{\epsilon \to 0} 4\pi (U\epsilon)^2 = 4\pi M_i^2$—an event horizon of areal radius $R_{H,i} = M_i$.</p>
+                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">Because $\lim_{r_i \to 0} U(\vec x)\,r_i = M_i$, a coordinate sphere of infinitesimal Euclidean radius $r_i = \epsilon$ around $\vec x_i$ has proper circumferential area $\lim_{\epsilon \to 0} 4\pi (U\epsilon)^2 = 4\pi M_i^2$ – an event horizon of areal radius $R_{H,i} = M_i$.</p>
                 </div>
 
                 <p>For a real-time GPU ray tracer, the isotropic form of the Majumdar–Papapetrou metric offers an extraordinary simplification. Along any null geodesic ($ds^2 = 0$), the coordinate travel time $dt$ and Euclidean arc length $ds = \sqrt{dx^2 + dy^2 + dz^2}$ obey:</p>
@@ -210,7 +195,7 @@ vel  = normalize(vel + accMid * ds);</code></pre>
                 <hr>
 
                 <!-- ===== 2. EYEBROW SHADOWS & FIGURE-EIGHT ORBITS ===== -->
-                <h2>2. Figure-Eight Photon Orbits and "Eyebrow" Shadows</h2>
+                <h2 id="figure-eight-photon-orbits-and-eyebrow-shadows">2. Figure-Eight Photon Orbits and "Eyebrow" Shadows</h2>
                 <p>Click the <strong>Eyebrow Bridge (d=2.4M)</strong> preset in the simulation above and toggle <strong>Accretion Disks</strong> off for a moment so you can see the pure silhouette against the starfield. Alongside the two large black shadows, you will see thin dark arcs curving around their outer rims, linked across the center by a bright gold-cyan caustic bridge.</p>
 
                 <p>Where do those extra shadows come from? For a single isolated Majumdar–Papapetrou black hole ($M_2 = 0$), setting the inward optical curvature $|\vec g(r)| = \frac{2M_1}{r^2(1 + M_1/r)}$ equal to the circular orbit curvature $1/r$ gives a single photon sphere at isotropic radius $r_{\text{ph}} = M_1$, casting a single circular shadow of apparent radius $b_c = U^2(M_1)\,M_1 = 4M_1$.</p>
@@ -226,8 +211,8 @@ vel  = normalize(vel + accMid * ds);</code></pre>
                 <p>Because photons can cross the saddle and trade holes, the binary shadow decomposes into a self-similar hierarchy indexed by how many times a ray switches partners before plunging through a horizon:</p>
                 <ul>
                     <li><strong>0-switch rays (Primary Shadows):</strong> Rays aimed directly inside the local photon shell of Hole 1 or Hole 2 plunge straight into that hole, forming the two main shadows (flattened into facing teardrops by the companion's tidal pull).</li>
-                    <li><strong>1-switch rays (Primary "Eyebrows"):</strong> A narrow fan of rays aimed just outside Hole 1's shadow is bent by $\sim 180^\circ$ around Hole 1, flung across $\vec x_{\text{saddle}}$, and swallowed by Hole 2—carving a dark crescent <em>eyebrow shadow</em> belonging to Hole 2 right outside Hole 1's rim (and vice versa).</li>
-                    <li><strong>$N$-switch rays (Figure-Eight Caustic Bridge):</strong> At the boundary between escaping and captured 1-switch rays sit unstable periodic <strong>figure-eight ($\infty$) photon orbits</strong> that weave back and forth around both horizons forever. The gold-cyan <strong>Photon Bridge</strong> pill highlights rays that skim within $2.4\,M_i$ of <em>both</em> black holes (`minR1 < 2.4 && minR2 < 2.4`), illuminating this chaotic separatrix in real time.</li>
+                    <li><strong>1-switch rays (Primary "Eyebrows"):</strong> A narrow fan of rays aimed just outside Hole 1's shadow is bent by $\sim 180^\circ$ around Hole 1, flung across $\vec x_{\text{saddle}}$, and swallowed by Hole 2 – carving a dark crescent <em>eyebrow shadow</em> belonging to Hole 2 right outside Hole 1's rim (and vice versa).</li>
+                    <li><strong>$N$-switch rays (Figure-Eight Caustic Bridge):</strong> At the boundary between escaping and captured 1-switch rays sit unstable periodic <strong>figure-eight ($\infty$) photon orbits</strong> that weave back and forth around both horizons forever. The gold-cyan <strong>Photon Bridge</strong> pill highlights rays that skim within $2.4\,M_i$ of <em>both</em> black holes (<code>minR1 &lt; 2.4 &amp;&amp; minR2 &lt; 2.4</code>), illuminating this chaotic separatrix in real time.</li>
                 </ul>
 
                 <div class="callout callout-warn">
@@ -237,7 +222,7 @@ vel  = normalize(vel + accMid * ds);</code></pre>
                 <hr>
 
                 <!-- ===== 3. THREE-ZONE ACCRETION & DOPPLER ===== -->
-                <h2>3. Circumbinary Cavities, Mini-Disks, and Binary Doppler Beaming</h2>
+                <h2 id="circumbinary-cavities-mini-disks-and-binary-doppler-beaming">3. Circumbinary Cavities, Mini-Disks, and Binary Doppler Beaming</h2>
                 <p>General-relativistic magnetohydrodynamic (GRMHD) simulations of supermassive black hole binaries show that gas does not form a single smooth disk all the way to the horizons. Instead, gravitational torques from the orbiting pair clear out a central cavity ($r_{\text{cb,in}} = 0.80\,d + 1.50\,M_{\text{tot}}$ in the shader, smoothly approaching the single-hole inner edge as $d \to 0$) surrounded by an outer <strong>circumbinary disk</strong> with $m=2$ spiral density waves, while streams of gas feed two tidally truncated <strong>mini-disks</strong> ($r_{\text{out},i} = 0.42\,d$) around $\vec x_1(t)$ and $\vec x_2(t)$.</p>
 
                 <p>When a ray crosses the equatorial plane ($y = 0$), the shader evaluates this three-zone geometry and computes the total velocity $\vec\beta(\vec x)$ of the emitting plasma by superposing the binary orbital velocity $\vec v_i = \vec\Omega_{\text{orb}} \times \vec x_i$ with the local circular orbital speed around Hole $i$. In a single-center Majumdar–Papapetrou metric ($U = 1 + M_i/r_i$), the physical circular-orbit speed measured by a local static observer is $\beta_{\text{circ}}(r_i) = \sqrt{-r_i U' / (U + r_i U')} = \sqrt{M_i / r_i}$ exactly (reaching $c$ at the photon sphere $r_{\text{ph},i} = M_i$). Combining the static lapse redshift $\sqrt{-g_{tt}} = U^{-1}(\vec x)$ with the special-relativistic boost gives:</p>
@@ -245,7 +230,7 @@ vel  = normalize(vel + accMid * ds);</code></pre>
                 <div class="math-block">
                     <div class="math-label">Combined Majumdar–Papapetrou Lapse &amp; Binary-Plus-Disk Doppler Factor</div>
                     $$\vec\beta(\vec x) = \vec v_i + \sqrt{\frac{M_i}{r_i}}\,\hat e_{\varphi,i}, \qquad g(\vec x, \vec\beta) = \underbrace{\frac{1}{U(\vec x)}}_{\text{MP lapse }\sqrt{-g_{tt}}} \cdot \underbrace{\frac{\sqrt{1 - \beta^2}}{1 - \vec\beta \cdot \hat d_{\text{obs}}}}_{\text{orbital + disk Doppler}}, \qquad I_{\text{obs}} \propto g^{\,3.2}\,I_{\text{emit}}$$
-                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">Because $\vec v_1$ and $\vec v_2$ point in opposite directions on opposite sides of the barycenter, the entire mini-disk of the approaching black hole receives a coherent relativistic boost on top of its internal rotation—making the two mini-disks alternate in brightness twice per binary orbit.</p>
+                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">Because $\vec v_1$ and $\vec v_2$ point in opposite directions on opposite sides of the barycenter, the entire mini-disk of the approaching black hole receives a coherent relativistic boost on top of its internal rotation – making the two mini-disks alternate in brightness twice per binary orbit.</p>
                 </div>
 
                 <details class="code-card">
@@ -279,7 +264,7 @@ accumCol += T * bb * emitFlux * pow(g, 3.2) * (0.35 + 1.25 * turb) * 3.8;</code>
                 <hr>
 
                 <!-- ===== 4. RENDER PIPELINE ===== -->
-                <h2>4. The Binary Ray-Tracing Pipeline</h2>
+                <h2 id="the-binary-ray-tracing-pipeline">4. The Binary Ray-Tracing Pipeline</h2>
                 <p>Each frame updates the Keplerian barycentric positions $(\vec x_1(t), \vec x_2(t))$ on the CPU, hands them as uniforms to the fullscreen fragment shader, and integrates the Fermat optical curvature across the two-center potential:</p>
 
                 <div class="flow">
@@ -314,10 +299,10 @@ accumCol += T * bb * emitFlux * pow(g, 3.2) * (0.35 + 1.25 * turb) * 3.8;</code>
                 <hr>
 
                 <!-- ===== 5. COMPARISON ACROSS THE SERIES ===== -->
-                <h2>5. Across the Series: Single vs. Spinning vs. Binary Black Holes</h2>
-                <p>Looking back across all three black hole ray tracers shows how symmetry—and its breaking—shapes the optical appearance of curved spacetime:</p>
+                <h2 id="across-the-series-single-vs-spinning-vs-binary-black-holes">5. Across the Series: Single vs. Spinning vs. Binary Black Holes</h2>
+                <p>Looking back across all three black hole ray tracers shows how symmetry – and its breaking – shapes the optical appearance of curved spacetime:</p>
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr>
                             <th>Property</th>
@@ -358,7 +343,7 @@ accumCol += T * bb * emitFlux * pow(g, 3.2) * (0.35 + 1.25 * turb) * 3.8;</code>
                             <td>Exact static MP snapshot per orbital phase ("fast-light")</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
 
                 <p>Drag the <strong>Binary Separation · $d/M$</strong> slider in the live demo slowly from $4.0M$ down to $0.0M$: watching the two mini-disks merge into the circumbinary ring while the twin shadows and their outer eyebrows coalesce into a single horizon is a front-row view of the final seconds of a binary black hole inspiral.</p>
 
@@ -367,6 +352,7 @@ accumCol += T * bb * emitFlux * pow(g, 3.2) * (0.35 + 1.25 * turb) * 3.8;</code>
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -382,35 +368,6 @@ accumCol += T * bb * emitFlux * pow(g, 3.2) * (0.35 + 1.25 * turb) * 3.8;</code>
         </div>
     </footer>
 
-    <script>
-    function copyCode(btn) {
-        const pre = btn.parentElement.querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => {
-                btn.innerText = 'Copy';
-                btn.classList.remove('copied');
-            }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else {
-            fallbackCopy(text, onCopied);
-        }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 </body>
 
 </html>

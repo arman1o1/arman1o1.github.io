@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Quantum Wavepacket Tunneling – Real-Time 2D Schrödinger Solver in WebGL</title>
 <style>
@@ -32,6 +33,7 @@
     pointer-events: none; z-index: 10; gap: 10px;
   }
   .telemetry {
+    min-width: 0; overflow-wrap: anywhere;
     pointer-events: auto;
     background: var(--panel);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -46,6 +48,7 @@
   .telemetry .val-gold { color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
   .ctrl-wrap {
+    flex: none;
     pointer-events: auto;
     display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
   }
@@ -61,6 +64,7 @@
   .toggle-panel-btn:hover { border-color: var(--accent); }
 
   .panel {
+    position: absolute; top: 40px; right: 0;
     width: 305px; max-width: calc(100vw - 24px);
     max-height: calc(100vh - 70px); overflow-y: auto;
     background: var(--panel);
@@ -121,22 +125,22 @@
   </div>
 
   <div class="ctrl-wrap">
-    <button class="toggle-panel-btn" id="togglePanelBtn" type="button">⚙ Controls</button>
+    <button class="toggle-panel-btn" id="togglePanelBtn" type="button" aria-controls="ctrlPanel" aria-expanded="false">⚙ Controls</button>
     <div class="panel hidden" id="ctrlPanel">
       <div class="row">
-        <div class="row-head"><span>Barrier Ratio · <i>V</i><sub>0</sub> / <i>E</i><sub>0</sub></span><span class="v" id="valV0">0.95</span></div>
+        <div class="row-head"><label for="slV0">Barrier Ratio · <i>V</i><sub>0</sub> / <i>E</i><sub>0</sub></label><span class="v" id="valV0">0.95</span></div>
         <input type="range" id="slV0" min="0.00" max="2.20" step="0.05" value="0.95" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Packet Momentum · <i>k</i><sub>0</sub></span><span class="v" id="valK0">0.68 rad/px</span></div>
+        <div class="row-head"><label for="slK0">Packet Momentum · <i>k</i><sub>0</sub></label><span class="v" id="valK0">0.68 rad/px</span></div>
         <input type="range" id="slK0" min="0.35" max="0.95" step="0.02" value="0.68" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Barrier Thickness / Slit Gap</span><span class="v" id="valWidth">0.032</span></div>
+        <div class="row-head"><label for="slWidth">Barrier Thickness / Slit Gap</label><span class="v" id="valWidth">0.032</span></div>
         <input type="range" id="slWidth" min="0.012" max="0.080" step="0.002" value="0.032" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Leapfrog Substeps / Frame</span><span class="v" id="valSteps">12</span></div>
+        <div class="row-head"><label for="slSteps">Leapfrog Substeps / Frame</label><span class="v" id="valSteps">12</span></div>
         <input type="range" id="slSteps" min="2" max="22" step="2" value="12" />
       </div>
 
@@ -161,6 +165,7 @@
   </div>
 </div>
 
+<script src="simulation-loop.js"></script>
 <script>
 (function(){
   const canvas = document.getElementById('glCanvas');
@@ -619,8 +624,9 @@
   initGrid();
   window.addEventListener('resize', initGrid);
 
-  document.getElementById('togglePanelBtn').addEventListener('click', () => {
-    document.getElementById('ctrlPanel').classList.toggle('hidden');
+  document.getElementById('togglePanelBtn').addEventListener('click', (e) => {
+    const isHidden = document.getElementById('ctrlPanel').classList.toggle('hidden');
+    e.currentTarget.setAttribute('aria-expanded', String(!isHidden));
   });
 
   document.getElementById('slV0').addEventListener('input', (e) => {
@@ -727,9 +733,8 @@
     gl.uniform1i(uLoc.display.uState, 0);
     blit(null);
 
-    requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  startSimulation(canvas, frame);
 })();
 </script>
 </body>

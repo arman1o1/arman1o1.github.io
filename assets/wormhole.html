@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Endurance — Traversable Morris–Thorne Wormhole Ray Tracer</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23050811' stroke='%2338bdf8' stroke-width='1.5'/><circle cx='8' cy='8' r='3.5' fill='%23ff9e44'/></svg>"/>
@@ -26,21 +27,31 @@
   #caption b{color:var(--ink);font-weight:600}
   #fps{color:var(--accent)}
 
-  #panel{top:16px;right:16px;width:274px;background:var(--panel);border:1px solid rgba(255,255,255,.08);
+  #panel{max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;top:16px;right:16px;width:274px;background:var(--panel);border:1px solid rgba(255,255,255,.08);
     border-radius:14px;padding:10px 14px 12px;backdrop-filter:blur(12px);box-shadow:0 10px 34px rgba(0,0,0,.5)}
-  #panel header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;
+  #panel-head{width:100%;padding:0;background:none;border:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;
     font-size:10.5px;letter-spacing:.22em;color:var(--dim)}
-  #panel header .arrow{transition:transform .25s;font-size:9px}
+  #panel-head .arrow{transition:transform .25s;font-size:9px}
   #panel.collapsed .arrow{transform:rotate(-90deg)}
   #panel.collapsed .body{display:none}
   .row{display:flex;align-items:center;gap:8px;margin:9px 0 2px}
   .row label{flex:none;width:108px;color:var(--dim);font-size:11.5px}
   .row input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
   .row .val{flex:none;width:48px;text-align:right;color:var(--ink);font:11px ui-monospace,Consolas,monospace;opacity:.85}
+  @media (max-width:340px){
+    .row,.pills,.btns{flex-wrap:wrap}
+    .pill,.btn{min-width:64px}
+    .row label{width:auto}
+    .row input[type=range]{flex-basis:100%;order:1}
+    .row .val{margin-left:auto}
+  }
+  @media (max-height:320px){
+    #title,#caption{display:none}
+  }
   .row select{flex:1;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid rgba(255,255,255,.12);
-    border-radius:8px;padding:4px 6px;font-size:12px;outline:none}
+    border-radius:8px;padding:4px 6px;font-size:12px}
   .pills{display:flex;gap:6px;margin:10px 0 2px}
-  .pill{flex:1;position:relative;cursor:pointer;text-align:center;padding:5px 2px;border-radius:8px;
+  .pill{background:transparent;flex:1;position:relative;cursor:pointer;text-align:center;padding:5px 2px;border-radius:8px;
     border:1px solid rgba(255,255,255,.12);color:var(--dim);font-size:11px;transition:.2s;user-select:none}
   .pill.on{color:#06101e;background:var(--accent);border-color:var(--accent);font-weight:600}
   .btns{display:flex;gap:6px;margin-top:10px}
@@ -88,12 +99,13 @@
 </div>
 
 <div id="panel" class="ui collapsed">
-  <header id="panel-head"><span>CONTROLS</span><span class="arrow">▼</span></header>
+  <button type="button" id="panel-head" aria-controls="panel-body" aria-expanded="false"><span>CONTROLS</span><span class="arrow">▼</span></button>
   <div class="body" id="panel-body"></div>
 </div>
 
 <div id="hint" class="ui">Drag to look · Scroll to adjust distance · Click "Fly-through" to cross the throat</div>
 
+<script src="simulation-loop.js"></script>
 <script type="module">
 const VERT = /* glsl */`
 varying vec2 vUv;
@@ -529,7 +541,7 @@ try {
 
   function addRange(key, label, min, max, step, fmt){
     const row = document.createElement('div'); row.className = 'row';
-    row.innerHTML = `<label>${label}</label><input type="range" min="${min}" max="${max}"
+    row.innerHTML = `<label for="input-${key}">${label}</label><input id="input-${key}" type="range" min="${min}" max="${max}"
       step="${step}" value="${P[key]}"><span class="val"></span>`;
     const [ , input, val] = row.children;
     if (key === 'camL') { lSliderInput = input; lSliderVal = val; }
@@ -556,7 +568,7 @@ try {
 
   function addSelect(){
     const row = document.createElement('div'); row.className = 'row';
-    row.innerHTML = `<label>Step count</label><select>
+    row.innerHTML = `<label for="quality">Step count</label><select id="quality">
       <option value="low">Low</option><option value="medium" selected>Medium</option>
       <option value="high">High</option></select>`;
     const sel = row.querySelector('select');
@@ -579,7 +591,7 @@ try {
       el.addEventListener('click', () => fn(el));
       wrap.appendChild(el);
     };
-    const fly = document.createElement('div');
+    const fly = document.createElement('button');
     flyPillEl = fly;
     mkPill(fly, P.flyThrough, 'Fly-through', () => {
       P.flyThrough = !P.flyThrough;
@@ -594,14 +606,14 @@ try {
       }
       fly.classList.toggle('on', P.flyThrough);
     });
-    const orb = document.createElement('div');
+    const orb = document.createElement('button');
     orbPillEl = orb;
     mkPill(orb, P.autoOrbit, 'Auto-orbit', () => {
       P.autoOrbit = !P.autoOrbit;
       controls.autoRotate = P.autoOrbit;
       orb.classList.toggle('on', P.autoOrbit);
     });
-    const grd = document.createElement('div');
+    const grd = document.createElement('button');
     mkPill(grd, P.grid, 'Sky grid', () => {
       P.grid = !P.grid;
       grd.classList.toggle('on', P.grid);
@@ -624,7 +636,7 @@ try {
   function addButtons(){
     const wrap = document.createElement('div'); wrap.className = 'btns';
     const mk = (label, fn) => {
-      const b = document.createElement('div'); b.className = 'btn';
+      const b = document.createElement('button'); b.className = 'btn';
       b.textContent = label; b.addEventListener('click', fn); wrap.appendChild(b);
     };
     mk('Side A', () => { P.flyThrough = false; flyPillEl.classList.remove('on'); setSignedL(9.5); });
@@ -649,8 +661,10 @@ try {
   addPills();
   addButtons();
 
-  document.getElementById('panel-head').addEventListener('click',
-    () => document.getElementById('panel').classList.toggle('collapsed'));
+  document.getElementById('panel-head').addEventListener('click', event => {
+    const collapsed = document.getElementById('panel').classList.toggle('collapsed');
+    event.currentTarget.setAttribute('aria-expanded', String(!collapsed));
+  });
   addEventListener('keydown', (ev) => {
     if (ev.key === 'h' || ev.key === 'H') document.body.classList.toggle('hide-ui');
     if (ev.key === 'f' || ev.key === 'F') {
@@ -705,16 +719,14 @@ try {
   }
 
   /* ---------------- animation loop ---------------- */
-  const clock = new THREE.Clock();
   let fpsN = 0, fpsT = 0, firstFrame = true;
   const fpsEl = document.getElementById('fps');
 
   // Track orbit distance changes when user scrolls so P.camL updates smoothly in interactive mode
   let lastDist = camera.position.length();
 
-  function animate(){
-    requestAnimationFrame(animate);
-    const dt = Math.min(clock.getDelta(), 0.1);
+  function animate(now, elapsed) {
+    const dt = Math.min(elapsed / 1000, 0.1);
     simTime += dt;
     gridVal += ((P.grid ? 1 : 0) - gridVal) * Math.min(1, dt * 8);
 
@@ -800,7 +812,7 @@ try {
     };
   }
 
-  animate();
+  startSimulation(renderer.domElement, animate);
 
 } catch (err) {
   console.error(err);

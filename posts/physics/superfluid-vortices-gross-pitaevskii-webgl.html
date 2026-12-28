@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Superfluid Vortices in Your Browser: Solving the Gross–Pitaevskii BEC Equation in WebGL | arman1o1 blog</title>
     <meta name="description"
@@ -27,34 +28,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -68,10 +52,11 @@
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
                 <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
-                <a href="index.html" class="nav-link active">Physics</a>
+                <a href="index.html" class="nav-link active" aria-current="location">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -105,10 +90,10 @@
 
                 <!-- ===== LIVE INTERACTIVE GROSS-PITAEVSKII BEC SIMULATION ===== -->
                 <figure style="margin:0 0 .8rem 0">
-                    <div id="bec-sim-wrapper" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#07080d;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
-                        <canvas id="bec-canvas" style="width:100%;height:100%;display:block;cursor:crosshair"></canvas>
+                    <div id="bec-sim-wrapper" class="sim-panel" style="position:relative;width:100%;border-radius:12px;overflow:hidden;background:#07080d;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
+                        <canvas id="bec-canvas" style="width:100%;display:block;cursor:crosshair"></canvas>
                         <!-- Interactive HUD Controls -->
-                        <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
+                        <div class="sim-controls" style="top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
                             <div style="display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;background:rgba(12,13,18,0.82);backdrop-filter:blur(8px);padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.2)">
                                 <button type="button" class="bec-preset-btn" data-preset="lattice" onclick="window.setBecPreset('lattice')" style="background:#38bdf8;color:#081018;border:0;border-radius:5px;padding:4px 9px;font-weight:700;cursor:pointer;font-size:11px">Abrikosov Vortex Lattice</button>
                                 <button type="button" class="bec-preset-btn" data-preset="dipole" onclick="window.setBecPreset('dipole')" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">Vortex–Antivortex Dipole</button>
@@ -131,7 +116,7 @@
                                 </label>
                             </div>
                         </div>
-                        <div id="bec-telemetry" style="position:absolute;bottom:10px;left:12px;pointer-events:none;background:rgba(12,13,18,0.78);padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.18);font-family:monospace;font-size:11px;color:#94a3b8">
+                        <div id="bec-telemetry" class="sim-status" style="bottom:10px;left:12px;pointer-events:none;background:rgba(12,13,18,0.78);padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.18);font-family:monospace;font-size:11px;color:#94a3b8">
                             ξ (Healing Length): 0.60 Δx | c_s (Bogoliubov Sound): 1.18 | Click/Drag to stir quantized 2π vortices
                         </div>
                     </div>
@@ -148,7 +133,7 @@
 
                 <hr>
 
-                <h2>0. Anatomy of a Quantum Superfluid Solver</h2>
+                <h2 id="anatomy-of-a-quantum-superfluid-solver">0. Anatomy of a Quantum Superfluid Solver</h2>
                 <dl class="kv">
                     <dt>Governing PDE</dt>
                     <dd>$i\hbar \partial_t \psi = \big(-\tfrac{\hbar^2}{2m}\nabla^2 + V_{\text{trap}}(\vec x) + g|\psi|^2 - \mu\big)\psi$, where $g \gt 0$ models repulsive s-wave boson scattering and $\mu = gn_0$ is the chemical potential.</dd>
@@ -162,7 +147,7 @@
 
                 <hr>
 
-                <h2>1. Madelung Hydrodynamics &amp; Why Superfluid Vortices Are Quantized</h2>
+                <h2 id="madelung-hydrodynamics-why-superfluid-vortices-are-quantized">1. Madelung Hydrodynamics &amp; Why Superfluid Vortices Are Quantized</h2>
                 <p>Substituting the polar decomposition $\psi(\vec x, t) = \sqrt{\rho(\vec x, t)}\,e^{i\varphi(\vec x, t)}$ (with natural units $\hbar = m = 1$) into the Gross–Pitaevskii equation and separating real and imaginary parts yields the exact <strong>Madelung quantum fluid equations</strong>:</p>
 
                 <div class="math-block">
@@ -202,9 +187,9 @@ if (uPassType == 0) {
 
                 <hr>
 
-                <h2>2. Four Superfluid Regimes in the Interactive Simulator</h2>
+                <h2 id="four-superfluid-regimes-in-the-interactive-simulator">2. Four Superfluid Regimes in the Interactive Simulator</h2>
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr>
                             <th>Preset Mode</th>
@@ -234,12 +219,13 @@ if (uPassType == 0) {
                             <td>2D transverse "snake" modulational instability decaying a planar dark soliton into a chain of vortex–antivortex pairs</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
             </article>
         </div>
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -255,35 +241,8 @@ if (uPassType == 0) {
         </div>
     </footer>
 
-    <script>
-    function copyCode(btn) {
-        const pre = btn.parentElement.querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => {
-                btn.innerText = 'Copy';
-                btn.classList.remove('copied');
-            }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else {
-            fallbackCopy(text, onCopied);
-        }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-
+    <script src="../../assets/simulation-loop.js"></script>
+<script>
     (function initBecSimulation() {
         const canvas = document.getElementById('bec-canvas');
         if (!canvas) return;
@@ -496,7 +455,6 @@ if (uPassType == 0) {
             }
             ctx.imageSmoothingEnabled = true;
             ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
-            requestAnimationFrame(renderBec);
         }
 
         let isDragging = false;
@@ -512,9 +470,8 @@ if (uPassType == 0) {
 
         initField('lattice');
         window.updateBecParams();
-        requestAnimationFrame(renderBec);
+        startSimulation(canvas, renderBec);
     })();
-
     </script>
 </body>
 

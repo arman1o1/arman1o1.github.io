@@ -56,10 +56,10 @@
   /* Text */
   --text-color: #1a1c23;
   --text-secondary: #5a5e6b;
-  --text-muted: #8b8f9e;
+  --text-muted: var(--text-secondary);
 
   /* Accent */
-  --accent: #4361ee;
+  --accent: #324fc8;
   --accent-light: #6b83f5;
   --accent-glow: rgba(67, 97, 238, 0.18);
   --accent-surface: rgba(67, 97, 238, 0.08);
@@ -101,7 +101,7 @@ html.dark {
 
   --text-color: #e8eaf0;
   --text-secondary: #a0a4b4;
-  --text-muted: #6b6f80;
+  --text-muted: var(--text-secondary);
 
   --accent: #7b93f8;
   --accent-light: #a0b4ff;
@@ -220,7 +220,7 @@ img, video {
   transition: background-color var(--transition), border-color var(--transition), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.site-header.header-hidden {
+.site-header.header-hidden:not(:focus-within) {
   transform: translateY(-100%);
 }
 
@@ -333,6 +333,11 @@ img, video {
   border-color: var(--border-hover);
 }
 
+.switch input:focus-visible + .slider {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
 .switch input:checked + .slider::before {
   transform: translateX(24px);
   content: "🌙";
@@ -357,7 +362,9 @@ img, video {
    ============================================================ */
 .hero {
   text-align: center;
-  padding: 80px 24px 60px;
+  padding: 44px 20px 30px;
+  position: relative;
+  overflow: hidden;
   max-width: 720px;
   margin: 0 auto;
 }
@@ -377,45 +384,39 @@ img, video {
 
 .hero h1 {
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-size: clamp(1.85rem, 4.4vw, 3.1rem);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.03em;
-  margin-bottom: 20px;
+  margin-bottom: 13px;
   color: var(--text-color);
 }
 
-.hero h1 .gradient-text {
-  background: linear-gradient(135deg, var(--accent), var(--accent-light), var(--warm));
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 4s ease-in-out infinite;
+.hero h1 span {
+  color: var(--accent);
+}
+
+.hero + .container {
+  padding-top: 10px;
 }
 
 .hero-tagline {
-  font-size: 1.15rem;
+  font-size: 1.04rem;
   color: var(--text-secondary);
-  line-height: 1.7;
-  max-width: 520px;
+  line-height: 1.55;
+  max-width: 490px;
   margin: 0 auto;
 }
 
-/* Decorative dot grid behind hero */
 .hero-decoration {
   position: absolute;
-  top: 60px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 300px;
-  height: 300px;
+  inset: 0;
   background-image: radial-gradient(var(--accent-glow) 1px, transparent 1px);
   background-size: 24px 24px;
-  opacity: 0.4;
+  mask-image: linear-gradient(to right, #000, transparent 33%, transparent 67%, #000);
+  opacity: 0.5;
   pointer-events: none;
   z-index: -1;
-  animation: subtlePulse 6s ease-in-out infinite;
 }
 
 /* ============================================================
@@ -544,6 +545,28 @@ img, video {
   margin: 32px 0;
 }
 
+.post :is(h1, h2, h3, p, li, dd, code) {
+  overflow-wrap: anywhere;
+}
+
+.post h2[id] {
+  scroll-margin-top: 10rem;
+}
+
+.post .contents {
+  margin: 1.25rem 0;
+}
+
+.contents summary {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.contents ul {
+  margin: 0.75rem 0;
+}
+
 .post h2 {
   font-family: var(--font-display);
   font-size: 1.7rem;
@@ -635,7 +658,7 @@ html.dark .post code {
 
 .post-image-centered,
 .post-video-centered {
-  max-width: 500px;
+  max-width: min(100%, 500px);
   margin-left: auto;
   margin-right: auto;
 }
@@ -772,16 +795,16 @@ html.dark .post code {
    LATEST THOUGHTS — Recent posts section
    ============================================================ */
 .section-latest {
-  margin-top: 56px;
-  padding-top: 40px;
+  margin-top: 6px;
+  padding-top: 24px;
   border-top: 1px solid var(--border-color);
 }
 
 .section-latest-header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 28px;
+  align-items: center;
+  margin-bottom: 20px;
 }
 
 .section-latest-header h2 {
@@ -914,7 +937,6 @@ html.dark .post code {
   font-size: 0.72rem;
   font-weight: 500;
   color: var(--text-muted);
-  opacity: 0.7;
   letter-spacing: 0.03em;
 }
 
@@ -940,9 +962,51 @@ html.dark .post code {
   font-size: 1.05rem;
 }
 
+/* Archive cards share their markup with the homepage. */
+.archive-filter:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+.archive-filter input {
+  grid-area: 2 / 1 / 3 / -1;
+  min-width: 0;
+  border: 1px solid var(--text-secondary);
+  border-radius: var(--radius-sm);
+  background: var(--surface-color);
+  color: var(--text-color);
+  font: inherit;
+  font-size: 1rem;
+  padding: 10px 14px;
+}
+.archives-list .thought-card {
+  border: 0;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 16px 0;
+  margin: 0;
+  transform: none;
+}
+.archives-list :is(.thought-thumb, .thought-excerpt, .thought-read-time),
+.thought-card[hidden] {
+  display: none;
+}
+.archives-list .thought-title {
+  margin-bottom: 0;
+}
+
 /* ============================================================
    TABLES
    ============================================================ */
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -983,6 +1047,12 @@ th {
   font-size: 0.8rem;
   color: var(--text-muted);
   margin-bottom: 16px;
+}
+
+.feed-link {
+  display: inline-block;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
 }
 
 .social-icons {
@@ -1078,13 +1148,53 @@ th {
 /* ============================================================
    RESPONSIVE
    ============================================================ */
+@media (max-width: 900px) {
+  .header-inner {
+    padding: 10px 14px 12px;
+  }
+
+  .header-toggle {
+    top: 19px;
+    right: 18px;
+    transform: none;
+  }
+
+  .brand {
+    align-self: flex-start;
+    padding-left: 6px;
+  }
+
+  .nav-links {
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 7px;
+  }
+
+  .nav-link {
+    font-size: 0.84rem;
+    padding: 6px 10px;
+  }
+}
+
 @media (max-width: 768px) {
   .hero {
-    padding: 56px 20px 40px;
+    padding: 30px 20px 20px;
   }
 
   .hero h1 {
-    font-size: 2rem;
+    margin-bottom: 9px;
+  }
+
+  .hero-tagline {
+    font-size: 0.96rem;
+  }
+
+  .section-latest-header h2 {
+    font-size: 1.47rem;
+  }
+
+  .view-all-link {
+    font-size: 0.74rem;
   }
 
   .domain-grid {
@@ -1095,13 +1205,11 @@ th {
   }
 
   .thought-card {
-    flex-direction: column;
-    gap: 16px;
+    padding: 18px;
   }
 
   .thought-thumb {
-    width: 100%;
-    min-height: 180px;
+    display: none;
   }
 
   .post, .post-preview {
@@ -1110,34 +1218,6 @@ th {
 }
 
 @media (max-width: 600px) {
-  .header-inner {
-    padding: 14px 20px;
-  }
-
-  .header-toggle {
-    position: static;
-    transform: none;
-    margin-top: 12px;
-  }
-
-  .nav-links {
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-
-  .nav-link {
-    font-size: 0.82rem;
-    padding: 5px 10px;
-  }
-
-  .hero h1 {
-    font-size: 1.8rem;
-  }
-
-  .hero-tagline {
-    font-size: 1rem;
-  }
-
   .container {
     padding: 32px 16px;
   }
@@ -1153,11 +1233,16 @@ th {
   .page-header h1 {
     font-size: 1.8rem;
   }
+}
 
-  .section-latest-header {
-    flex-direction: column;
-    gap: 8px;
+@media (max-width: 360px) {
+  .nav-link {
+    padding-inline: 6px;
+    font-size: 0.8rem;
   }
+  .nav-links { gap: 3px; }
+  .view-all-link { font-size: 0.65rem; }
+  .section-latest-header h2 { font-size: 1.25rem; }
 }
 
 /* ============================================================
@@ -1406,16 +1491,15 @@ th {
 
 /* ============================================================
    SCROLL REVEAL — triggered by JS
-   Hidden state only applies when JS is running (html.js is set by
-   the inline head snippet), so content stays visible without JS.
+   The observer enables the hidden state after setup.
    ============================================================ */
-html.js .reveal {
+html.reveal-ready .reveal {
   opacity: 0;
   transform: translateY(20px);
   transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-html.js .reveal.visible {
+html.reveal-ready .reveal.visible {
   opacity: 1;
   transform: translateY(0);
 }
@@ -1433,7 +1517,7 @@ html.js .reveal.visible {
     scroll-behavior: auto;
   }
 
-  html.js .reveal {
+  html.reveal-ready .reveal {
     opacity: 1;
     transform: none;
   }
@@ -1450,6 +1534,13 @@ html.js .reveal.visible {
   margin: 1.25rem 0;
   overflow-x: auto;
   backdrop-filter: blur(8px);
+}
+.post .katex-display {
+  overflow-x: auto;
+  padding-block: 4px;
+}
+.post .katex-display > .katex {
+  min-width: max-content;
 }
 .math-block .katex {
   font-size: 1.05em;
@@ -1488,6 +1579,17 @@ html.js .reveal.visible {
   max-width: none;
 }
 
+.sim-playback {
+  display: block;
+  margin: 0.6rem auto;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--accent);
+  font: 600 0.85rem var(--font-main);
+  cursor: pointer;
+}
 .sim-panel {
   aspect-ratio: 16 / 9;
 }
@@ -1503,6 +1605,15 @@ html.js .reveal.visible {
 }
 
 @media (max-width: 760px) {
+  .post figure iframe { min-height: 300px; }
+  .sim-panel .sim-controls > div,
+  .sim-panel .sim-controls label,
+  .sim-panel .sim-status {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .sim-panel .sim-controls button { min-height: 30px; }
+  .sim-panel select { max-width: 100%; }
   .sim-panel {
     aspect-ratio: auto;
   }
@@ -1579,7 +1690,7 @@ html.js .reveal.visible {
 
 .kv {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 6px 14px;
   font-size: 0.9rem;
   margin: 0.75rem 0 1.25rem 0;
@@ -1588,6 +1699,11 @@ html.js .reveal.visible {
   color: var(--text-secondary);
   font-weight: 600;
   white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .kv { grid-template-columns: minmax(0, 1fr); }
+  .kv dt { white-space: normal; }
+  .kv dd { overflow-x: auto; padding-bottom: 6px; }
 }
 .kv dd {
   color: var(--text-color);
@@ -1663,4 +1779,29 @@ details.code-card[open] summary {
   border-radius: 4px;
   padding: 2px 7px;
   font-weight: 500;
+}
+
+.hm-demo { aspect-ratio: 16 / 9; }
+#hm-canvas { height: 100%; }
+.hm-controls, #hm-hud { position: absolute; }
+
+#hm-hud {
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .hm-demo {
+    aspect-ratio: auto;
+  }
+
+  .hm-demo #hm-canvas {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .hm-demo .hm-controls,
+  .hm-demo #hm-hud {
+    position: static;
+    margin: 6px;
+  }
 }

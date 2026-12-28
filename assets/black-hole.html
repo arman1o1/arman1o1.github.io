@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Gargantua — Real-time GR Ray Tracer</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='black'/><circle cx='8' cy='8' r='3.5' fill='%23ffb45e'/></svg>"/>
@@ -23,21 +24,31 @@
   #caption b{color:var(--ink);font-weight:600}
   #fps{color:var(--accent)}
 
-  #panel{top:16px;right:16px;width:266px;background:var(--panel);border:1px solid rgba(255,255,255,.08);
+  #panel{max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;top:16px;right:16px;width:266px;background:var(--panel);border:1px solid rgba(255,255,255,.08);
     border-radius:14px;padding:10px 14px 12px;backdrop-filter:blur(12px);box-shadow:0 10px 34px rgba(0,0,0,.5)}
-  #panel header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;
+  #panel-head{width:100%;padding:0;background:none;border:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;
     font-size:10.5px;letter-spacing:.22em;color:var(--dim)}
-  #panel header .arrow{transition:transform .25s;font-size:9px}
+  #panel-head .arrow{transition:transform .25s;font-size:9px}
   #panel.collapsed .arrow{transform:rotate(-90deg)}
   #panel.collapsed .body{display:none}
   .row{display:flex;align-items:center;gap:8px;margin:9px 0 2px}
   .row label{flex:none;width:104px;color:var(--dim);font-size:11.5px}
   .row input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
   .row .val{flex:none;width:46px;text-align:right;color:var(--ink);font:11px ui-monospace,Consolas,monospace;opacity:.85}
+  @media (max-width:340px){
+    .row,.pills,.btns{flex-wrap:wrap}
+    .pill,.btn{min-width:64px}
+    .row label{width:auto}
+    .row input[type=range]{flex-basis:100%;order:1}
+    .row .val{margin-left:auto}
+  }
+  @media (max-height:320px){
+    #title,#caption{display:none}
+  }
   .row select{flex:1;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid rgba(255,255,255,.12);
-    border-radius:8px;padding:4px 6px;font-size:12px;outline:none}
+    border-radius:8px;padding:4px 6px;font-size:12px}
   .pills{display:flex;gap:6px;margin:10px 0 2px}
-  .pill{flex:1;position:relative;cursor:pointer;text-align:center;padding:5px 2px;border-radius:8px;
+  .pill{background:transparent;flex:1;position:relative;cursor:pointer;text-align:center;padding:5px 2px;border-radius:8px;
     border:1px solid rgba(255,255,255,.12);color:var(--dim);font-size:11px;transition:.2s;user-select:none}
   .pill.on{color:#111;background:var(--accent);border-color:var(--accent);font-weight:600}
   .btns{display:flex;gap:6px;margin-top:10px}
@@ -84,12 +95,13 @@
 </div>
 
 <div id="panel" class="ui collapsed">
-  <header id="panel-head"><span>CONTROLS</span><span class="arrow">▼</span></header>
+  <button type="button" id="panel-head" aria-controls="panel-body" aria-expanded="false"><span>CONTROLS</span><span class="arrow">▼</span></button>
   <div class="body" id="panel-body"></div>
 </div>
 
 <div id="hint" class="ui">Drag to orbit · Scroll to zoom · H to hide UI</div>
 
+<script src="simulation-loop.js"></script>
 <script type="module">
 const VERT = /* glsl */`
 varying vec2 vUv;
@@ -388,7 +400,7 @@ try {
 
   function addRange(key, label, min, max, step, fmt){
     const row = document.createElement('div'); row.className = 'row';
-    row.innerHTML = `<label>${label}</label><input type="range" min="${min}" max="${max}"
+    row.innerHTML = `<label for="input-${key}">${label}</label><input id="input-${key}" type="range" min="${min}" max="${max}"
       step="${step}" value="${P[key]}"><span class="val"></span>`;
     const [ , input, val] = row.children;
     const paint = () => val.textContent = fmt ? fmt(+input.value) : (step < 1 ? fmt2 : Math.round)(+input.value) + (key === 'res' ? '%' : '');
@@ -406,7 +418,7 @@ try {
 
   function addSelect(){
     const row = document.createElement('div'); row.className = 'row';
-    row.innerHTML = `<label>Step count</label><select>
+    row.innerHTML = `<label for="quality">Step count</label><select id="quality">
       <option value="low">Low</option><option value="medium" selected>Medium</option>
       <option value="high">High</option></select>`;
     const sel = row.querySelector('select');
@@ -428,11 +440,11 @@ try {
       el.addEventListener('click', () => fn(el));
       wrap.appendChild(el);
     };
-    const dop = document.createElement('div');
+    const dop = document.createElement('button');
     mkPill(dop, P.doppler, 'Doppler beaming', () => { P.doppler = !P.doppler; dop.classList.toggle('on', P.doppler); });
-    const orb = document.createElement('div');
+    const orb = document.createElement('button');
     mkPill(orb, P.autoOrbit, 'Auto-orbit', () => { P.autoOrbit = !P.autoOrbit; controls.autoRotate = P.autoOrbit; orb.classList.toggle('on', P.autoOrbit); });
-    const spin = document.createElement('div');
+    const spin = document.createElement('button');
     makeSpinPill(spin);
     function makeSpinPill(el){
       mkPill(el, true, 'Spin ↻', () => {
@@ -447,7 +459,7 @@ try {
   function addButtons(){
     const wrap = document.createElement('div'); wrap.className = 'btns';
     const mk = (label, fn) => {
-      const b = document.createElement('div'); b.className = 'btn';
+      const b = document.createElement('button'); b.className = 'btn';
       b.textContent = label; b.addEventListener('click', fn); wrap.appendChild(b);
     };
     /* camera presets live on explicit positions (relative to the disk plane) */
@@ -472,8 +484,10 @@ try {
   addPills();
   addButtons();
 
-  document.getElementById('panel-head').addEventListener('click',
-    () => document.getElementById('panel').classList.toggle('collapsed'));
+  document.getElementById('panel-head').addEventListener('click', event => {
+    const collapsed = document.getElementById('panel').classList.toggle('collapsed');
+    event.currentTarget.setAttribute('aria-expanded', String(!collapsed));
+  });
   addEventListener('keydown', (ev) => {
     if (ev.key === 'h' || ev.key === 'H') document.body.classList.toggle('hide-ui');
     if (ev.key === 'f' || ev.key === 'F') {
@@ -499,13 +513,11 @@ try {
   }
 
   /* ---------------- animation loop ---------------- */
-  const clock = new THREE.Clock();
   let simTime = 0, dop = 1, fpsN = 0, fpsT = 0, firstFrame = true;
   const fpsEl = document.getElementById('fps');
 
-  function animate(){
-    requestAnimationFrame(animate);
-    const dt = Math.min(clock.getDelta(), 0.1);
+  function animate(now, elapsed) {
+    const dt = Math.min(elapsed / 1000, 0.1);
 
     simTime += dt * P.flow;
     dop += ((P.doppler ? 1 : 0) - dop) * Math.min(1, dt * 6);
@@ -604,7 +616,7 @@ try {
             const mc = new MessageChannel(); mc.port1.onmessage = () => { r(); };
             mc.port2.postMessage(0);
           });
-          const { Muxer, ArrayBufferTarget } = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm');
+          const { Muxer, ArrayBufferTarget } = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/+esm');
           const muxer = new Muxer({
             target: new ArrayBufferTarget(),
             video: { codec: 'avc', width: o.W, height: o.H, frameRate: o.fps },
@@ -663,7 +675,7 @@ try {
     };
   }
 
-  animate();
+  startSimulation(renderer.domElement, animate);
 
 } catch (err) {
   console.error(err);

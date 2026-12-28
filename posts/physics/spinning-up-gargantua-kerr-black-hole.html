@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Spinning Up Gargantua: A Real-Time Kerr Black Hole in Your Browser | arman1o1 blog</title>
     <meta name="description"
@@ -27,34 +28,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -68,10 +52,11 @@
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
                 <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
-                <a href="index.html" class="nav-link active">Physics</a>
+                <a href="index.html" class="nav-link active" aria-current="location">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -106,7 +91,7 @@
                 <figure style="margin:0 0 .5rem 0">
                     <iframe src="../../assets/kerr-black-hole.html"
                         title="Live Kerr black hole simulation: a Boyer–Lindquist general-relativistic ray tracer running in real time"
-                        loading="eager" allow="fullscreen"
+                        loading="lazy" allow="fullscreen"
                         style="display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000;box-shadow:0 12px 40px rgba(0,0,0,.35)"></iframe>
                     <div class="flow-caption" style="margin-top:.6rem">
                         <strong>Live Boyer–Lindquist Kerr ray tracer.</strong> Every pixel above integrates a null geodesic in Mino time through a spinning Kerr spacetime ($a/M = 0.990$ by default). Drag to orbit, open <strong>⚙ Controls</strong> to sweep spin $a/M \in [0, 0.998]$, flip between <strong>Prograde (+a)</strong> and <strong>Retrograde (-a)</strong> disks, toggle the <strong>Ergosphere</strong> static-limit shell, turn on the <strong>D-Shadow Guide</strong> to compare Bardeen's shifted D-shadow against the dashed Schwarzschild circle, or <a href="../../assets/kerr-black-hole.html" target="_blank" rel="noopener">open the simulation full-screen</a>.
@@ -117,14 +102,14 @@
 
                 <p>In <a href="rendering-a-black-hole.html">Part 1 (Rendering Gargantua)</a>, we built a real-time ray tracer for a Schwarzschild black hole and left an honest caveat in the table at the end: the real Gargantua in <em>Interstellar</em> is not Schwarzschild. To keep Miller's planet surviving on a stable orbit with a 60,000-to-1 time-dilation factor, Kip Thorne had to spin Gargantua up to within $10^{-14}$ of the speed-of-light limit ($a/M \approx 1 - 10^{-14}$).</p>
 
-                <p>When a black hole spins, spacetime itself is dragged into a relentless whirlpool. Spherical symmetry breaks down to axial symmetry; the event horizon shrinks from $2M$ down toward $1M$; an oblate <strong>ergosphere</strong> bulges outside the horizon where nothing—not even light—can stand still against the spin; the innermost stable circular orbit (ISCO) plunges from $6M$ all the way down to the horizon for co-rotating gas while being flung out to $9M$ for counter-rotating gas; and the circular shadow flattens on its approaching edge into James Bardeen's famous <strong>D-shaped silhouette</strong>.</p>
+                <p>When a black hole spins, spacetime itself is dragged into a relentless whirlpool. Spherical symmetry breaks down to axial symmetry; the event horizon shrinks from $2M$ down toward $1M$; an oblate <strong>ergosphere</strong> bulges outside the horizon where nothing – not even light – can stand still against the spin; the innermost stable circular orbit (ISCO) plunges from $6M$ all the way down to the horizon for co-rotating gas while being flung out to $9M$ for counter-rotating gas; and the circular shadow flattens on its approaching edge into James Bardeen's famous <strong>D-shaped silhouette</strong>.</p>
 
                 <p>This post upgrades the fullscreen WebGL shader to the exact <strong>Kerr metric in Boyer–Lindquist coordinates</strong>, using Brandon Carter's fourth constant of motion and Mino time to integrate turning-point-free polynomial geodesics at 60 fps right in the canvas above.</p>
 
                 <hr>
 
                 <!-- ===== 0. ANATOMY OF KERR SPACETIME ===== -->
-                <h2>0. What Changes When Spacetime Spins</h2>
+                <h2 id="what-changes-when-spacetime-spins">0. What Changes When Spacetime Spins</h2>
                 <p>Working in geometric units $G = c = M = 1$, a rotating black hole is completely characterized by a single dimensionless spin parameter $a \equiv J/M^2 \in [0, 1)$, where $J$ is angular momentum:</p>
 
                 <dl class="kv">
@@ -143,7 +128,7 @@
                 <hr>
 
                 <!-- ===== 1. BOYER-LINDQUIST METRIC & ERGOSPHERE ===== -->
-                <h2>1. The Boyer–Lindquist Metric and the Ergosphere</h2>
+                <h2 id="the-boyerlindquist-metric-and-the-ergosphere">1. The Boyer–Lindquist Metric and the Ergosphere</h2>
                 <p>In Boyer–Lindquist coordinates $(t, r, \theta, \varphi)$ with $G = c = M = 1$, the Kerr line element takes the form:</p>
 
                 <div class="math-block">
@@ -158,14 +143,14 @@
                 <div class="math-block">
                     <div class="math-label">Static limit (ergosphere) vs. event horizon and frame-dragging rate</div>
                     $$r_{\text{ergo}}(\theta) = 1 + \sqrt{1 - a^2\cos^2\theta}, \qquad r_+ = 1 + \sqrt{1 - a^2}, \qquad \omega(r, \theta) = -\frac{g_{t\varphi}}{g_{\varphi\varphi}} = \frac{2ar}{(r^2+a^2)^2 - a^2\Delta\sin^2\theta}$$
-                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">Inside the ergosphere ($r_+ < r < r_{\text{ergo}}(\theta)$), $g_{tt} > 0$: the coordinate vector $\partial_t$ becomes spacelike, forcing every timelike particle and photon to rotate with $d\varphi/dt > 0$. Toggle the gold <strong>Ergosphere</strong> pill in the simulation above to render this oblate static-limit surface directly around the shadow.</p>
+                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">Inside the ergosphere ($r_+ \lt r \lt r_{\text{ergo}}(\theta)$), $g_{tt} \gt 0$: the coordinate vector $\partial_t$ becomes spacelike, forcing every timelike particle and photon to rotate with $d\varphi/dt \gt 0$. Toggle the gold <strong>Ergosphere</strong> pill in the simulation above to render this oblate static-limit surface directly around the shadow.</p>
                 </div>
 
                 <hr>
 
                 <!-- ===== 2. CARTER'S CONSTANT & MINO TIME ===== -->
-                <h2>2. Carter's Constant &amp; Polynomial Geodesics in Mino Time</h2>
-                <p>In Schwarzschild spacetime, spherical symmetry meant every light ray lived in a flat 2D plane through the origin. In Kerr spacetime, frame dragging twists trajectories out of their initial plane—rays wobble across latitude $\theta$ while corkscrewing in azimuth $\varphi$.</p>
+                <h2 id="carter-s-constant-polynomial-geodesics-in-mino-time">2. Carter's Constant &amp; Polynomial Geodesics in Mino Time</h2>
+                <p>In Schwarzschild spacetime, spherical symmetry meant every light ray lived in a flat 2D plane through the origin. In Kerr spacetime, frame dragging twists trajectories out of their initial plane – rays wobble across latitude $\theta$ while corkscrewing in azimuth $\varphi$.</p>
 
                 <p>Fortunately, Kerr spacetime possesses not just energy $E = -p_t$ and axial angular momentum $L_z = p_\varphi$, but also <strong>Carter's constant</strong> $Q$, associated with a rank-2 Killing tensor. Dividing by $E$, two conserved impact parameters label every pixel's ray from the moment it leaves the camera:</p>
 
@@ -243,7 +228,7 @@ for (int i = 0; i &lt; MAX_STEPS; i++) {
                 <hr>
 
                 <!-- ===== 3. BARDEEN'S D-SHAPED SHADOW ===== -->
-                <h2>3. Why Gargantua's Shadow is D-Shaped</h2>
+                <h2 id="why-gargantua-s-shadow-is-d-shaped">3. Why Gargantua's Shadow is D-Shaped</h2>
                 <p>Click the <strong>D-Shadow Guide</strong> pill in the controls above and drag the <strong>Kerr Spin · $a/M$</strong> slider from $0.000$ up to $0.998$. At $a = 0$, the black shadow sits centered inside the dashed cyan circle of radius $\sqrt{27}M \approx 5.196M$. As you spin the hole up, the entire black silhouette slides to the right (receding side) while its left (prograde, approaching) edge flattens into a vertical gold chord.</p>
 
                 <p>Why? In a non-rotating hole, unstable photon orbits all live at a single sphere $r_{\text{ph}} = 3M$. In Kerr spacetime, frame dragging helps photons orbiting <em>with</em> the spin stay aloft much closer to the horizon, while photons fighting <em>against</em> the spin must stay much farther out. The single photon sphere splits into a continuous shell of spherical photon orbits bounded by the prograde ($r_{\text{ph}}^-$) and retrograde ($r_{\text{ph}}^+$) equatorial photon rings:</p>
@@ -258,7 +243,7 @@ for (int i = 0; i &lt; MAX_STEPS; i++) {
                 <hr>
 
                 <!-- ===== 4. ISCO & CUNNINGHAM REDSHIFT ===== -->
-                <h2>4. Prograde vs. Retrograde Disks &amp; Cunningham's Exact Redshift</h2>
+                <h2 id="prograde-vs-retrograde-disks-cunningham-s-exact-redshift">4. Prograde vs. Retrograde Disks &amp; Cunningham's Exact Redshift</h2>
                 <p>In Part 1, our "Spin" slider was an honest stand-in that moved the inner disk edge manually inside a static Schwarzschild metric. Here, the inner edge of the accretion disk is locked to the exact general-relativistic <strong>Innermost Stable Circular Orbit ($r_{\text{ISCO}}$)</strong> derived by Bardeen, Press, and Teukolsky (1972):</p>
 
                 <div class="math-block">
@@ -308,7 +293,7 @@ if (rr &gt; uIsco &amp;&amp; rr &lt; rOutDisk) {
                 <hr>
 
                 <!-- ===== 5. RENDER PIPELINE ===== -->
-                <h2>5. The Kerr Render Pipeline</h2>
+                <h2 id="the-kerr-render-pipeline">5. The Kerr Render Pipeline</h2>
                 <p>Putting the pieces together, each pixel converts its view-plane ray into conserved Carter constants $(\xi, \eta)$, integrates the polynomial Mino-time equations across the ergosphere and equatorial plane, and accumulates exact Cunningham-shifted blackbody emission:</p>
 
                 <div class="flow">
@@ -343,10 +328,10 @@ if (rr &gt; uIsco &amp;&amp; rr &lt; rOutDisk) {
                 <hr>
 
                 <!-- ===== 6. COMPARISON TABLE ===== -->
-                <h2>6. Schwarzschild vs. True Kerr: What Changed</h2>
+                <h2 id="schwarzschild-vs-true-kerr-what-changed">6. Schwarzschild vs. True Kerr: What Changed</h2>
                 <p>Comparing the static spacetime of <a href="rendering-a-black-hole.html">Part 1</a> against the spinning Kerr spacetime built here highlights how much physics hides inside that single spin parameter $a/M$:</p>
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr>
                             <th>Feature</th>
@@ -386,15 +371,16 @@ if (rr &gt; uIsco &amp;&amp; rr &lt; rOutDisk) {
                             <td>Exact Cunningham factor $g(r,\xi) = [u^t(1 - \Omega_K\xi)]^{-1}$</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
 
-                <p>Try clicking the <strong>Gargantua (a=0.998)</strong> and <strong>Schwarzschild (a=0)</strong> preset buttons back-to-back in the live simulation at the top of the page—watching the horizon contract, the prograde disk plunge inward to $1.24M$, and the shadow snap into Bardeen's D-profile brings five decades of general-relativistic black hole optics into a single browser tab.</p>
+                <p>Try clicking the <strong>Gargantua (a=0.998)</strong> and <strong>Schwarzschild (a=0)</strong> preset buttons back-to-back in the live simulation at the top of the page – watching the horizon contract, the prograde disk plunge inward to $1.24M$, and the shadow snap into Bardeen's D-profile brings five decades of general-relativistic black hole optics into a single browser tab.</p>
 
             </article>
         </div>
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -410,35 +396,6 @@ if (rr &gt; uIsco &amp;&amp; rr &lt; rOutDisk) {
         </div>
     </footer>
 
-    <script>
-    function copyCode(btn) {
-        const pre = btn.parentElement.querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => {
-                btn.innerText = 'Copy';
-                btn.classList.remove('copied');
-            }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else {
-            fallbackCopy(text, onCopied);
-        }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 </body>
 
 </html>

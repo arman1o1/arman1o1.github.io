@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>World Models &amp; Video DiTs: 3D Causal VAEs, Spatiotemporal RoPE &amp; Action-Conditioned Rollouts | arman1o1 blog</title>
     <meta name="description" content="From 2D Flow Matching to interactive World Models: 3D Causal VAE temporal padding, factorized 3D RoPE, Diffusion Forcing per-frame noise schedules, and fighting autoregressive drift." />
@@ -26,35 +27,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light')document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement && document.body) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-      window.addEventListener("load", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -67,11 +50,12 @@
 
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
-                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
                 <a href="../physics/index.html" class="nav-link">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -108,7 +92,7 @@
 
                 <hr>
 
-                <h2>1. The 3D Causal VAE &amp; Spatiotemporal Compression</h2>
+                <h2 id="the-3d-causal-vae-spatiotemporal-compression">1. The 3D Causal VAE &amp; Spatiotemporal Compression</h2>
                 <p>A 5-second 720p video at 24 FPS has $120 \times 720 \times 1280 \times 3 \approx 332\text{ million}$ pixel values. A 3D Causal VAE compresses this by $4\times$ temporally and $8\times 8$ spatially (a $256\times$ reduction) into a latent tube $\mathbf{z} \in \mathbb{R}^{C \times (1 + (T-1)/4) \times (H/8) \times (W/8)}$. Crucially, <strong>frame 0 is compressed independently</strong> as a standalone image while every subsequent temporal convolution uses <strong>causal (left-only) padding</strong>:</p>
 
                 <div class="math-block">
@@ -183,7 +167,7 @@ def apply_3d_rope(q: torch.Tensor, freqs_t, freqs_h, freqs_w):
                     <strong>World-Model Exposure Bias Footgun:</strong> If you condition autoregressive rollouts on strictly clean ($\tau_{\lt t} = 0$) history frames, tiny per-frame VAE reconstruction errors compound into gray mush within 30 frames. Adding a small <strong>history noise augmentation</strong> ($\tau_{\lt t} \approx 0.05$–$0.10$) during both training and rollout teaches the DiT to project slightly drifted frames back onto the natural video manifold!
                 </div>
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr><th>Architecture</th><th>Attention Pattern</th><th>Rollout Horizon</th><th>Interactive Action Control</th></tr>
                     </thead>
@@ -191,7 +175,7 @@ def apply_3d_rope(q: torch.Tensor, freqs_t, freqs_h, freqs_w):
                         <tr><td><strong>Bidirectional Video DiT (CogVideoX)</strong></td><td>Full 3D spatiotemporal</td><td>Fixed clip (5–10 s)</td><td>Text/image prompt only</td></tr>
                         <tr><td><strong>Diffusion Forcing World Model</strong></td><td>Block-causal + per-frame $\tau_t$</td><td>Open-ended streaming</td><td>Per-frame keyboard/camera $\mathbf{a}_t$ via AdaLN</td></tr>
                     </tbody>
-                </table>
+                </table></div>
 
 
             </article>
@@ -199,6 +183,7 @@ def apply_3d_rope(q: torch.Tensor, freqs_t, freqs_h, freqs_w):
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -213,40 +198,6 @@ def apply_3d_rope(q: torch.Tensor, freqs_t, freqs_h, freqs_w):
             </a>
         </div>
     </footer>
-
-
-    <script>
-    (function() {
-        const cb = document.getElementById('theme-toggle-checkbox');
-        if (cb) {
-            cb.checked = document.documentElement.classList.contains('dark');
-            cb.addEventListener('change', () => {
-                document.documentElement.classList.toggle('dark', cb.checked);
-                try { localStorage.setItem('theme', cb.checked ? 'dark' : 'light'); } catch(e) {}
-            });
-        }
-    })();
-    function copyCode(btn) {
-        const pre = btn.closest('.code-card').querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else { fallbackCopy(text, onCopied); }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
-
 
 </body>
 

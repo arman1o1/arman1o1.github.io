@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SE(3)-Equivariant Flow Matching on Lie Groups: Geodesic Interpolants &amp; Matrix Exponential Maps (FoldFlow) | arman1o1 blog</title>
     <meta name="description"
@@ -27,35 +28,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light')document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement && document.body) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-      window.addEventListener("load", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -68,11 +51,12 @@
 
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
-                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
                 <a href="../physics/index.html" class="nav-link">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -110,7 +94,7 @@
 
                 <hr>
 
-                <h2>0. Geodesic Interpolants &amp; Exponential/Logarithmic Maps on $\mathrm{SO}(3)$</h2>
+                <h2 id="geodesic-interpolants-exponential-logarithmic-maps-on-mathrm-so-3">0. Geodesic Interpolants &amp; Exponential/Logarithmic Maps on $\mathrm{SO}(3)$</h2>
                 <p>The special orthogonal group $\mathrm{SO}(3) = \{R \in \mathbb{R}^{3 \times 3} : R^\top R = I,\, \det R = +1\}$ has a Lie algebra $\mathfrak{so}(3)$ consisting of $3 \times 3$ skew-symmetric matrices $\Omega = -\Omega^\top$, isomorphic to axis-angle vectors $\vec{\omega} \in \mathbb{R}^3$ via the hat operator $\hat{\cdot} : \mathbb{R}^3 \to \mathfrak{so}(3)$. Equipping $\mathrm{SO}(3)$ with the canonical bi-invariant Frobenius metric $\langle \Omega_1, \Omega_2 \rangle_{\mathrm{SO}(3)} = \frac{1}{2}\mathrm{Tr}(\Omega_1^\top \Omega_2)$ yields closed-form geodesic interpolants:</p>
 
                 <div class="math-block">
@@ -155,7 +139,7 @@
 
                 <hr>
 
-                <h2>1. Runnable PyTorch Reference: Exact $\mathrm{SO}(3)$ Rodrigues Geodesic Flow &amp; Tangent Loss</h2>
+                <h2 id="runnable-pytorch-reference-exact-mathrm-so-3-rodrigues-geodesic-flow-tangent-loss">1. Runnable PyTorch Reference: Exact $\mathrm{SO}(3)$ Rodrigues Geodesic Flow &amp; Tangent Loss</h2>
                 <p>The self-contained PyTorch script below implements singularity-safe $\mathrm{SO}(3)$ exponential and logarithmic maps and verifies that geodesic interpolation preserves $\det(R_t) = 1.000000$ and orthogonality:</p>
 
                 <details class="code-card">
@@ -208,9 +192,9 @@ if __name__ == "__main__":
 
                 <hr>
 
-                <h2>2. 3D Molecular &amp; Protein Generative Frameworks: Head-to-Head</h2>
+                <h2 id="3d-molecular-protein-generative-frameworks-head-to-head">2. 3D Molecular &amp; Protein Generative Frameworks: Head-to-Head</h2>
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr>
                             <th>Framework</th>
@@ -239,13 +223,14 @@ if __name__ == "__main__":
                             <td>Preserved ($\det R_t \equiv 1$) with $2\text{–}5\times$ faster convergence</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
 
             </article>
         </div>
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -261,45 +246,6 @@ if __name__ == "__main__":
         </div>
     </footer>
 
-    <script>
-    (function() {
-        const cb = document.getElementById('theme-toggle-checkbox');
-        if (cb) {
-            cb.checked = document.documentElement.classList.contains('dark');
-            cb.addEventListener('change', function() {
-                document.documentElement.classList.toggle('dark', cb.checked);
-                try { localStorage.setItem('theme', cb.checked ? 'dark' : 'light'); } catch(e) {}
-            });
-        }
-    })();
-    function copyCode(btn) {
-        const pre = btn.parentElement.querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => {
-                btn.innerText = 'Copy';
-                btn.classList.remove('copied');
-            }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else {
-            fallbackCopy(text, onCopied);
-        }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 </body>
 
 </html>

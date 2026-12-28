@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Attention Engineering: From MHA to GQA, MLA &amp; FlashAttention | arman1o1 blog</title>
     <meta name="description"
@@ -27,35 +28,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light')document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement && document.body) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-      window.addEventListener("load", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -68,11 +51,12 @@
 
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
-                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
                 <a href="../physics/index.html" class="nav-link">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -111,13 +95,13 @@
                 <hr>
 
                 <!-- ===== 0. ROOFLINE & PIPELINE ===== -->
-                <h2>0. The Hardware Bottleneck: Arithmetic Intensity &amp; KV-Cache Scaling</h2>
+                <h2 id="the-hardware-bottleneck-arithmetic-intensity-kv-cache-scaling">0. The Hardware Bottleneck: Arithmetic Intensity &amp; KV-Cache Scaling</h2>
                 <p>To understand why standard Multi-Head Attention fails at scale, we must separate the two regimes of LLM execution: <strong>Prefill / Training</strong> (parallel over sequence length $S$) and <strong>Autoregressive Decoding</strong> (sequential, generating 1 token at a time against $S$ cached tokens).</p>
 
                 <div class="math-block">
                     <div class="math-label">KV-Cache Memory Footprint &amp; Arithmetic Intensity</div>
                     $$M_{\text{KV}} = 2 \cdot B \cdot S \cdot L \cdot (n_{\text{kv}} d_h) \cdot b_{\text{bytes}}, \qquad \mathcal{I} = \frac{\text{FLOPs}}{\text{Bytes Transferred (HBM} \leftrightarrow \text{SRAM)}}$$
-                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">where $B$ is batch size, $S$ is sequence length, $L$ is layer count, $n_{\text{kv}}$ is KV head count, $d_h$ is head dimension, and $b_{\text{bytes}} \in \{1, 2\}$ (FP8 vs. BF16). On an NVIDIA H100 SXM5 ($989\text{ TFLOP/s}$ BF16 dense, $3.35\text{ TB/s}$ HBM3), the ridge point is $\mathcal{I}_{\text{ridge}} \approx 295\text{ FLOPs/byte}$. Any kernel with arithmetic intensity $\mathcal{I} &lt; 295$ is strictly memory-bandwidth bound.</p>
+                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">where $B$ is batch size, $S$ is sequence length, $L$ is layer count, $n_{\text{kv}}$ is KV head count, $d_h$ is head dimension, and $b_{\text{bytes}} \in \{1, 2\}$ (FP8 vs. BF16). On an NVIDIA H100 SXM5 ($989\text{ TFLOP/s}$ BF16 dense, $3.35\text{ TB/s}$ HBM3), the ridge point is $\mathcal{I}_{\text{ridge}} \approx 295\text{ FLOPs/byte}$. Any kernel with arithmetic intensity $\mathcal{I} \lt 295$ is strictly memory-bandwidth bound.</p>
                 </div>
 
                 <p>During autoregressive decoding of a single query token ($S_q = 1$) attending to $S$ cached keys and values in BF16 ($2\text{ bytes/elem}$), computing $q K^\top$ requires $2 \cdot n_q \cdot d_h \cdot S$ FLOPs while streaming $2 \cdot n_{\text{kv}} \cdot d_h \cdot S$ bytes of $K$ from HBM. Adding the attention-value contraction $P V$ adds another $2 \cdot n_q \cdot d_h \cdot S$ FLOPs while streaming $2 \cdot n_{\text{kv}} \cdot d_h \cdot S$ bytes of $V$. Thus, the arithmetic intensity of decoding attention is:</p>
@@ -223,7 +207,7 @@
                 <hr>
 
                 <!-- ===== 1. ROPE & YARN ===== -->
-                <h2>1. Rotary Position Embeddings (RoPE) &amp; Long-Context Scaling</h2>
+                <h2 id="rotary-position-embeddings-rope-long-context-scaling">1. Rotary Position Embeddings (RoPE) &amp; Long-Context Scaling</h2>
                 <p>Absolute positional embeddings ($x_m + p_m$) break translation invariance, while additive relative biases ($q_m^\top k_n + b_{m-n}$) prevent linear-time KV caching or FlashAttention fusion. Su et al. (2021) solved this by asking: <em>what mapping $f(x, m)$ guarantees that the inner product $\langle f(q, m), f(k, n) \rangle$ depends strictly on $q$, $k$, and their relative distance $(m - n)$?</em></p>
 
                 <h3>Complex-Plane Derivation</h3>
@@ -239,13 +223,13 @@
                 <p>Each subspace $j$ has wavelength $\lambda_j = \frac{2\pi}{\theta_j} = 2\pi \cdot \text{base}^{2j/d_h}$. When stretching context from pre-training length $L_{\text{train}}$ to $L_{\text{ext}} = s \cdot L_{\text{train}}$:</p>
                 <ul>
                     <li><strong>Linear Position Interpolation (PI)</strong> scales all frequencies uniformly ($\theta_j' = \theta_j / s$), crowding high-frequency local token distinctions together and blurring local syntax.</li>
-                    <li><strong>NTK-Aware &amp; YaRN Scaling</strong> (Peng et al., 2023) partitions dimensions by wavelength ratio $r_j = L_{\text{train}} / \lambda_j$: high-frequency dimensions ($r_j &gt; \beta_{\text{fast}}$, many full rotations seen during training) are <em>not interpolated at all</em>, low-frequency dimensions ($r_j &lt; \alpha_{\text{slow}}$) are linearly interpolated by $1/s$, and intermediate dimensions are smoothly blended via a ramp function $\gamma(r_j)$, paired with an attention temperature correction $\sqrt{1/t} = 0.1 \ln(s) + 1$.</li>
+                    <li><strong>NTK-Aware &amp; YaRN Scaling</strong> (Peng et al., 2023) partitions dimensions by wavelength ratio $r_j = L_{\text{train}} / \lambda_j$: high-frequency dimensions ($r_j \gt \beta_{\text{fast}}$, many full rotations seen during training) are <em>not interpolated at all</em>, low-frequency dimensions ($r_j \lt \alpha_{\text{slow}}$) are linearly interpolated by $1/s$, and intermediate dimensions are smoothly blended via a ramp function $\gamma(r_j)$, paired with an attention temperature correction $\sqrt{1/t} = 0.1 \ln(s) + 1$.</li>
                 </ul>
 
                 <hr>
 
                 <!-- ===== 2. GQA ===== -->
-                <h2>2. Grouped-Query Attention (GQA)</h2>
+                <h2 id="grouped-query-attention-gqa">2. Grouped-Query Attention (GQA)</h2>
                 <p>Grouped-Query Attention (Ainslie et al., 2023) partitions $n_q$ query heads into $n_{\text{kv}}$ groups of size $G = n_q / n_{\text{kv}}$. Every query head $q_{g, i}$ ($i \in \{1,\dots,G\}$) within group $g \in \{1,\dots,n_{\text{kv}}\}$ shares the exact same key $K_g \in \mathbb{R}^{S \times d_h}$ and value $V_g \in \mathbb{R}^{S \times d_h}$:</p>
 
                 <div class="math-block">
@@ -273,7 +257,7 @@ def precompute_rope_cache(seq_len: int, head_dim: int, base: float = 500000.0, d
     freqs = torch.outer(positions, theta)  # [seq_len, head_dim // 2]
     return freqs.cos()[None, None, :, :], freqs.sin()[None, None, :, :]
 
-def apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+def apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -&gt; torch.Tensor:
     """Applies Rotary Position Embedding to x of shape [B, H, S, D]."""
     x_even = x[..., 0::2]
     x_odd = x[..., 1::2]
@@ -296,7 +280,7 @@ class GroupedQueryAttention(nn.Module):
         self.wv = nn.Linear(d_model, n_kv * head_dim, bias=False)
         self.wo = nn.Linear(n_q * head_dim, d_model, bias=False)
 
-    def forward(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -&gt; torch.Tensor:
         B, S, _ = x.shape
         q = self.wq(x).view(B, S, self.n_q, self.head_dim).transpose(1, 2)   # [B, n_q, S, D]
         k = self.wk(x).view(B, S, self.n_kv, self.head_dim).transpose(1, 2)  # [B, n_kv, S, D]
@@ -305,7 +289,7 @@ class GroupedQueryAttention(nn.Module):
         q = apply_rope(q, cos[:, :, :S, :], sin[:, :, :S, :])
         k = apply_rope(k, cos[:, :, :S, :], sin[:, :, :S, :])
 
-        # Zero-copy grouped broadcast: reshape Q -> [B, n_kv, G, S, D], K/V -> [B, n_kv, 1, S, D]
+        # Zero-copy grouped broadcast: reshape Q -&gt; [B, n_kv, G, S, D], K/V -&gt; [B, n_kv, 1, S, D]
         q_grouped = q.view(B, self.n_kv, self.group_size, S, self.head_dim)
         k_grouped = k.unsqueeze(2)
         v_grouped = v.unsqueeze(2)
@@ -323,7 +307,7 @@ class GroupedQueryAttention(nn.Module):
                 <hr>
 
                 <!-- ===== 3. DEEPSEEK MLA ===== -->
-                <h2>3. Multi-Head Latent Attention (MLA): Low-Rank KV Compression &amp; Weight Absorption</h2>
+                <h2 id="multi-head-latent-attention-mla-low-rank-kv-compression-weight-absorption">3. Multi-Head Latent Attention (MLA): Low-Rank KV Compression &amp; Weight Absorption</h2>
                 <p>While GQA shrinks the KV cache by tying heads together, it restricts every head in a group to identical key/value subspaces. Introduced in DeepSeek-V2 and DeepSeek-V3 (Liu et al., 2024), <strong>Multi-Head Latent Attention (MLA)</strong> achieves a <em>smaller</em> KV cache than GQA while preserving <em>distinct</em> per-head keys and values.</p>
 
                 <h3>Step 1: Joint Low-Rank KV Compression</h3>
@@ -446,7 +430,7 @@ class MultiHeadLatentAttention(nn.Module):
         self.w_uv = nn.Parameter(torch.randn(n_heads, d_head, d_c) / math.sqrt(d_c))
         self.wo = nn.Linear(n_heads * d_head, d_model, bias=False)
 
-    def forward_unabsorbed(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+    def forward_unabsorbed(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -&gt; torch.Tensor:
         """Training / Prefill formulation: explicitly materializes per-head K^C and V^C."""
         B, S, _ = x.shape
         q_c = self.wq_c(x).view(B, S, self.n_heads, self.d_head).transpose(1, 2)  # [B, H, S, d_h]
@@ -457,9 +441,9 @@ class MultiHeadLatentAttention(nn.Module):
         k_r = self.wk_r(x).unsqueeze(1)                                           # [B, 1, S, d_r]
         k_r = apply_rope(k_r, cos[:, :, :S, :], sin[:, :, :S, :])
 
-        # Up-project latent c_kv -> k_c, v_c of shape [B, H, S, d_h]
-        k_c = torch.einsum("bsd,hcd->bhsc", c_kv, self.w_uk)
-        v_c = torch.einsum("bsd,hcd->bhsc", c_kv, self.w_uv)
+        # Up-project latent c_kv -&gt; k_c, v_c of shape [B, H, S, d_h]
+        k_c = torch.einsum("bsd,hcd-&gt;bhsc", c_kv, self.w_uk)
+        v_c = torch.einsum("bsd,hcd-&gt;bhsc", c_kv, self.w_uv)
 
         scores = (torch.matmul(q_c, k_c.transpose(-2, -1)) +
                   torch.matmul(q_r, k_r.transpose(-2, -1))) * self.scale
@@ -469,7 +453,7 @@ class MultiHeadLatentAttention(nn.Module):
         out = torch.matmul(attn, v_c)                                             # [B, H, S, d_h]
         return self.wo(out.transpose(1, 2).reshape(B, S, -1))
 
-    def forward_absorbed(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+    def forward_absorbed(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -&gt; torch.Tensor:
         """Inference formulation: caches ONLY c_kv [B, S, d_c] and k_r [B, 1, S, d_r]."""
         B, S, _ = x.shape
         q_c = self.wq_c(x).view(B, S, self.n_heads, self.d_head).transpose(1, 2)  # [B, H, S, d_h]
@@ -480,8 +464,8 @@ class MultiHeadLatentAttention(nn.Module):
         c_kv = self.w_dkv(x)                                                      # [B, S, d_c]
         k_r = apply_rope(self.wk_r(x).unsqueeze(1), cos[:, :, :S, :], sin[:, :, :S, :])
 
-        # Absorb W_UK into query: q_absorbed = (W_UK)^T q_c -> [B, H, S, d_c]
-        q_absorbed = torch.einsum("bhsd,hdo->bhso", q_c, self.w_uk)
+        # Absorb W_UK into query: q_absorbed = (W_UK)^T q_c -&gt; [B, H, S, d_c]
+        q_absorbed = torch.einsum("bhsd,hdo-&gt;bhso", q_c, self.w_uk)
 
         # Compute scores directly against compressed latent c_kv [B, 1, S, d_c]
         scores_c = torch.matmul(q_absorbed, c_kv.unsqueeze(1).transpose(-2, -1))
@@ -491,7 +475,7 @@ class MultiHeadLatentAttention(nn.Module):
 
         # Aggregate in latent space first [B, H, S, d_c], then apply W_UV
         latent_context = torch.matmul(attn, c_kv.unsqueeze(1))                    # [B, H, S, d_c]
-        out = torch.einsum("bhso,hdo->bhsd", latent_context, self.w_uv)           # [B, H, S, d_h]
+        out = torch.einsum("bhso,hdo-&gt;bhsd", latent_context, self.w_uv)           # [B, H, S, d_h]
         return self.wo(out.transpose(1, 2).reshape(B, S, -1))</code></pre>
                     </div>
                 </details>
@@ -499,7 +483,7 @@ class MultiHeadLatentAttention(nn.Module):
                 <hr>
 
                 <!-- ===== 4. FLASHATTENTION & ONLINE SOFTMAX ===== -->
-                <h2>4. FlashAttention &amp; Online Softmax Tiling</h2>
+                <h2 id="flashattention-online-softmax-tiling">4. FlashAttention &amp; Online Softmax Tiling</h2>
                 <p>Even with GQA or MLA compressing the KV cache during decoding, training and prefill over $S = 64\text{K}$ tokens would still crash if we materialized the $S \times S$ attention matrix $P = \text{softmax}(Q K^\top / \sqrt{d_h})$ in HBM (a single head at $S=64\text{K}$ in FP16 takes $8\text{ GB}$!). Dao et al. (2022, 2023) observed that if we tile $Q$ into blocks of $B_r$ rows and $K, V$ into blocks of $B_c$ columns inside on-chip SRAM ($192\text{ KB}$ per SM on A100, $228\text{ KB}$ on H100), we never have to write $S \times S$ intermediate matrices to HBM.</p>
 
                 <h3>The Online Softmax Recurrence</h3>
@@ -584,7 +568,7 @@ def flash_attention_v2_tiled(
     block_r: int = 32,
     block_c: int = 32,
     causal: bool = True
-) -> tuple[torch.Tensor, torch.Tensor]:
+) -&gt; tuple[torch.Tensor, torch.Tensor]:
     """
     Exact FlashAttention-2 tiled forward pass with Online Softmax recurrence.
     Returns (O, L) where O is [B, H, S, D] and L is logsumexp [B, H, S].
@@ -617,10 +601,10 @@ def flash_attention_v2_tiled(
             # 1. Tile scores S_ij = Q_i K_j^T * scale
             s_ij = torch.matmul(q_tile.float(), k_tile.float().transpose(-2, -1)) * scale
 
-            if causal and c_end > r_start:
+            if causal and c_end &gt; r_start:
                 row_idx = torch.arange(r_start, r_end, device=Q.device)[:, None]
                 col_idx = torch.arange(c_start, c_end, device=Q.device)[None, :]
-                s_ij = s_ij.masked_fill(col_idx > row_idx, float("-inf"))
+                s_ij = s_ij.masked_fill(col_idx &gt; row_idx, float("-inf"))
 
             # 2. Online Softmax running max & exponential rescaling factor
             m_ij = s_ij.max(dim=-1, keepdim=True).values
@@ -644,11 +628,11 @@ def flash_attention_v2_tiled(
                 <hr>
 
                 <!-- ===== 5. DIAGNOSTICS & FAILURE MODES ===== -->
-                <h2>5. Failure Modes &amp; Systems Diagnostics Playbook</h2>
+                <h2 id="failure-modes-systems-diagnostics-playbook">5. Failure Modes &amp; Systems Diagnostics Playbook</h2>
                 <p>When scaling attention layers to 100B+ parameters or 128K+ context lengths, three subtle failure modes regularly break training or inference:</p>
 
                 <div class="callout callout-danger">
-                    <strong>1. QK-Logit Explosion at Scale:</strong> Above ~10B parameters with high learning rates, the norm of $Q$ and $K$ projections can grow unboundedly during training, pushing pre-softmax logits $q^\top k / \sqrt{d_h} &gt; 88$ (FP32 overflow) or saturating BF16 into one-hot distributions with vanishing gradients.<br>
+                    <strong>1. QK-Logit Explosion at Scale:</strong> Above ~10B parameters with high learning rates, the norm of $Q$ and $K$ projections can grow unboundedly during training, pushing pre-softmax logits $q^\top k / \sqrt{d_h} \gt 88$ (FP32 overflow) or saturating BF16 into one-hot distributions with vanishing gradients.<br>
                     <em>Fix:</em> Apply <strong>QK-Norm</strong> (RMSNorm applied per-head to $Q$ and $K$ immediately prior to RoPE, used in Gemma-2, OLMo-2, and ViT-22B), bounding the maximum possible dot product by $\sqrt{d_h} \max_i |\gamma_i|^2$.
                 </div>
 
@@ -674,7 +658,7 @@ def flash_attention_v2_tiled(
                 <hr>
 
                 <!-- ===== 6. END-TO-END VERIFICATION ===== -->
-                <h2>6. Runnable End-to-End Verification &amp; Equivalence Test</h2>
+                <h2 id="runnable-end-to-end-verification-equivalence-test">6. Runnable End-to-End Verification &amp; Equivalence Test</h2>
                 <p>The self-contained script below verifies three fundamental invariants on synthetic tensors: (1) zero-copy broadcast GQA matches explicit <code>repeat_interleave</code> to machine precision (diff = 0.0), (2) DeepSeek MLA absorbed inference matches unabsorbed training to $\lt 10^{-6}$ max absolute error while shrinking cached KV elements by $8\times$ (and 57× on full-scale DeepSeek-V3), and (3) tiled FlashAttention-2 online softmax matches standard PyTorch SDPA on both forward outputs and log-sum-exp statistics.</p>
 
                 <details class="code-card">
@@ -692,7 +676,7 @@ def precompute_rope_cache(seq_len: int, head_dim: int, base: float = 500000.0, d
     freqs = torch.outer(positions, theta)
     return freqs.cos()[None, None, :, :], freqs.sin()[None, None, :, :]
 
-def apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+def apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -&gt; torch.Tensor:
     x_even = x[..., 0::2]
     x_odd = x[..., 1::2]
     rot_even = x_even * cos - x_odd * sin
@@ -712,7 +696,7 @@ class GroupedQueryAttention(nn.Module):
         self.wv = nn.Linear(d_model, n_kv * head_dim, bias=False)
         self.wo = nn.Linear(n_q * head_dim, d_model, bias=False)
 
-    def forward(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -&gt; torch.Tensor:
         B, S, _ = x.shape
         q = apply_rope(self.wq(x).view(B, S, self.n_q, self.head_dim).transpose(1, 2), cos[:, :, :S, :], sin[:, :, :S, :])
         k = apply_rope(self.wk(x).view(B, S, self.n_kv, self.head_dim).transpose(1, 2), cos[:, :, :S, :], sin[:, :, :S, :])
@@ -738,29 +722,29 @@ class MultiHeadLatentAttention(nn.Module):
         self.w_uv = nn.Parameter(torch.randn(n_heads, d_head, d_c) / math.sqrt(d_c))
         self.wo = nn.Linear(n_heads * d_head, d_model, bias=False)
 
-    def forward_unabsorbed(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+    def forward_unabsorbed(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -&gt; torch.Tensor:
         B, S, _ = x.shape
         q_c = self.wq_c(x).view(B, S, self.n_heads, self.d_head).transpose(1, 2)
         q_r = apply_rope(self.wq_r(x).view(B, S, self.n_heads, self.d_rope).transpose(1, 2), cos[:, :, :S, :], sin[:, :, :S, :])
         c_kv = self.w_dkv(x)
         k_r = apply_rope(self.wk_r(x).unsqueeze(1), cos[:, :, :S, :], sin[:, :, :S, :])
-        k_c = torch.einsum("bsd,hcd->bhsc", c_kv, self.w_uk)
-        v_c = torch.einsum("bsd,hcd->bhsc", c_kv, self.w_uv)
+        k_c = torch.einsum("bsd,hcd-&gt;bhsc", c_kv, self.w_uk)
+        v_c = torch.einsum("bsd,hcd-&gt;bhsc", c_kv, self.w_uv)
         scores = (torch.matmul(q_c, k_c.transpose(-2, -1)) + torch.matmul(q_r, k_r.transpose(-2, -1))) * self.scale
         attn = F.softmax(scores + torch.triu(torch.full((S, S), float("-inf"), device=x.device), diagonal=1), dim=-1)
         return self.wo(torch.matmul(attn, v_c).transpose(1, 2).reshape(B, S, -1))
 
-    def forward_absorbed(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+    def forward_absorbed(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -&gt; torch.Tensor:
         B, S, _ = x.shape
         q_c = self.wq_c(x).view(B, S, self.n_heads, self.d_head).transpose(1, 2)
         q_r = apply_rope(self.wq_r(x).view(B, S, self.n_heads, self.d_rope).transpose(1, 2), cos[:, :, :S, :], sin[:, :, :S, :])
         c_kv = self.w_dkv(x)
         k_r = apply_rope(self.wk_r(x).unsqueeze(1), cos[:, :, :S, :], sin[:, :, :S, :])
-        q_abs = torch.einsum("bhsd,hdo->bhso", q_c, self.w_uk)
+        q_abs = torch.einsum("bhsd,hdo-&gt;bhso", q_c, self.w_uk)
         scores = (torch.matmul(q_abs, c_kv.unsqueeze(1).transpose(-2, -1)) + torch.matmul(q_r, k_r.transpose(-2, -1))) * self.scale
         attn = F.softmax(scores + torch.triu(torch.full((S, S), float("-inf"), device=x.device), diagonal=1), dim=-1)
         latent_ctx = torch.matmul(attn, c_kv.unsqueeze(1))
-        return self.wo(torch.einsum("bhso,hdo->bhsd", latent_ctx, self.w_uv).transpose(1, 2).reshape(B, S, -1))
+        return self.wo(torch.einsum("bhso,hdo-&gt;bhsd", latent_ctx, self.w_uv).transpose(1, 2).reshape(B, S, -1))
 
 def flash_attention_v2_tiled(Q, K, V, block_r=32, block_c=32, causal=True):
     B, H, S, D = Q.shape
@@ -777,8 +761,8 @@ def flash_attention_v2_tiled(Q, K, V, block_r=32, block_c=32, causal=True):
         for c_start in range(0, c_limit, block_c):
             c_end = min(c_start + block_c, S)
             s_ij = torch.matmul(q_tile.float(), K[:, :, c_start:c_end, :].float().transpose(-2, -1)) * scale
-            if causal and c_end > r_start:
-                s_ij = s_ij.masked_fill(torch.arange(c_start, c_end, device=Q.device)[None, :] > torch.arange(r_start, r_end, device=Q.device)[:, None], float("-inf"))
+            if causal and c_end &gt; r_start:
+                s_ij = s_ij.masked_fill(torch.arange(c_start, c_end, device=Q.device)[None, :] &gt; torch.arange(r_start, r_end, device=Q.device)[:, None], float("-inf"))
             m_ij = s_ij.max(dim=-1, keepdim=True).values
             m_new = torch.maximum(m_i, m_ij)
             alpha, p_tilde = torch.exp(m_i - m_new), torch.exp(s_ij - m_new)
@@ -809,7 +793,7 @@ def verify_attention_stack():
         attn_rep = F.softmax(scores_rep + torch.triu(torch.full((S, S), float("-inf")), diagonal=1), dim=-1)
         out_rep = gqa.wo(torch.matmul(attn_rep, v_rep).transpose(1, 2).reshape(B, S, -1))
         gqa_diff = (out_gqa - out_rep).abs().max().item()
-    assert gqa_diff < 1e-5, f"GQA broadcast mismatch: {gqa_diff}"
+    assert gqa_diff &lt; 1e-5, f"GQA broadcast mismatch: {gqa_diff}"
 
     # 2. Verify DeepSeek MLA Unabsorbed vs. Weight-Absorbed Equivalence
     cos_r, sin_r = precompute_rope_cache(seq_len=S, head_dim=16)
@@ -820,7 +804,7 @@ def verify_attention_stack():
     mla_diff = (out_unabsorbed - out_absorbed).abs().max().item()
     mha_kv_scalars = 2 * 8 * 32          # 512 scalars/token
     mla_kv_scalars = 48 + 16             # 64 scalars/token (8x smaller!)
-    assert mla_diff < 1e-5, f"MLA absorption mismatch: {mla_diff}"
+    assert mla_diff &lt; 1e-5, f"MLA absorption mismatch: {mla_diff}"
 
     # 3. Verify Tiled FlashAttention-2 Online Softmax vs. Reference SDPA
     Q = torch.randn(B, 4, S, 32)
@@ -829,7 +813,7 @@ def verify_attention_stack():
     out_flash, lse_flash = flash_attention_v2_tiled(Q, K, V, block_r=16, block_c=16, causal=True)
     out_ref = F.scaled_dot_product_attention(Q, K, V, is_causal=True)
     flash_diff = (out_flash - out_ref).abs().max().item()
-    assert flash_diff < 1e-5, f"FlashAttention-2 mismatch: {flash_diff}"
+    assert flash_diff &lt; 1e-5, f"FlashAttention-2 mismatch: {flash_diff}"
 
     print(f"[PASS] GQA Broadcast vs Repeat Diff: {gqa_diff:.2e} (Output shape: {tuple(out_gqa.shape)})")
     print(f"[PASS] MLA Max Absorption Diff     : {mla_diff:.2e} (KV Cache: {mla_kv_scalars} vs {mha_kv_scalars} scalars/tok, 8x compression)")
@@ -843,9 +827,9 @@ if __name__ == "__main__":
                 <hr>
 
                 <!-- ===== 7. COMPARISON TABLE ===== -->
-                <h2>7. Head-to-Head Architectural Comparison</h2>
+                <h2 id="head-to-head-architectural-comparison">7. Head-to-Head Architectural Comparison</h2>
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr>
                             <th>Dimension</th>
@@ -892,13 +876,14 @@ if __name__ == "__main__":
                             <td>DeepSeek-V2, DeepSeek-V3, DeepSeek-R1</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
 
             </article>
         </div>
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -914,35 +899,6 @@ if __name__ == "__main__":
         </div>
     </footer>
 
-    <script>
-    function copyCode(btn) {
-        const pre = btn.parentElement.querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => {
-                btn.innerText = 'Copy';
-                btn.classList.remove('copied');
-            }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else {
-            fallbackCopy(text, onCopied);
-        }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 </body>
 
 </html>

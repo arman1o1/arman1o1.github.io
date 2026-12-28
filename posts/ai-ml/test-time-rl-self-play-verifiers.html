@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Test-Time Reinforcement Learning &amp; Self-Play Verifiers: Scaling Reasoning Without Human Labels | arman1o1 blog</title>
     <meta name="description" content="How TTRL majority-vote RL, Absolute Zero Proposer-Solver code self-play, and Test-Time Self-Play bootstrap reasoning curricula without human-labeled ground truth." />
@@ -26,35 +27,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light')document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement && document.body) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-      window.addEventListener("load", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -67,11 +50,12 @@
 
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
-                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
                 <a href="../physics/index.html" class="nav-link">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -108,7 +92,7 @@
 
                 <hr>
 
-                <h2>1. TTRL: Majority-Vote Pseudo-Labels as Online RL Rewards</h2>
+                <h2 id="ttrl-majority-vote-pseudo-labels-as-online-rl-rewards">1. TTRL: Majority-Vote Pseudo-Labels as Online RL Rewards</h2>
                 <p>Given an unlabeled test prompt $x$, TTRL rolls out $G$ trajectories $\{y_1, \dots, y_G\} \sim \pi_\theta(\cdot \mid x)$, extracts the final answer $\hat{a}_i$ from each, and computes the majority-vote consensus $y^* = \arg\max_a \sum_{i=1}^G \mathbb{I}[\hat{a}_i = a]$. Every rollout matching $y^*$ receives reward $r_i = 1$, and $\pi_\theta$ takes an online GRPO gradient step directly on the unlabeled test batch:</p>
 
                 <div class="math-block">
@@ -116,7 +100,7 @@
                     $$r_i^{\text{TTRL}} = \mathbb{I}\!\left[\hat{a}_i = \mathrm{mode}(\hat{a}_{1:G})\right], \qquad r_{\text{propose}}^{\text{AZR}}(\tau) = \begin{cases} 0 & \text{if } \bar{p}(\tau) \in \{0, 1\} \\ 1 - |2\bar{p}(\tau) - 1| & \text{otherwise} \end{cases}$$
                 </div>
 
-                <h2>2. Absolute Zero: Code-Executed Proposer–Solver Self-Play</h2>
+                <h2 id="absolute-zero-code-executed-proposersolver-self-play">2. Absolute Zero: Code-Executed Proposer–Solver Self-Play</h2>
                 <p>Majority voting fails if the model is confidently wrong ($\mathrm{mode} \neq a_{\text{true}}$). <strong>Absolute Zero (AZR)</strong> replaces consensus with a deterministic <strong>Python sandbox</strong> as an incorruptible external oracle. One shared LLM plays two roles: a <em>Proposer</em> that invents new deduction/abduction/induction coding puzzles, and a <em>Solver</em> that solves them. The Proposer is rewarded most when the Solver's pass rate $\bar{p}(\tau)$ sits right at $50\%$ – automatically tracking the model's exact zone of proximal development with zero external datasets.</p>
 
                 <div class="flow">
@@ -167,7 +151,7 @@ def azr_proposer_learnability_reward(solver_pass_rate: float) -&gt; float:
                     <strong>Self-Play Collapse Footguns:</strong> (1) <em>Mode collapse in TTRL</em>: without a KL penalty $\beta D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}})$ and entropy floor, majority-vote RL rapidly collapses onto a single short heuristic – even when wrong. (2) <em>Proposer reward hacking</em>: if the sandbox doesn't enforce deterministic execution and AST safety gates (no randomness, no trivial constant outputs), the Proposer will invent degenerate tasks that maximize $p = 0.5$ via coin flips.
                 </div>
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr><th>Paradigm</th><th>Reward Signal</th><th>Needs Human Labels?</th><th>Primary Failure Mode</th></tr>
                     </thead>
@@ -177,7 +161,7 @@ def azr_proposer_learnability_reward(solver_pass_rate: float) -&gt; float:
                         <tr><td><strong>Absolute Zero (AZR)</strong></td><td>Sandbox execution + $p=0.5$ learnability</td><td><strong>No</strong></td><td>Proposer gaming / trivial puzzle drift</td></tr>
                         <tr><td><strong>Test-Time Self-Play (TTSP)</strong></td><td>Asymmetric verifier-free self-play</td><td><strong>No</strong></td><td>Near-zero base-policy coverage</td></tr>
                     </tbody>
-                </table>
+                </table></div>
 
 
             </article>
@@ -185,6 +169,7 @@ def azr_proposer_learnability_reward(solver_pass_rate: float) -&gt; float:
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -199,40 +184,6 @@ def azr_proposer_learnability_reward(solver_pass_rate: float) -&gt; float:
             </a>
         </div>
     </footer>
-
-
-    <script>
-    (function() {
-        const cb = document.getElementById('theme-toggle-checkbox');
-        if (cb) {
-            cb.checked = document.documentElement.classList.contains('dark');
-            cb.addEventListener('change', () => {
-                document.documentElement.classList.toggle('dark', cb.checked);
-                try { localStorage.setItem('theme', cb.checked ? 'dark' : 'light'); } catch(e) {}
-            });
-        }
-    })();
-    function copyCode(btn) {
-        const pre = btn.closest('.code-card').querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else { fallbackCopy(text, onCopied); }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
-
 
 </body>
 

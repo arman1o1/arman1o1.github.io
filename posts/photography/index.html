@@ -3,6 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Photography | arman1o1 blog</title>
   <meta name="description" content="Recent photographs and visual essays by arman1o1." />
@@ -25,7 +26,7 @@
   <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/styles.css">
-  <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+  <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
   <script src="../../assets/theme.js" defer></script>
 </head>
 
@@ -42,7 +43,7 @@
         <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
 <a href="../physics/index.html" class="nav-link">Physics</a>
         <a href="../movies/index.html" class="nav-link">Movies</a>
-        <a href="index.html" class="nav-link active">Photography</a>
+        <a href="index.html" class="nav-link active" aria-current="page">Photography</a>
         <a href="../life/index.html" class="nav-link">Life</a>
         <a href="../archives.html" class="nav-link">Archives</a>
         <a href="../../about/index.html" class="nav-link">About</a>
@@ -66,7 +67,7 @@
       </div>
       <a href="color-science-cie-xyz-oklab-aces-filmic-tonemapping-webgl.html" class="thought-card reveal">
         <div class="thought-thumb">
-          <img src="../../images/thumb_photos_2025-320.webp" srcset="../../images/thumb_photos_2025-320.webp 320w, ../../images/thumb_photos_2025.webp 1000w" sizes="(max-width: 768px) 100vw, 160px" width="320" height="320" alt="From Linear Sensor to Display Pixels: CIE 1931, Oklab &amp; AgX / ACES Filmic Tone Mapping in WebGL2" loading="lazy">
+          <img src="../../images/thumb_photos_2025-320.webp" srcset="../../images/thumb_photos_2025-320.webp 320w, ../../images/thumb_photos_2025.webp 1000w" sizes="(max-width: 768px) 100vw, 160px" width="320" height="320" alt="" loading="lazy">
         </div>
         <div class="thought-body">
           <div class="thought-meta">
@@ -80,7 +81,7 @@
       </a>
       <a href="raw-sensor-physics-shot-noise-bayer-demosaicing-webgl.html" class="thought-card reveal">
         <div class="thought-thumb">
-          <img src="../../images/thumb_photos_2025-320.webp" srcset="../../images/thumb_photos_2025-320.webp 320w, ../../images/thumb_photos_2025.webp 1000w" sizes="(max-width: 768px) 100vw, 160px" width="320" height="320" alt="Raw Sensor Physics: Photon Shot Noise, Bayer CFA &amp; Malvar–He–Cutler Demosaicing in WebGL2" loading="lazy">
+          <img src="../../images/thumb_photos_2025-320.webp" srcset="../../images/thumb_photos_2025-320.webp 320w, ../../images/thumb_photos_2025.webp 1000w" sizes="(max-width: 768px) 100vw, 160px" width="320" height="320" alt="" loading="lazy">
         </div>
         <div class="thought-body">
           <div class="thought-meta">
@@ -95,7 +96,7 @@
 
       <a href="future-of-video-creation.html" class="thought-card reveal">
         <div class="thought-thumb">
-          <img src="../../images/thumb_cinema-320.webp" srcset="../../images/thumb_cinema-320.webp 320w, ../../images/thumb_cinema.webp 480w" sizes="(max-width: 768px) 100vw, 160px" width="320" height="320" alt="Cinema and AI visual" loading="lazy">
+          <img src="../../images/thumb_cinema-320.webp" srcset="../../images/thumb_cinema-320.webp 320w, ../../images/thumb_cinema.webp 480w" sizes="(max-width: 768px) 100vw, 160px" width="320" height="320" alt="" loading="lazy">
         </div>
         <div class="thought-body">
           <div class="thought-meta">
@@ -110,7 +111,7 @@
 
       <a href="the-human-element.html" class="thought-card reveal">
         <div class="thought-thumb">
-          <img src="../../images/thumb_human-320.webp" srcset="../../images/thumb_human-320.webp 320w, ../../images/thumb_human.webp 480w" sizes="(max-width: 768px) 100vw, 160px" width="320" height="320" alt="Human element in photography" loading="lazy">
+          <img src="../../images/thumb_human-320.webp" srcset="../../images/thumb_human-320.webp 320w, ../../images/thumb_human.webp 480w" sizes="(max-width: 768px) 100vw, 160px" width="320" height="320" alt="" loading="lazy">
         </div>
         <div class="thought-body">
           <div class="thought-meta">
@@ -128,6 +129,7 @@
   </main>
 
   <footer class="site-footer">
+    <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
     <div class="social-icons">
       <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
         <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"

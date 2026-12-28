@@ -3,7 +3,63 @@
   // NOTE: the initial .dark class is applied by the inline snippet in <head>
   // (runs before CSS paints, so no flash). This file is loaded with `defer`.
 
+  function setupArchive() {
+    const search = document.getElementById('post-search');
+    if (!search) return;
+
+    const count = document.getElementById('post-count');
+    const normalize = text => text.normalize('NFKC').toLowerCase().trim();
+    const posts = Array.from(document.querySelectorAll('.archives-list .thought-card'), card => ({
+      card,
+      text: normalize(card.querySelector('.thought-title').textContent + ' ' +
+        card.querySelector('.thought-tag').textContent)
+    }));
+
+    function filter() {
+      const terms = normalize(search.value).split(/\s+/);
+      let matches = 0;
+      for (const { card, text } of posts) {
+        card.hidden = !terms.every(term => text.includes(term));
+        if (!card.hidden) matches++;
+      }
+      count.textContent = matches === 1 ? '1 post' : matches + ' posts';
+    }
+
+    search.addEventListener('input', filter);
+    search.closest('.archive-filter').hidden = false;
+    filter();
+  }
+
+  function setupContents() {
+    const meta = document.querySelector('article .post-meta');
+    const headings = document.querySelectorAll('article h2[id]');
+    if (!meta || headings.length < 3) return;
+
+    const contents = document.createElement('details');
+    contents.className = 'contents';
+    const summary = document.createElement('summary');
+    summary.textContent = 'On this page';
+    contents.append(summary);
+    meta.after(contents);
+
+    // Copy the formatted headings only when needed, after math has rendered.
+    contents.addEventListener('toggle', () => {
+      const list = document.createElement('ul');
+      for (const heading of headings) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = '#' + heading.id;
+        for (const node of heading.childNodes) link.append(node.cloneNode(true));
+        item.append(link);
+        list.append(item);
+      }
+      contents.append(list);
+    }, { once: true });
+  }
+
   function setup() {
+    setupArchive();
+    setupContents();
     const root = document.documentElement;
     const cb = document.getElementById('theme-toggle-checkbox');
     if (!cb) return;
@@ -40,8 +96,8 @@
     }
 
     // Scroll reveal for .reveal elements
-    const reveals = document.querySelectorAll('.reveal');
-    if (reveals.length > 0) {
+    const reveals = document.querySelectorAll('.reveal:not(.archives-list .reveal)');
+    if (reveals.length && 'IntersectionObserver' in window) {
       const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry, i) => {
           if (entry.isIntersecting) {
@@ -58,6 +114,7 @@
       });
 
       reveals.forEach(el => observer.observe(el));
+      root.classList.add('reveal-ready');
     }
 
   }

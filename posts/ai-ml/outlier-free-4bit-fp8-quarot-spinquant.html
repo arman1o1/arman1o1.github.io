@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Outlier-Free 4-Bit &amp; FP8 LLM Systems: Hadamard Invariance (QuaRot), Stiefel Rotations (SpinQuant) &amp; Blockwise FP8 | arman1o1 blog</title>
     <meta name="description"
@@ -27,35 +28,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light')document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement && document.body) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-      window.addEventListener("load", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -68,11 +51,12 @@
 
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
-                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
                 <a href="../physics/index.html" class="nav-link">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -110,7 +94,7 @@
 
                 <hr>
 
-                <h2>0. Computational Invariance of Orthogonal Residual Rotations</h2>
+                <h2 id="computational-invariance-of-orthogonal-residual-rotations">0. Computational Invariance of Orthogonal Residual Rotations</h2>
                 <p>Recall that <code>RMSNorm</code> normalizes a token vector $x \in \mathbb{R}^d$ strictly by its Euclidean $\ell_2$ norm $\|x\|_2 / \sqrt{d}$ before applying a diagonal elementwise scale $\mathrm{diag}(\gamma)$. Because orthogonal transformations preserve $\ell_2$ norms ($\|x H\|_2 \equiv \|x\|_2$), absorbing $\mathrm{diag}(\gamma)$ into the subsequent linear projection $W$ makes the entire block rotation-invariant:</p>
 
                 <div class="math-block">
@@ -158,7 +142,7 @@
 
                 <hr>
 
-                <h2>1. Runnable PyTorch Reference: Fast Walsh–Hadamard Transform (<code>FWHT</code>) &amp; W4A4 Error Verification</h2>
+                <h2 id="runnable-pytorch-reference-fast-walshhadamard-transform-fwht-w4a4-error-verification">1. Runnable PyTorch Reference: Fast Walsh–Hadamard Transform (<code>FWHT</code>) &amp; W4A4 Error Verification</h2>
                 <p>The self-contained PyTorch script below implements the $O(d \log d)$ in-place butterfly Fast Walsh–Hadamard Transform, verifies exact FP64 invariance, and measures the $2.3\times$ MSE reduction under <code>W4A4</code> symmetric quantization:</p>
 
                 <details class="code-card">
@@ -168,7 +152,7 @@
                         <pre><code class="language-python">import math
 import torch
 
-def fwht_pow2(x: torch.Tensor) -> torch.Tensor:
+def fwht_pow2(x: torch.Tensor) -&gt; torch.Tensor:
     """O(d log d) orthogonal Fast Walsh-Hadamard Transform along last dim (Ashkboos et al., arXiv:2404.00456)."""
     # x: [..., D] where D is a power of 2
     d = x.size(-1)
@@ -181,7 +165,7 @@ def fwht_pow2(x: torch.Tensor) -> torch.Tensor:
         step *= 2
     return h / math.sqrt(d)
 
-def quantize_sym_int4(t: torch.Tensor) -> torch.Tensor:
+def quantize_sym_int4(t: torch.Tensor) -&gt; torch.Tensor:
     """Per-token / per-channel symmetric 4-bit quantization to [-8, 7]."""
     scale = t.abs().amax(dim=-1, keepdim=True) / 7.0 + 1e-12
     return torch.clamp(torch.round(t / scale), -8.0, 7.0) * scale
@@ -213,9 +197,9 @@ if __name__ == "__main__":
 
                 <hr>
 
-                <h2>2. Low-Bit LLM Quantization Schemes: Head-to-Head</h2>
+                <h2 id="low-bit-llm-quantization-schemes-head-to-head">2. Low-Bit LLM Quantization Schemes: Head-to-Head</h2>
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr>
                             <th>Scheme</th>
@@ -244,13 +228,14 @@ if __name__ == "__main__":
                             <td>Zero extra overhead for $R_1$ (fused offline into weights)</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
 
             </article>
         </div>
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -266,45 +251,6 @@ if __name__ == "__main__":
         </div>
     </footer>
 
-    <script>
-    (function() {
-        const cb = document.getElementById('theme-toggle-checkbox');
-        if (cb) {
-            cb.checked = document.documentElement.classList.contains('dark');
-            cb.addEventListener('change', function() {
-                document.documentElement.classList.toggle('dark', cb.checked);
-                try { localStorage.setItem('theme', cb.checked ? 'dark' : 'light'); } catch(e) {}
-            });
-        }
-    })();
-    function copyCode(btn) {
-        const pre = btn.parentElement.querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => {
-                btn.innerText = 'Copy';
-                btn.classList.remove('copied');
-            }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else {
-            fallbackCopy(text, onCopied);
-        }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 </body>
 
 </html>

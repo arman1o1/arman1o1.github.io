@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Terrell–Penrose Rotation: What a 0.99c Flyby Actually Looks Like | arman1o1 blog</title>
     <meta name="description" content="Solving the exact retarded light-cone equation in real time to show why a Lorentz-contracted cube flying past at 0.90c visually rotates by arcsin(beta) and exposes its back face." />
@@ -26,35 +27,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light')document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement && document.body) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-      window.addEventListener("load", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -68,10 +51,11 @@
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
                 <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
-                <a href="index.html" class="nav-link active">Physics</a>
+                <a href="index.html" class="nav-link active" aria-current="location">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -106,9 +90,9 @@
 
                 <!-- ===== LIVE INTERACTIVE TERRELL-PENROSE ROTATION 3D SIM ===== -->
                 <figure style="margin:0 0 .8rem 0">
-                    <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#05070e;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
-                        <canvas id="tp-canvas" style="width:100%;height:100%;display:block"></canvas>
-                        <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
+                    <div class="sim-panel" style="position:relative;width:100%;border-radius:12px;overflow:hidden;background:#05070e;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
+                        <canvas id="tp-canvas" style="width:100%;display:block"></canvas>
+                        <div class="sim-controls" style="top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
                             <div style="display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.2)">
                                 <button type="button" class="tp-btn" data-m="terrell" onclick="window.setTpMode('terrell')" style="background:#38bdf8;color:#081018;border:0;border-radius:5px;padding:4px 9px;font-weight:700;cursor:pointer;font-size:11px">True Terrell–Penrose (Retarded Light)</button>
                                 <button type="button" class="tp-btn" data-m="lorentz" onclick="window.setTpMode('lorentz')" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">Instantaneous Lorentz Only</button>
@@ -121,7 +105,7 @@
                                 </label>
                             </div>
                         </div>
-                        <div id="tp-hud" style="position:absolute;bottom:10px;left:12px;background:rgba(12,13,18,0.82);backdrop-filter:blur(6px);padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.2);color:#cbd5e1;font-family:monospace;font-size:11px">β = 0.90c · γ = 2.29 · Apparent Terrell rotation θ = arcsin(β) = 64.2° (notice the amber trailing face!)</div>
+                        <div id="tp-hud" class="sim-status" style="bottom:10px;left:12px;background:rgba(12,13,18,0.82);backdrop-filter:blur(6px);padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.2);color:#cbd5e1;font-family:monospace;font-size:11px">β = 0.90c · γ = 2.29 · Apparent Terrell rotation θ = arcsin(β) = 64.2° (notice the amber trailing face!)</div>
                     </div>
                     <figcaption style="font-size:.86rem;color:var(--text-muted);margin-top:.55rem">
                         Interactive relativistic flyby: toggle between naive instantaneous Lorentz contraction (flat pancake) and true retarded-time photography (the cube appears rotated by $\theta = \arcsin\beta$, exposing its amber back face!).
@@ -132,7 +116,7 @@
 
                 <hr>
 
-                <h2>1. Solving the Exact Retarded Light-Cone Equation</h2>
+                <h2 id="solving-the-exact-retarded-light-cone-equation">1. Solving the Exact Retarded Light-Cone Equation</h2>
                 <p>Take a rest-frame vertex $(x_0, y_0, z_0)$ on a cube moving along $+x$ at speed $\beta c$. At observer time $t_{\text{obs}}$, Lorentz contraction places it at $x_{\text{now}} = x_0 / \gamma + \beta c\, t_{\text{obs}}$. A photon arriving at the camera at the origin at $t_{\text{obs}}$ was emitted $\tau = t_{\text{obs}} - t_{\text{emit}} \gt 0$ seconds earlier, satisfying the light-cone condition:</p>
 
                 <div class="math-block">
@@ -167,6 +151,7 @@ vec3 apparentPos = vec3(x_now - beta * tau, y0, z0); // light-travel delay rotat
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -183,40 +168,10 @@ vec3 apparentPos = vec3(x_now - beta * tau, y0, z0); // light-travel delay rotat
     </footer>
 
 
-    <script>
-    (function() {
-        const cb = document.getElementById('theme-toggle-checkbox');
-        if (cb) {
-            cb.checked = document.documentElement.classList.contains('dark');
-            cb.addEventListener('change', () => {
-                document.documentElement.classList.toggle('dark', cb.checked);
-                try { localStorage.setItem('theme', cb.checked ? 'dark' : 'light'); } catch(e) {}
-            });
-        }
-    })();
-    function copyCode(btn) {
-        const pre = btn.closest('.code-card').querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else { fallbackCopy(text, onCopied); }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 
 
-    <script>
+    <script src="../../assets/simulation-loop.js"></script>
+<script>
     (function() {
         const canvas = document.getElementById('tp-canvas');
         const ctx = canvas.getContext('2d');
@@ -262,7 +217,7 @@ vec3 apparentPos = vec3(x_now - beta * tau, y0, z0); // light-travel delay rotat
         function render() {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             const W = Math.floor(canvas.clientWidth * dpr), H = Math.floor(canvas.clientHeight * dpr);
-            if (!W || !H) { requestAnimationFrame(render); return; }
+            if (!W || !H) { return; }
             if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
             ctx.fillStyle = '#05070e';
             ctx.fillRect(0, 0, W, H);
@@ -334,9 +289,8 @@ vec3 apparentPos = vec3(x_now - beta * tau, y0, z0); // light-travel delay rotat
             const gamma = 1 / Math.sqrt(Math.max(1e-4, 1 - beta * beta));
             const deg = (Math.asin(beta) * 180 / Math.PI).toFixed(1);
             hud.textContent = `β = ${beta.toFixed(2)}c · γ = ${gamma.toFixed(2)} · Terrell Rotation θ = arcsin(β) = ${deg}° · ${mode === 'terrell' ? 'Amber trailing face visible!' : 'Naive instantaneous contraction'}`;
-            requestAnimationFrame(render);
         }
-        requestAnimationFrame(render);
+        startSimulation(canvas, render);
     })();
     </script>
 

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Turing Morphogenesis — Real-Time Gray–Scott Reaction–Diffusion in WebGL</title>
 <style>
@@ -32,6 +33,7 @@
     pointer-events: none; z-index: 10; gap: 10px;
   }
   .telemetry {
+    min-width: 0; overflow-wrap: anywhere;
     pointer-events: auto;
     background: var(--panel);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -46,6 +48,7 @@
   .telemetry .val-gold { color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
   .ctrl-wrap {
+    flex: none;
     pointer-events: auto;
     display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
   }
@@ -61,6 +64,7 @@
   .toggle-panel-btn:hover { border-color: var(--accent); }
 
   .panel {
+    position: absolute; top: 40px; right: 0;
     width: 300px; max-width: calc(100vw - 24px);
     max-height: calc(100vh - 70px); overflow-y: auto;
     background: var(--panel);
@@ -121,22 +125,22 @@
   </div>
 
   <div class="ctrl-wrap">
-    <button class="toggle-panel-btn" id="togglePanelBtn" type="button">⚙ Controls</button>
+    <button class="toggle-panel-btn" id="togglePanelBtn" type="button" aria-controls="ctrlPanel" aria-expanded="false">⚙ Controls</button>
     <div class="panel hidden" id="ctrlPanel">
       <div class="row">
-        <div class="row-head"><span>Feed Rate · <i>F</i></span><span class="v" id="valF">0.0370</span></div>
+        <div class="row-head"><label for="slF">Feed Rate · <i>F</i></label><span class="v" id="valF">0.0370</span></div>
         <input type="range" id="slF" min="0.0100" max="0.0750" step="0.0005" value="0.0370" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Kill Rate · <i>k</i></span><span class="v" id="valK">0.0600</span></div>
+        <div class="row-head"><label for="slK">Kill Rate · <i>k</i></label><span class="v" id="valK">0.0600</span></div>
         <input type="range" id="slK" min="0.0350" max="0.0680" step="0.0005" value="0.0600" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Activator Diffusion · <i>D<sub>v</sub></i></span><span class="v" id="valDv">0.105</span></div>
+        <div class="row-head"><label for="slDv">Activator Diffusion · <i>D<sub>v</sub></i></label><span class="v" id="valDv">0.105</span></div>
         <input type="range" id="slDv" min="0.065" max="0.145" step="0.005" value="0.105" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Substeps per Frame</span><span class="v" id="valSteps">14</span></div>
+        <div class="row-head"><label for="slSteps">Substeps per Frame</label><span class="v" id="valSteps">14</span></div>
         <input type="range" id="slSteps" min="2" max="24" step="2" value="14" />
       </div>
 
@@ -161,6 +165,7 @@
   </div>
 </div>
 
+<script src="simulation-loop.js"></script>
 <script>
 (function(){
   const canvas = document.getElementById('glCanvas');
@@ -559,8 +564,9 @@
   initGrid();
   window.addEventListener('resize', initGrid);
 
-  document.getElementById('togglePanelBtn').addEventListener('click', () => {
-    document.getElementById('ctrlPanel').classList.toggle('hidden');
+  document.getElementById('togglePanelBtn').addEventListener('click', (e) => {
+    const isHidden = document.getElementById('ctrlPanel').classList.toggle('hidden');
+    e.currentTarget.setAttribute('aria-expanded', String(!isHidden));
   });
 
   document.getElementById('slF').addEventListener('input', (e) => {
@@ -668,9 +674,8 @@
     gl.uniform1i(locDisplay.uState, 0);
     blit(null);
 
-    requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  startSimulation(canvas, frame);
 
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Stable Fluids — Real-Time Navier–Stokes Solver in WebGL</title>
 <style>
@@ -33,6 +34,7 @@
     pointer-events: none; z-index: 10; gap: 10px;
   }
   .telemetry {
+    min-width: 0; overflow-wrap: anywhere;
     pointer-events: auto;
     background: var(--panel);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -47,6 +49,7 @@
   .telemetry .val-gold { color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
   .ctrl-wrap {
+    flex: none;
     pointer-events: auto;
     display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
   }
@@ -62,6 +65,7 @@
   .toggle-panel-btn:hover { border-color: var(--accent); }
 
   .panel {
+    position: absolute; top: 40px; right: 0;
     width: 300px; max-width: calc(100vw - 24px);
     max-height: calc(100vh - 70px); overflow-y: auto;
     background: var(--panel);
@@ -122,26 +126,26 @@
   </div>
 
   <div class="ctrl-wrap">
-    <button class="toggle-panel-btn" id="togglePanelBtn" type="button">⚙ Controls</button>
+    <button class="toggle-panel-btn" id="togglePanelBtn" type="button" aria-controls="ctrlPanel" aria-expanded="false">⚙ Controls</button>
     <div class="panel hidden" id="ctrlPanel">
       <div class="row">
-        <div class="row-head"><span>Vorticity Confinement · <i>ε</i><sub>curl</sub></span><span class="v" id="valCurl">32.0</span></div>
+        <div class="row-head"><label for="slCurl">Vorticity Confinement · <i>ε</i><sub>curl</sub></label><span class="v" id="valCurl">32.0</span></div>
         <input type="range" id="slCurl" min="0" max="55" step="1" value="32" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Poisson Jacobi Iterations · <i>N</i><sub>iter</sub></span><span class="v" id="valJacobi">26</span></div>
+        <div class="row-head"><label for="slJacobi">Poisson Jacobi Iterations · <i>N</i><sub>iter</sub></label><span class="v" id="valJacobi">26</span></div>
         <input type="range" id="slJacobi" min="2" max="48" step="2" value="26" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Dye Dissipation · <i>γ</i><sub>q</sub></span><span class="v" id="valDiss">0.85 /s</span></div>
+        <div class="row-head"><label for="slDiss">Dye Dissipation · <i>γ</i><sub>q</sub></label><span class="v" id="valDiss">0.85 /s</span></div>
         <input type="range" id="slDiss" min="0.10" max="2.50" step="0.05" value="0.85" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Velocity Damping · <i>ν</i><sub>d</sub></span><span class="v" id="valVisc">0.08 /s</span></div>
+        <div class="row-head"><label for="slVisc">Velocity Damping · <i>ν</i><sub>d</sub></label><span class="v" id="valVisc">0.08 /s</span></div>
         <input type="range" id="slVisc" min="0.00" max="1.20" step="0.02" value="0.08" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Solver Grid Resolution</span><span class="v" id="valScale">192p</span></div>
+        <div class="row-head"><label for="slScale">Solver Grid Resolution</label><span class="v" id="valScale">192p</span></div>
         <input type="range" id="slScale" min="128" max="320" step="64" value="192" />
       </div>
 
@@ -174,6 +178,7 @@
   </div>
 </div>
 
+<script src="simulation-loop.js"></script>
 <script>
 (function(){
   const canvas = document.getElementById('glCanvas');
@@ -812,8 +817,9 @@
   });
 
   // UI bindings
-  document.getElementById('togglePanelBtn').addEventListener('click', () => {
-    document.getElementById('ctrlPanel').classList.toggle('hidden');
+  document.getElementById('togglePanelBtn').addEventListener('click', (e) => {
+    const isHidden = document.getElementById('ctrlPanel').classList.toggle('hidden');
+    e.currentTarget.setAttribute('aria-expanded', String(!isHidden));
   });
 
   document.getElementById('slCurl').addEventListener('input', (e) => {
@@ -933,7 +939,6 @@
 
   let frames = 0, lastFpsTime = performance.now();
   let simTime = 0.0;
-  let animId = null;
 
   function stepSimulation(now) {
     const dt = 0.016;
@@ -1109,21 +1114,18 @@
     gl.uniform1i(progDisplay.u['uPressure'], 3);
     blit(null);
 
-    animId = requestAnimationFrame(stepSimulation);
   }
 
   // Handle context loss & restoration gracefully
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
-    if (animId) cancelAnimationFrame(animId);
   });
   canvas.addEventListener('webglcontextrestored', () => {
     initFBOs();
     seedBurst();
-    animId = requestAnimationFrame(stepSimulation);
   });
 
-  animId = requestAnimationFrame(stepSimulation);
+  startSimulation(canvas, stepSimulation);
 })();
 </script>
 </body>

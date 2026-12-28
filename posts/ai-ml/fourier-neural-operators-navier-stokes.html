@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fourier Neural Operators (FNO) vs. PINNs: Zero-Shot Super-Resolution on Navier–Stokes | arman1o1 blog</title>
     <meta name="description"
@@ -27,35 +28,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light')document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement && document.body) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-      window.addEventListener("load", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -68,11 +51,12 @@
 
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
-                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
                 <a href="../physics/index.html" class="nav-link">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -110,7 +94,7 @@
 
                 <hr>
 
-                <h2>0. Function Approximation (PINNs) vs. Operator Learning (FNO)</h2>
+                <h2 id="function-approximation-pinns-vs-operator-learning-fno">0. Function Approximation (PINNs) vs. Operator Learning (FNO)</h2>
                 <p>Consider the 2D incompressible Navier–Stokes equations in vorticity-streamfunction form on the periodic torus $\mathbb{T}^2 = [0, 2\pi)^2$ with kinematic viscosity $\nu$:</p>
 
                 <div class="math-block">
@@ -125,7 +109,7 @@
 
                 <hr>
 
-                <h2>1. The Fourier Integral Layer &amp; Convolution Theorem</h2>
+                <h2 id="the-fourier-integral-layer-convolution-theorem">1. The Fourier Integral Layer &amp; Convolution Theorem</h2>
                 <p>An FNO layer updates a hidden function representation $v_\ell(x) \in \mathbb{R}^{d_v}$ by combining a pointwise linear bypass $W_\ell v_\ell(x)$ with a non-local Green's kernel integral operator $(\mathcal{K}_\phi v_\ell)(x) = \int_D \kappa_\phi(x - y)\, v_\ell(y)\, dy$. Applying the convolution theorem turns the spatial integral into elementwise matrix multiplication on the truncated low-frequency Fourier modes $|k| \le k_{\max}$:</p>
 
                 <div class="math-block">
@@ -180,7 +164,7 @@
 
                 <hr>
 
-                <h2>2. Self-Contained PyTorch Implementation &amp; Zero-Shot Super-Resolution Test</h2>
+                <h2 id="self-contained-pytorch-implementation-zero-shot-super-resolution-test">2. Self-Contained PyTorch Implementation &amp; Zero-Shot Super-Resolution Test</h2>
                 <p>Below is a minimal, runnable 2D FNO spectral block in PyTorch verifying exact discretization invariance between a coarse $32 \times 32$ training grid and a $128 \times 128$ zero-shot evaluation grid:</p>
 
                 <details class="code-card">
@@ -193,7 +177,7 @@ import torch.nn as nn
 
 class SpectralConv2d(nn.Module):
     """Resolution-invariant 2D Fourier integral kernel operator (Li et al., arXiv:2010.08895)."""
-    def __init__(self, in_channels: int, out_channels: int, modes_x: int, modes_y: int) -> None:
+    def __init__(self, in_channels: int, out_channels: int, modes_x: int, modes_y: int) -&gt; None:
         super().__init__()
         self.modes_x = modes_x
         self.modes_y = modes_y
@@ -206,8 +190,8 @@ class SpectralConv2d(nn.Module):
             scale * torch.randn(in_channels, out_channels, modes_x, modes_y, dtype=torch.cfloat)
         )
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # x: [B, C_in, H, W] -> x_ft: [B, C_in, H, W // 2 + 1]
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        # x: [B, C_in, H, W] -&gt; x_ft: [B, C_in, H, W // 2 + 1]
         B, _, H, W = x.shape
         with torch.amp.autocast(device_type=x.device.type, enabled=False):
             x_f32 = x.to(torch.float32).contiguous()
@@ -220,15 +204,15 @@ class SpectralConv2d(nn.Module):
             )
             # Multiply low-frequency modes along positive and negative k_x branches
             out_ft[:, :, :self.modes_x, :self.modes_y] = torch.einsum(
-                "bixy,ioxy->boxy", x_ft[:, :, :self.modes_x, :self.modes_y], self.weights_pos
+                "bixy,ioxy-&gt;boxy", x_ft[:, :, :self.modes_x, :self.modes_y], self.weights_pos
             )
             out_ft[:, :, -self.modes_x:, :self.modes_y] = torch.einsum(
-                "bixy,ioxy->boxy", x_ft[:, :, -self.modes_x:, :self.modes_y], self.weights_neg
+                "bixy,ioxy-&gt;boxy", x_ft[:, :, -self.modes_x:, :self.modes_y], self.weights_neg
             )
             # Inverse transform back to target spatial grid s=(H, W)
             return torch.fft.irfft2(out_ft, s=(H, W), norm="forward").to(x.dtype)  # [B, C_out, H, W]
 
-def verify_fno_super_resolution() -> None:
+def verify_fno_super_resolution() -&gt; None:
     torch.manual_seed(42)
     spec_conv = SpectralConv2d(in_channels=4, out_channels=4, modes_x=6, modes_y=6)
 
@@ -259,9 +243,9 @@ if __name__ == "__main__":
 
                 <hr>
 
-                <h2>3. PDE Solver Paradigms: Head-to-Head Comparison</h2>
+                <h2 id="pde-solver-paradigms-head-to-head-comparison">3. PDE Solver Paradigms: Head-to-Head Comparison</h2>
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr>
                             <th>Dimension</th>
@@ -302,13 +286,14 @@ if __name__ == "__main__":
                             <td>Fast surrogate ensembles (FourCastNet weather)</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
 
             </article>
         </div>
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -324,45 +309,6 @@ if __name__ == "__main__":
         </div>
     </footer>
 
-    <script>
-    (function() {
-        const cb = document.getElementById('theme-toggle-checkbox');
-        if (cb) {
-            cb.checked = document.documentElement.classList.contains('dark');
-            cb.addEventListener('change', function() {
-                document.documentElement.classList.toggle('dark', cb.checked);
-                try { localStorage.setItem('theme', cb.checked ? 'dark' : 'light'); } catch(e) {}
-            });
-        }
-    })();
-    function copyCode(btn) {
-        const pre = btn.parentElement.querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => {
-                btn.innerText = 'Copy';
-                btn.classList.remove('copied');
-            }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else {
-            fallbackCopy(text, onCopied);
-        }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 </body>
 
 </html>

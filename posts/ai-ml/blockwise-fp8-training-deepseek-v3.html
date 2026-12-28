@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Block-Wise FP8 Training from Scratch: 1×128 Tile Scaling &amp; Hopper WGMMA Promotion | arman1o1 blog</title>
     <meta name="description" content="How fine-grained 1×128 activation and 128×128 weight-block FP8 quantization with periodic CUDA-core FP32 accumulation eliminates delayed-scaling instability in frontier LLM pretraining." />
@@ -26,32 +27,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement && document.body) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -64,7 +50,7 @@
 
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
-                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
                 <a href="../physics/index.html" class="nav-link">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
@@ -106,7 +92,7 @@
 
                 <hr>
 
-                <h2>1. Why Per-Tensor FP8 Fails &amp; How $1\times128$ / $128\times128$ Scaling Fixes It</h2>
+                <h2 id="why-per-tensor-fp8-fails-how-1-times128-128-times128-scaling-fixes-it">1. Why Per-Tensor FP8 Fails &amp; How $1\times128$ / $128\times128$ Scaling Fixes It</h2>
                 <p>In E4M3 FP8, the maximum representable normal value is $448.0$ and precision is only 3 mantissa bits. Under standard per-tensor scaling, a single activation outlier channel of magnitude $80$ forces the global scale factor so high that normal values ($0.05$) round straight to zero. DeepSeek-V3 eliminates delayed-scaling history buffers entirely by using <strong>online fine-grained block scaling</strong> aligned to Tensor Core MMA dimensions:</p>
 
                 <div class="math-block">
@@ -147,7 +133,7 @@
                     <div class="flow-caption">Hopper WGMMA FP8 accumulators only keep ~14 bits of mantissa precision; promoting partial sums to CUDA-core FP32 registers every 128 elements prevents long-K accumulation drift.</div>
                 </div>
 
-                <h2>2. The Hardware Footgun: Hopper's 14-Bit WGMMA Accumulator</h2>
+                <h2 id="the-hardware-footgun-hopper-s-14-bit-wgmma-accumulator">2. The Hardware Footgun: Hopper's 14-Bit WGMMA Accumulator</h2>
                 <p>Even if your outer scales are exact, NVIDIA H100/H800 FP8 Tensor Cores truncate internal dot-product accumulation to roughly <strong>14 bits of precision</strong> (not true 23-bit FP32). On wide GEMMs ($K = 4096$–$16384$), repeated additions drift by up to $2\%$. DeepSeek-V3's fix is to accumulate only $N_c = 4$ WGMMA instructions ($K_{\text{tile}} = 128$) inside Tensor Core registers, then promote the partial tile to CUDA-core FP32 registers and multiply by $s_X \cdot s_W$ before resetting the WGMMA accumulator.</p>
 
                 <details class="code-card">
@@ -203,6 +189,7 @@ def blockwise_fp8_matmul_ref(x: torch.Tensor, w: torch.Tensor, block: int = 128)
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -217,29 +204,6 @@ def blockwise_fp8_matmul_ref(x: torch.Tensor, w: torch.Tensor, block: int = 128)
             </a>
         </div>
     </footer>
-
-
-    <script>
-    function copyCode(btn) {
-        const pre = btn.closest('.code-card').querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else { fallbackCopy(text, onCopied); }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 
 </body>
 

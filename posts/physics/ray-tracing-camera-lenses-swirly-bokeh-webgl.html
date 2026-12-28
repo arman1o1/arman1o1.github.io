@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>The Physics of Glass: Ray-Tracing Real Camera Lenses &amp; Swirly Bokeh in GLSL | arman1o1 blog</title>
     <meta name="description" content="Connecting photography optics with ray-tracing: vector Snell&#x27;s law, Cauchy chromatic dispersion, mechanical cat&#x27;s-eye vignetting, and why vintage Petzval lenses swirl." />
@@ -26,35 +27,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light')document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement && document.body) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-      window.addEventListener("load", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -68,10 +51,11 @@
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
                 <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
-                <a href="index.html" class="nav-link active">Physics</a>
+                <a href="index.html" class="nav-link active" aria-current="location">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -106,9 +90,9 @@
 
                 <!-- ===== LIVE INTERACTIVE OPTICAL LENS & BOKEH RAY-TRACER ===== -->
                 <figure style="margin:0 0 .8rem 0">
-                    <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#06080f;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
-                        <canvas id="lens-canvas" style="width:100%;height:100%;display:block"></canvas>
-                        <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
+                    <div class="sim-panel" style="position:relative;width:100%;border-radius:12px;overflow:hidden;background:#06080f;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
+                        <canvas id="lens-canvas" style="width:100%;display:block"></canvas>
+                        <div class="sim-controls" style="top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
                             <div style="display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.2)">
                                 <button type="button" class="lens-btn" data-l="petzval" onclick="window.setLens('petzval')" style="background:#38bdf8;color:#081018;border:0;border-radius:5px;padding:4px 9px;font-weight:700;cursor:pointer;font-size:11px">Petzval 85mm (Swirl)</button>
                                 <button type="button" class="lens-btn" data-l="planar" onclick="window.setLens('planar')" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">Planar 50mm f/1.2</button>
@@ -126,7 +110,7 @@
                                 </label>
                             </div>
                         </div>
-                        <div id="lens-hud" style="position:absolute;bottom:10px;left:12px;background:rgba(12,13,18,0.82);backdrop-filter:blur(6px);padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.2);color:#cbd5e1;font-family:monospace;font-size:11px">Petzval 85mm · f/1.4 · Cat's-eye vignetting + tangential field curvature active</div>
+                        <div id="lens-hud" class="sim-status" style="bottom:10px;left:12px;background:rgba(12,13,18,0.82);backdrop-filter:blur(6px);padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.2);color:#cbd5e1;font-family:monospace;font-size:11px">Petzval 85mm · f/1.4 · Cat's-eye vignetting + tangential field curvature active</div>
                     </div>
                     <figcaption style="font-size:.86rem;color:var(--text-muted);margin-top:.55rem">
                         Real-time optical simulation: left half traces R/G/B rays through spherical glass elements via Snell's law; right half renders the resulting off-axis cat's-eye bokeh discs and axial chromatic fringing.
@@ -137,7 +121,7 @@
 
                 <hr>
 
-                <h2>1. Exact Vector Snell's Law &amp; Cauchy Chromatic Dispersion</h2>
+                <h2 id="exact-vector-snell-s-law-cauchy-chromatic-dispersion">1. Exact Vector Snell's Law &amp; Cauchy Chromatic Dispersion</h2>
                 <p>For a ray with unit direction $\mathbf{d}$ striking a spherical glass surface of radius $R_k$ and unit normal $\mathbf{n}$, the refracted direction $\mathbf{d}'$ depends on the wavelength-dependent refractive index $n(\lambda)$ given by the Cauchy equation:</p>
 
                 <div class="math-block">
@@ -148,7 +132,7 @@
 
                 <p>Crown glass ($V_d \approx 64$) bends red and blue light at nearly the same angle; flint glass ($V_d \approx 36$) bends blue far more strongly. Achromatic doublets cement a positive crown element to a negative flint element so $\Delta\phi_{\text{crown}}/V_{d,1} + \Delta\phi_{\text{flint}}/V_{d,2} = 0$, cancelling longitudinal chromatic aberration (LoCA).</p>
 
-                <h2>2. Why Petzval Lenses Swirl: Cat's-Eye Entrance Pupils</h2>
+                <h2 id="why-petzval-lenses-swirl-cat-s-eye-entrance-pupils">2. Why Petzval Lenses Swirl: Cat's-Eye Entrance Pupils</h2>
                 <p>For an on-axis point light, the circular aperture stop projects as a perfect circle onto the sensor. Move off-axis to image height $r$, and the front and rear lens barrel rims clip opposite sides of the oblique ray bundle, intersecting two offset circles of radius $a$ separated by $s(r) \propto r / f\text{-number}$. That intersection is a <strong>tangentially oriented almond ("cat's eye")</strong> whose major axis lies strictly perpendicular to the radial vector – making a forest of background highlights visually rotate around the frame center.</p>
 
 
@@ -178,7 +162,7 @@ bool refractSurface(inout vec3 ro, inout vec3 rd, float zCenter, float R, float 
                 </details>
 
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr><th>Optical Aberration</th><th>Physical Root Cause</th><th>Visual Signature in Photos</th></tr>
                     </thead>
@@ -188,7 +172,7 @@ bool refractSurface(inout vec3 ro, inout vec3 rd, float zCenter, float R, float 
                         <tr><td><strong>Longitudinal CA (LoCA)</strong></td><td>Wavelength dispersion $n(\lambda_{\text{blue}}) \gt n(\lambda_{\text{red}})$</td><td>Magenta fringing in front of focus, green behind focus</td></tr>
                         <tr><td><strong>Petzval Curvature</strong></td><td>Non-zero Petzval sum $\sum (n_k' - n_k)/(n_k n_k' R_k)$</td><td>Focal plane bends into a bowl rather than a flat sensor</td></tr>
                     </tbody>
-                </table>
+                </table></div>
 
 
             </article>
@@ -196,6 +180,7 @@ bool refractSurface(inout vec3 ro, inout vec3 rd, float zCenter, float R, float 
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -212,37 +197,6 @@ bool refractSurface(inout vec3 ro, inout vec3 rd, float zCenter, float R, float 
     </footer>
 
 
-    <script>
-    (function() {
-        const cb = document.getElementById('theme-toggle-checkbox');
-        if (cb) {
-            cb.checked = document.documentElement.classList.contains('dark');
-            cb.addEventListener('change', () => {
-                document.documentElement.classList.toggle('dark', cb.checked);
-                try { localStorage.setItem('theme', cb.checked ? 'dark' : 'light'); } catch(e) {}
-            });
-        }
-    })();
-    function copyCode(btn) {
-        const pre = btn.closest('.code-card').querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else { fallbackCopy(text, onCopied); }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 
 
     <script>

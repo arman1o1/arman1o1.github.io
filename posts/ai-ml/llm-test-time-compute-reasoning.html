@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Test-Time Compute &amp; Reasoning Verification: PRMs, MCTS &amp; Search Scaling Laws | arman1o1 blog</title>
     <meta name="description"
@@ -27,35 +28,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light')document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement && document.body) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-      window.addEventListener("load", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -68,11 +51,12 @@
 
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
-                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
                 <a href="../physics/index.html" class="nav-link">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -111,7 +95,7 @@
                 <hr>
 
                 <!-- ===== 0. SCALING LAWS ===== -->
-                <h2>0. The Two Axes of Scaling: Pre-Training vs. Test-Time Search</h2>
+                <h2 id="the-two-axes-of-scaling-pre-training-vs-test-time-search">0. The Two Axes of Scaling: Pre-Training vs. Test-Time Search</h2>
                 <p>Suppose a base policy $\pi_\theta(y \mid x)$ has a single-sample pass rate $p = \mathbb{P}(\text{correct} \mid x)$ on a reasoning problem. If we draw $N$ independent trajectories $y^{(1)}, \dots, y^{(N)} \sim \pi_\theta(\cdot \mid x)$ and possess an ideal verifier, the probability of finding at least one valid proof is the <strong>Pass@$N$</strong> scaling curve:</p>
 
                 <div class="math-block">
@@ -123,8 +107,8 @@
                 <hr>
 
                 <!-- ===== 1. ORM VS PRM ===== -->
-                <h2>1. Outcome Reward Models (ORM) vs. Process Reward Models (PRM)</h2>
-                <p>A reasoning trajectory $y = (s_1, s_2, \dots, s_K)$ consists of $K$ discrete logical steps delimited by newline or step tokens (e.g., `\n\n`). How we supervise the verifier determines whether search can prune bad branches early:</p>
+                <h2 id="outcome-reward-models-orm-vs-process-reward-models-prm">1. Outcome Reward Models (ORM) vs. Process Reward Models (PRM)</h2>
+                <p>A reasoning trajectory $y = (s_1, s_2, \dots, s_K)$ consists of $K$ discrete logical steps delimited by newline or step tokens (e.g., <code>\n\n</code>). How we supervise the verifier determines whether search can prune bad branches early:</p>
 
                 <ul>
                     <li><strong>Outcome Reward Model (ORM):</strong> Predicts a single scalar probability $R_{\text{ORM}}(x, y) \in [0, 1]$ only at the final token of the complete trajectory $y$. If a 12-step mathematical proof makes a sign error at step 3 but arrives at a plausible-looking expression at step 12, the ORM suffers from <em>coarse credit assignment</em> and false-positive hallucinations.</li>
@@ -226,13 +210,13 @@ class ProcessRewardHead(nn.Module):
             nn.Linear(d_model // 2, 1)
         )
 
-    def forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
+    def forward(self, hidden_states: torch.Tensor) -&gt; torch.Tensor:
         return self.head(hidden_states).squeeze(-1)  # [B, S] raw step logits
 
 def prm_step_loss(
     step_logits: torch.Tensor,  # [B, S]
     step_labels: torch.Tensor   # [B, S] with {0.0, 1.0} at step delimiter tokens, -100 elsewhere
-) -> torch.Tensor:
+) -&gt; torch.Tensor:
     valid_mask = step_labels != -100
     active_logits = step_logits[valid_mask]
     active_targets = step_labels[valid_mask].float()
@@ -242,7 +226,7 @@ def aggregate_prm_trajectory_score(
     step_logits: torch.Tensor,
     step_mask: torch.Tensor,
     reduction: str = "min"
-) -> torch.Tensor:
+) -&gt; torch.Tensor:
     """
     Aggregates per-step PRM probabilities across a trajectory using 'min', 'prod', or 'geomean'.
     step_logits: [N_trajectories, Max_Steps], step_mask: [N_trajectories, Max_Steps] boolean.
@@ -264,7 +248,7 @@ def aggregate_prm_trajectory_score(
                 <hr>
 
                 <!-- ===== 2. BEST-OF-N VS WEIGHTED MAJORITY VOTING ===== -->
-                <h2>2. Best-of-$N$ Verification vs. Weighted Majority Voting</h2>
+                <h2 id="best-of-n-verification-vs-weighted-majority-voting">2. Best-of-$N$ Verification vs. Weighted Majority Voting</h2>
                 <p>Given $N$ sampled trajectories $\{y^{(i)}\}_{i=1}^N$ with extracted final answers $a^{(i)} = \text{ans}(y^{(i)})$ and verifier scores $v_i = \mathcal{V}(x, y^{(i)}) \in (0, 1)$, there are three distinct ways to select the final prediction:</p>
 
                 <div class="math-block">
@@ -277,7 +261,7 @@ def aggregate_prm_trajectory_score(
                 <hr>
 
                 <!-- ===== 3. MCTS FOR REASONING ===== -->
-                <h2>3. Monte Carlo Tree Search (MCTS) over Reasoning Steps</h2>
+                <h2 id="monte-carlo-tree-search-mcts-over-reasoning-steps">3. Monte Carlo Tree Search (MCTS) over Reasoning Steps</h2>
                 <p>Best-of-$N$ still generates all $N$ trajectories from start to finish independently. When reasoning chains span $K = 20$ steps, <strong>Step-Level MCTS</strong> treats each reasoning step $s_k$ as an action in a search tree, balancing exploitation of high-value prefixes $Q(s, a)$ against exploration of under-visited branches via the <strong>PUCT (Predictor + Upper Confidence Bound applied to Trees)</strong> formula from AlphaZero:</p>
 
                 <div class="math-block">
@@ -374,17 +358,17 @@ class ReasoningNode:
     final_answer: str | None = None
 
     @property
-    def q_value(self) -> float:
-        return self.value_sum / self.visit_count if self.visit_count > 0 else 0.0
+    def q_value(self) -&gt; float:
+        return self.value_sum / self.visit_count if self.visit_count &gt; 0 else 0.0
 
-    def select_child_puct(self, c_puct: float = 1.25) -> "ReasoningNode":
+    def select_child_puct(self, c_puct: float = 1.25) -&gt; "ReasoningNode":
         total_sqrt = math.sqrt(max(1, sum(child.visit_count for child in self.children)))
         best_score = -1e9
         best_child = self.children[0]
         for child in self.children:
             u_score = c_puct * child.prior * (total_sqrt / (1.0 + child.visit_count))
             puct = child.q_value + u_score
-            if puct > best_score:
+            if puct &gt; best_score:
                 best_score = puct
                 best_child = child
         return best_child
@@ -394,7 +378,7 @@ def mcts_reasoning_search(
     expand_fn,   # Callable[[ReasoningNode], list[ReasoningNode]] returning children with prior & prm_score
     num_simulations: int = 32,
     c_puct: float = 1.25
-) -> ReasoningNode:
+) -&gt; ReasoningNode:
     """Runs PUCT-guided MCTS over reasoning steps and returns the highest-value terminal or leaf node."""
     for _ in range(num_simulations):
         node = root
@@ -424,7 +408,7 @@ def mcts_reasoning_search(
         best = max(best.children, key=lambda c: (c.visit_count, c.q_value))
     return best
 
-def verifier_weighted_majority_vote(answers: list[str], prm_scores: torch.Tensor) -> str:
+def verifier_weighted_majority_vote(answers: list[str], prm_scores: torch.Tensor) -&gt; str:
     """Aggregates candidate answers using log-odds weighting log(v / (1 - v))."""
     probs = prm_scores.clamp(min=1e-4, max=1.0 - 1e-4)
     log_odds = torch.log(probs / (1.0 - probs))
@@ -438,11 +422,11 @@ def verifier_weighted_majority_vote(answers: list[str], prm_scores: torch.Tensor
                 <hr>
 
                 <!-- ===== 4. DIAGNOSTICS & FAILURE MODES ===== -->
-                <h2>4. Failure Modes &amp; Compute Allocation Diagnostics</h2>
+                <h2 id="failure-modes-compute-allocation-diagnostics">4. Failure Modes &amp; Compute Allocation Diagnostics</h2>
 
                 <div class="callout callout-danger">
                     <strong>1. Verifier Overoptimisation (Goodhart's Law at $N \gt 256$):</strong> As Best-of-$N$ sample count $N$ scales past $256$, the maximum verifier score $\max_i r_\psi(x, y^{(i)})$ continues to rise monotonically, but actual ground-truth accuracy <em>peaks and then degrades</em>! Why? Because the tail of $N$ stochastic samples discovers adversarial trajectories that exploit calibration blind spots in $r_\psi$.<br>
-                    <em>Fix:</em> Switch from pure `argmax` Best-of-$N$ to <strong>Verifier-Weighted Majority Voting</strong> (which averages out adversarial singletons across equivalence classes of final answers) or ensemble 2 orthogonal verifiers.
+                    <em>Fix:</em> Switch from pure <code>argmax</code> Best-of-$N$ to <strong>Verifier-Weighted Majority Voting</strong> (which averages out adversarial singletons across equivalence classes of final answers) or ensemble 2 orthogonal verifiers.
                 </div>
 
                 <div class="callout callout-warn">
@@ -452,18 +436,18 @@ def verifier_weighted_majority_vote(answers: list[str], prm_scores: torch.Tensor
 
                 <dl class="kv">
                     <dt>Easy Prompts ($p \gt 0.5$)</dt>
-                    <dd>Parallel **Self-Consistency / Majority Voting** ($N = 4\text{–}8$) is compute-optimal; tree search adds unnecessary overhead.</dd>
+                    <dd>Parallel <strong>Self-Consistency / Majority Voting</strong> ($N = 4\text{–}8$) is compute-optimal; tree search adds unnecessary overhead.</dd>
                     <dt>Medium Prompts ($p \in [0.05, 0.5]$)</dt>
-                    <dd>**PRM-Guided Beam / MCTS Search** achieves the steepest accuracy gain per FLOP, matching a $10\times$ larger pre-trained model.</dd>
+                    <dd><strong>PRM-Guided Beam / MCTS Search</strong> achieves the steepest accuracy gain per FLOP, matching a $10\times$ larger pre-trained model.</dd>
                     <dt>Hard Prompts ($p \lt 0.01$)</dt>
-                    <dd>Parallel sampling fails when the base model lacks the primitives; requires **Sequential Revision / RL-trained System-2 CoT** (DeepSeek-R1 style) to alter the proposal distribution itself.</dd>
+                    <dd>Parallel sampling fails when the base model lacks the primitives; requires <strong>Sequential Revision / RL-trained System-2 CoT</strong> (DeepSeek-R1 style) to alter the proposal distribution itself.</dd>
                 </dl>
 
                 <hr>
 
                 <!-- ===== 5. RUNNABLE VERIFICATION ===== -->
-                <h2>5. Runnable End-to-End Verification: PRM + MCTS vs. Greedy &amp; Majority Vote</h2>
-                <p>The runnable script below (executed alongside the implementations defined in Sections 1–3) tests `ProcessRewardHead`, `prm_step_loss`, `aggregate_prm_trajectory_score`, `verifier_weighted_majority_vote`, and `mcts_reasoning_search` on a multi-step symbolic derivation tree where a high-prior distractor branch ("trap step") fools greedy decoding, demonstrating how PRM-guided MCTS recovers the true derivation.</p>
+                <h2 id="runnable-end-to-end-verification-prm-mcts-vs-greedy-majority-vote">5. Runnable End-to-End Verification: PRM + MCTS vs. Greedy &amp; Majority Vote</h2>
+                <p>The runnable script below (executed alongside the implementations defined in Sections 1–3) tests <code>ProcessRewardHead</code>, <code>prm_step_loss</code>, <code>aggregate_prm_trajectory_score</code>, <code>verifier_weighted_majority_vote</code>, and <code>mcts_reasoning_search</code> on a multi-step symbolic derivation tree where a high-prior distractor branch ("trap step") fools greedy decoding, demonstrating how PRM-guided MCTS recovers the true derivation.</p>
 
                 <details class="code-card">
                     <summary><span>🧪 Runnable Verification Script: PRM Training Step, Weighted Voting &amp; MCTS Recovery</span><span class="badge-code">Verified PyTorch</span></summary>
@@ -487,7 +471,7 @@ def verify_test_time_compute():
     logits = prm(hidden)
     loss = prm_step_loss(logits, step_labels)
     loss.backward()
-    assert hidden.grad is not None and loss.item() > 0.0
+    assert hidden.grad is not None and loss.item() &gt; 0.0
 
     # 2. Verify Verifier-Weighted Majority Vote vs Raw Majority Vote
     # Suppose 3 noisy traces say "x=4" with low PRM scores (0.15), and 2 solid traces say "x=2" with high PRM (0.95)
@@ -499,7 +483,7 @@ def verify_test_time_compute():
     # 3. Verify MCTS recovers correct multi-step derivation when Greedy prior picks a trap
     root = ReasoningNode(state_text="Solve x^2 - 5x + 6 = 0", prm_score=1.0)
 
-    def toy_expand(node: ReasoningNode) -> list[ReasoningNode]:
+    def toy_expand(node: ReasoningNode) -&gt; list[ReasoningNode]:
         if node.state_text == "Solve x^2 - 5x + 6 = 0":
             # Greedy prior prefers trap branch (0.65), but PRM catches sign error (0.12 vs 0.94)
             trap = ReasoningNode("Step 1A: (x - 6)(x + 1) = 0", parent=node, prior=0.65, prm_score=0.12)
@@ -526,9 +510,9 @@ if __name__ == "__main__":
                 <hr>
 
                 <!-- ===== 6. COMPARISON TABLE ===== -->
-                <h2>6. Test-Time Compute Strategies: Head-to-Head</h2>
+                <h2 id="test-time-compute-strategies-head-to-head">6. Test-Time Compute Strategies: Head-to-Head</h2>
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr>
                             <th>Strategy</th>
@@ -568,13 +552,14 @@ if __name__ == "__main__":
                             <td>Hard Olympiad proofs &amp; synthetic data generation</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
 
             </article>
         </div>
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -590,45 +575,6 @@ if __name__ == "__main__":
         </div>
     </footer>
 
-    <script>
-    (function() {
-        const cb = document.getElementById('theme-toggle-checkbox');
-        if (cb) {
-            cb.checked = document.documentElement.classList.contains('dark');
-            cb.addEventListener('change', function() {
-                document.documentElement.classList.toggle('dark', cb.checked);
-                try { localStorage.setItem('theme', cb.checked ? 'dark' : 'light'); } catch(e) {}
-            });
-        }
-    })();
-    function copyCode(btn) {
-        const pre = btn.parentElement.querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => {
-                btn.innerText = 'Copy';
-                btn.classList.remove('copied');
-            }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else {
-            fallbackCopy(text, onCopied);
-        }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 </body>
 
 </html>

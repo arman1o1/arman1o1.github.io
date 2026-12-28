@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Flow Matching &amp; Diffusion Transformers (DiT): Continuous-Time Generative Physics | arman1o1 blog</title>
     <meta name="description"
@@ -27,35 +28,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light')document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement && document.body) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-      window.addEventListener("load", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -68,11 +51,12 @@
 
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
-                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
                 <a href="../physics/index.html" class="nav-link">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -111,7 +95,7 @@
                 <hr>
 
                 <!-- ===== 0. CONTINUITY EQUATION & ODE ===== -->
-                <h2>0. Fluid Mechanics of Probability: The Continuity Equation &amp; Flow ODE</h2>
+                <h2 id="fluid-mechanics-of-probability-the-continuity-equation-flow-ode">0. Fluid Mechanics of Probability: The Continuity Equation &amp; Flow ODE</h2>
                 <p>Suppose a particle starts at $x_0 \sim p_0$ and evolves deterministically along an ordinary differential equation (ODE) governed by a smooth velocity field $u_t(x)$:</p>
 
                 <div class="math-block">
@@ -134,7 +118,7 @@
                 <hr>
 
                 <!-- ===== 1. OPTIMAL TRANSPORT RECTIFIED FLOW ===== -->
-                <h2>1. Optimal Transport Paths (Rectified Flow) vs. Curved DDPM Schedules</h2>
+                <h2 id="optimal-transport-paths-rectified-flow-vs-curved-ddpm-schedules">1. Optimal Transport Paths (Rectified Flow) vs. Curved DDPM Schedules</h2>
                 <p>In a general linear Gaussian interpolation $x_t = \alpha_t x_1 + \sigma_t x_0$ (with $x_0 \sim \mathcal{N}(0, I)$), choosing $\alpha_t = \sqrt{\bar{\alpha}_t}$ and $\sigma_t = \sqrt{1 - \bar{\alpha}_t}$ recovers the curved <strong>Variance-Preserving (VP-SDE / DDPM)</strong> path. Because $\frac{d^2 x_t}{dt^2} \neq 0$, the conditional trajectories curve through space, forcing numerical ODE solvers to take tiny steps ($\Delta t \ll 1$) to avoid truncation error.</p>
 
                 <p><strong>Optimal Transport Flow Matching / Rectified Flow</strong> (Liu et al., 2023; Lipman et al., 2023) chooses the simplest possible displacement interpolant – a straight line in Euclidean space with constant velocity:</p>
@@ -221,7 +205,7 @@
                 <hr>
 
                 <!-- ===== 2. DIT & ADALN-ZERO ===== -->
-                <h2>2. Diffusion Transformers (DiT) &amp; `adaLN-Zero` Conditioning</h2>
+                <h2 id="diffusion-transformers-dit-adaln-zero-conditioning">2. Diffusion Transformers (DiT) &amp; <code>adaLN-Zero</code> Conditioning</h2>
                 <p>Replacing the convolutional U-Net with an isotropic Vision Transformer (Peebles &amp; Xie, 2023) unlocks clean scaling laws with compute $\mathcal{C} = N_{\text{params}} \cdot M_{\text{patches}}$. How should timestep $t$ and class/text conditioning $c$ modulate each Transformer block? Peebles &amp; Xie discovered that <strong>Adaptive LayerNorm initialized to Zero (adaLN-Zero)</strong> significantly outperforms cross-attention and in-context token conditioning at every FLOP budget:</p>
 
                 <div class="math-block">
@@ -287,7 +271,7 @@
                         <line x1="540" y1="162" x2="614" y2="102" stroke="#f472b6" stroke-width="1.6" marker-end="url(#arr-dit-mod)"/>
                         <line x1="610" y1="162" x2="743" y2="96" stroke="#f472b6" stroke-width="1.6" marker-end="url(#arr-dit-mod)"/>
                     </svg>
-                    <div class="flow-caption">Figure 2: Diffusion Transformer (DiT) block with `adaLN-Zero` conditioning. Regressing $(\gamma_1, \beta_1, \alpha_1, \gamma_2, \beta_2, \alpha_2)$ from a zero-initialized linear layer ensures stable identity initialization across arbitrary depth.</div>
+                    <div class="flow-caption">Figure 2: Diffusion Transformer (DiT) block with <code>adaLN-Zero</code> conditioning. Regressing $(\gamma_1, \beta_1, \alpha_1, \gamma_2, \beta_2, \alpha_2)$ from a zero-initialized linear layer ensures stable identity initialization across arbitrary depth.</div>
                 </div>
 
                 <details class="code-card">
@@ -299,7 +283,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-def modulate(x: torch.Tensor, shift: torch.Tensor, scale: torch.Tensor) -> torch.Tensor:
+def modulate(x: torch.Tensor, shift: torch.Tensor, scale: torch.Tensor) -&gt; torch.Tensor:
     # x: [B, N_tokens, D], shift: [B, D], scale: [B, D]
     return x * (1.0 + scale.unsqueeze(1)) + shift.unsqueeze(1)
 
@@ -323,7 +307,7 @@ class DiTBlockAdaLNZero(nn.Module):
         nn.init.zeros_(self.adaLN_modulation[1].weight)
         nn.init.zeros_(self.adaLN_modulation[1].bias)
 
-    def forward(self, x: torch.Tensor, cond: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, cond: torch.Tensor) -&gt; torch.Tensor:
         # x: [B, N_tokens, D], cond: [B, D] (sum of timestep and class/text embeddings)
         shift_msa, scale_msa, gate_msa, shift_mlp, scale_mlp, gate_mlp = (
             self.adaLN_modulation(cond).chunk(6, dim=-1)
@@ -340,14 +324,14 @@ def sample_logit_normal_timesteps(
     sigma: float = 1.0,
     res_shift: float = 1.0,
     device: str = "cpu"
-) -> torch.Tensor:
+) -&gt; torch.Tensor:
     u = torch.randn(batch_size, device=device) * sigma + mu
     t = torch.sigmoid(u)
     if res_shift != 1.0:
         t = (res_shift * t) / (1.0 + (res_shift - 1.0) * t)
     return t  # [B]
 
-def rectified_flow_loss(model_fn, x_1: torch.Tensor, cond: torch.Tensor) -> torch.Tensor:
+def rectified_flow_loss(model_fn, x_1: torch.Tensor, cond: torch.Tensor) -&gt; torch.Tensor:
     """Optimal Transport Conditional Flow Matching loss: E[||v_theta(x_t, t, c) - (x_1 - x_0)||^2]."""
     B = x_1.size(0)
     x_0 = torch.randn_like(x_1)  # [B, ...]
@@ -364,7 +348,7 @@ def rectified_flow_loss(model_fn, x_1: torch.Tensor, cond: torch.Tensor) -> torc
                 <hr>
 
                 <!-- ===== 3. ODE SOLVERS & CFG ===== -->
-                <h2>3. Classifier-Free Guidance (CFG) &amp; 2nd-Order Heun ODE Integration</h2>
+                <h2 id="classifier-free-guidance-cfg-2nd-order-heun-ode-integration">3. Classifier-Free Guidance (CFG) &amp; 2nd-Order Heun ODE Integration</h2>
                 <p>At inference time, we integrate $\frac{dx_t}{dt} = \hat{v}_\theta(x_t, t, c)$ from $t = 0$ ($x_0 \sim \mathcal{N}(0, I)$) to $t = 1$, where the guided velocity $\hat{v}_\theta$ linearly extrapolates from the unconditional velocity $v_\theta(x_t, t, \varnothing)$ toward the conditional velocity $v_\theta(x_t, t, c)$ with guidance scale $w \ge 1.0$:</p>
 
                 <div class="math-block">
@@ -382,19 +366,19 @@ def rectified_flow_loss(model_fn, x_1: torch.Tensor, cond: torch.Tensor) -> torc
 
 @torch.no_grad()
 def solve_flow_ode(
-    velocity_fn,             # Callable(x_t, t_tensor, cond) -> velocity tensor
+    velocity_fn,             # Callable(x_t, t_tensor, cond) -&gt; velocity tensor
     x_0: torch.Tensor,       # Initial Gaussian noise [B, ...]
     cond: torch.Tensor,      # Conditioning tensor [B, ...]
     uncond: torch.Tensor,    # Null conditioning tensor [B, ...]
     num_steps: int = 20,
     cfg_scale: float = 4.5,
     solver: str = "heun"     # 'euler' (1st order) or 'heun' (2nd order predictor-corrector)
-) -> torch.Tensor:
+) -&gt; torch.Tensor:
     B = x_0.size(0)
     ts = torch.linspace(0.0, 1.0, num_steps + 1, device=x_0.device)
     x_t = x_0.clone()
 
-    def guided_v(x: torch.Tensor, t_scalar: float) -> torch.Tensor:
+    def guided_v(x: torch.Tensor, t_scalar: float) -&gt; torch.Tensor:
         t_vec = torch.full((B,), t_scalar, device=x.device, dtype=x.dtype)
         if cfg_scale == 1.0:
             return velocity_fn(x, t_vec, cond)
@@ -423,7 +407,7 @@ def solve_flow_ode(
                 <hr>
 
                 <!-- ===== 4. DIAGNOSTICS & FAILURE MODES ===== -->
-                <h2>4. Failure Modes &amp; Generative Diagnostics</h2>
+                <h2 id="failure-modes-generative-diagnostics">4. Failure Modes &amp; Generative Diagnostics</h2>
 
                 <div class="callout callout-danger">
                     <strong>1. High-Guidance Color Saturation &amp; Overshoot ($w \gt 7.5$):</strong> Large CFG scales amplify the orthogonal component $(v_c - v_u)$ perpendicular to the data manifold, pushing trajectories outside the support of $p_t(x)$ and producing burnt, neon-saturated artifacts.<br>
@@ -447,8 +431,8 @@ def solve_flow_ode(
                 <hr>
 
                 <!-- ===== 5. RUNNABLE VERIFICATION ===== -->
-                <h2>5. Runnable End-to-End Verification: DiT Identity Init &amp; Flow ODE Transport</h2>
-                <p>The self-contained script below verifies: (1) `DiTBlockAdaLNZero` acts as an exact identity mapping at initialization ($\|f(x, c) - x\|_\infty = 0.0$), (2) training a lightweight velocity network with `rectified_flow_loss` for 200 steps transports $\mathcal{N}(0, I)$ to a target bimodal distribution, and (3) `solve_flow_ode` with 2nd-order Heun integration accurately lands on the target modes.</p>
+                <h2 id="runnable-end-to-end-verification-dit-identity-init-flow-ode-transport">5. Runnable End-to-End Verification: DiT Identity Init &amp; Flow ODE Transport</h2>
+                <p>The self-contained script below verifies: (1) <code>DiTBlockAdaLNZero</code> acts as an exact identity mapping at initialization ($\|f(x, c) - x\|_\infty = 0.0$), (2) training a lightweight velocity network with <code>rectified_flow_loss</code> for 200 steps transports $\mathcal{N}(0, I)$ to a target bimodal distribution, and (3) <code>solve_flow_ode</code> with 2nd-order Heun integration accurately lands on the target modes.</p>
 
                 <details class="code-card">
                     <summary><span>Runnable Verification Script: adaLN-Zero Identity, Rectified Flow Training &amp; Heun ODE</span><span class="badge-code">Verified PyTorch</span></summary>
@@ -470,7 +454,7 @@ def verify_flow_matching_dit():
     assert identity_diff == 0.0, f"adaLN-Zero failed identity init: {identity_diff}"
 
     # 2. Train a tiny Conditional Rectified Flow velocity network on 2D conditional target modes
-    # Class c=+1 -> target mode at (+3.0, +3.0); Class c=-1 -> target mode at (-3.0, -3.0)
+    # Class c=+1 -&gt; target mode at (+3.0, +3.0); Class c=-1 -&gt; target mode at (-3.0, -3.0)
     net = nn.Sequential(
         nn.Linear(2 + 1 + 1, 64),
         nn.SiLU(),
@@ -480,7 +464,7 @@ def verify_flow_matching_dit():
     )
     opt = torch.optim.AdamW(net.parameters(), lr=1e-2)
 
-    def model_fn(x_t: torch.Tensor, t: torch.Tensor, c: torch.Tensor) -> torch.Tensor:
+    def model_fn(x_t: torch.Tensor, t: torch.Tensor, c: torch.Tensor) -&gt; torch.Tensor:
         inp = torch.cat([x_t, t.unsqueeze(-1), c.unsqueeze(-1)], dim=-1)
         return net(inp)
 
@@ -499,7 +483,7 @@ def verify_flow_matching_dit():
     x1_gen = solve_flow_ode(model_fn, x0_test, c_pos, c_null, num_steps=16, cfg_scale=1.0, solver="heun")
     gen_mean = x1_gen.mean(dim=0)
     dist_to_target = (gen_mean - torch.tensor([3.0, 3.0])).norm().item()
-    assert dist_to_target < 0.35, f"Flow ODE transport error too high: {dist_to_target}"
+    assert dist_to_target &lt; 0.35, f"Flow ODE transport error too high: {dist_to_target}"
 
     print(f"[PASS] DiT adaLN-Zero Step-0 Identity Diff : {identity_diff:.1e} (Exact Identity!)")
     print(f"[PASS] Final Rectified Flow Training Loss  : {loss.item():.4f}")
@@ -513,9 +497,9 @@ if __name__ == "__main__":
                 <hr>
 
                 <!-- ===== 6. COMPARISON TABLE ===== -->
-                <h2>6. Generative Transport Frameworks: Head-to-Head</h2>
+                <h2 id="generative-transport-frameworks-head-to-head">6. Generative Transport Frameworks: Head-to-Head</h2>
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr>
                             <th>Dimension</th>
@@ -556,13 +540,14 @@ if __name__ == "__main__":
                             <td>$8$ – $25$ steps (Euler / Heun)</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
 
             </article>
         </div>
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -578,45 +563,6 @@ if __name__ == "__main__":
         </div>
     </footer>
 
-    <script>
-    (function() {
-        const cb = document.getElementById('theme-toggle-checkbox');
-        if (cb) {
-            cb.checked = document.documentElement.classList.contains('dark');
-            cb.addEventListener('change', function() {
-                document.documentElement.classList.toggle('dark', cb.checked);
-                try { localStorage.setItem('theme', cb.checked ? 'dark' : 'light'); } catch(e) {}
-            });
-        }
-    })();
-    function copyCode(btn) {
-        const pre = btn.parentElement.querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => {
-                btn.innerText = 'Copy';
-                btn.classList.remove('copied');
-            }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else {
-            fallbackCopy(text, onCopied);
-        }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 </body>
 
 </html>

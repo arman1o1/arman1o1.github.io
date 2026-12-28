@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>When Two Shadows Collide — Real-Time Binary Black Hole Ray Tracer</title>
 <style>
@@ -34,6 +35,7 @@
     pointer-events: none; z-index: 10; gap: 10px;
   }
   .telemetry {
+    min-width: 0; overflow-wrap: anywhere;
     pointer-events: auto;
     background: var(--panel);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -47,6 +49,7 @@
   .telemetry .val-gold { color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
   .ctrl-wrap {
+    flex: none;
     pointer-events: auto;
     display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
   }
@@ -62,6 +65,7 @@
   .toggle-panel-btn:hover { border-color: var(--accent); }
 
   .panel {
+    position: absolute; top: 40px; right: 0;
     width: 295px; max-width: calc(100vw - 24px);
     max-height: calc(100vh - 70px); overflow-y: auto;
     background: var(--panel);
@@ -121,26 +125,26 @@
   </div>
 
   <div class="ctrl-wrap">
-    <button class="toggle-panel-btn" id="togglePanelBtn" type="button">⚙ Controls ▾</button>
+    <button class="toggle-panel-btn" id="togglePanelBtn" type="button" aria-controls="ctrlPanel" aria-expanded="false">⚙ Controls ▾</button>
     <div class="panel hidden" id="ctrlPanel">
       <div class="row">
-        <div class="row-head"><span>Binary Separation · <i>d</i> / <i>M</i></span><span class="v" id="valSep">3.20 M</span></div>
+        <div class="row-head"><label for="slSep">Binary Separation · <i>d</i> / <i>M</i></label><span class="v" id="valSep">3.20 M</span></div>
         <input type="range" id="slSep" min="0.0" max="5.5" step="0.05" value="3.20" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Mass Ratio · <i>q</i> = <i>M</i><sub>2</sub> / <i>M</i><sub>1</sub></span><span class="v" id="valRatio">1.00</span></div>
+        <div class="row-head"><label for="slRatio">Mass Ratio · <i>q</i> = <i>M</i><sub>2</sub> / <i>M</i><sub>1</sub></label><span class="v" id="valRatio">1.00</span></div>
         <input type="range" id="slRatio" min="0.20" max="1.00" step="0.02" value="1.00" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Inclination · <i>θ</i><sub>0</sub></span><span class="v" id="valInc">76.0°</span></div>
+        <div class="row-head"><label for="slInc">Inclination · <i>θ</i><sub>0</sub></label><span class="v" id="valInc">76.0°</span></div>
         <input type="range" id="slInc" min="8" max="89" step="0.5" value="76.0" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Camera Distance · <i>r</i><sub>0</sub> / <i>M</i></span><span class="v" id="valDist">21.0 M</span></div>
+        <div class="row-head"><label for="slDist">Camera Distance · <i>r</i><sub>0</sub> / <i>M</i></label><span class="v" id="valDist">21.0 M</span></div>
         <input type="range" id="slDist" min="6.5" max="28.0" step="0.5" value="21.0" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Resolution Scale</span><span class="v" id="valRes">0.70×</span></div>
+        <div class="row-head"><label for="slRes">Resolution Scale</label><span class="v" id="valRes">0.70×</span></div>
         <input type="range" id="slRes" min="0.4" max="1.0" step="0.05" value="0.70" />
       </div>
 
@@ -165,6 +169,7 @@
   </div>
 </div>
 
+<script src="simulation-loop.js"></script>
 <script>
 (function(){
   const canvas = document.getElementById('glCanvas');
@@ -553,6 +558,7 @@
 
   document.getElementById('togglePanelBtn').addEventListener('click', (e) => {
     const isHidden = document.getElementById('ctrlPanel').classList.toggle('hidden');
+    e.currentTarget.setAttribute('aria-expanded', String(!isHidden));
     e.currentTarget.textContent = isHidden ? '⚙ Controls ▾' : '⚙ Controls ▴';
   });
 
@@ -759,9 +765,8 @@
     gl.uniform1f(locs.uGrid, state.grid);
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
-    requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  startSimulation(canvas, frame);
 })();
 </script>
 </body>

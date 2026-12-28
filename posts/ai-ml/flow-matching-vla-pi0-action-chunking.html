@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Flow-Matching Vision-Language-Action Models: π₀, Diffusion Policy &amp; Action Chunking | arman1o1 blog</title>
     <meta name="description" content="Why discrete action tokenization stalls on high-frequency dexterous robotics, and how Action Chunking, Diffusion Policy, and π₀'s PaliGemma + Flow-Matching Action Expert generate smooth 50 Hz continuous robot control." />
@@ -26,35 +27,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      var mathTries = 0;
-      function initMath() {
-        if (window.renderMathInElement && document.body) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else if (++mathTries < 40) {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -67,7 +50,7 @@
 
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
-                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
                 <a href="../physics/index.html" class="nav-link">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
@@ -109,7 +92,7 @@
 
                 <hr>
 
-                <h2>1. Why MSE Regression and Discrete Action Tokens Break at 50 Hz</h2>
+                <h2 id="why-mse-regression-and-discrete-action-tokens-break-at-50-hz">1. Why MSE Regression and Discrete Action Tokens Break at 50 Hz</h2>
                 <p>Suppose a robot arm approaches an obstacle and half of your human teleoperation demonstrations route <em>left</em> ($a = -1$) while the other half route <em>right</em> ($a = +1$). Training a deterministic policy with mean-squared error ($\mathcal{L}_{\text{MSE}} = \|\pi_\theta(\mathbf{o}_t) - \mathbf{a}_t\|_2^2$) converges to the conditional expectation $\mathbb{E}[\mathbf{a}_t \mid \mathbf{o}_t] = 0$ – driving the gripper straight into the obstacle.</p>
 
                 <p>Early generalist VLAs such as RT-2 and <strong>OpenVLA</strong> (<a href="https://arxiv.org/abs/2406.09246" target="_blank" rel="noopener noreferrer">Kim et al., CoRL 2024</a>) avoided mode averaging by treating robot control as discrete next-token prediction: quantizing each continuous action dimension into <strong>256 uniform bins</strong> between the 1st and 99th training percentiles and overwriting the 256 least-used tokens in a 7B VLM vocabulary. While effective on low-frequency 3–5 Hz datasets (such as BridgeV2), naive per-step discrete tokenization breaks down on high-frequency (20–50 Hz) dexterous tasks like laundry folding or cable insertion for two reasons documented in <strong>FAST</strong> (<a href="https://arxiv.org/abs/2501.09747" target="_blank" rel="noopener noreferrer">Pertsch et al., 2025</a>):</p>
@@ -118,7 +101,7 @@
                     <li><strong>Token-Rate &amp; Precision Bottleneck:</strong> Controlling a 14-DoF bimanual arm for a 1-second chunk at 50 Hz requires $14 \times 50 = 700$ discrete tokens per inference call – far too slow for autoregressive decoding inside a real-time control loop.</li>
                 </ul>
 
-                <h2>2. Action Chunking &amp; Multimodal Generative Policies</h2>
+                <h2 id="action-chunking-multimodal-generative-policies">2. Action Chunking &amp; Multimodal Generative Policies</h2>
                 <p>Single-step imitation learning also suffers from <strong>compounding covariate shift</strong>: a small prediction error nudges the arm slightly off the training manifold, increasing the next error until deviation grows quadratically as $\mathcal{O}(T^2)$ over horizon $T$. <strong>Action Chunking with Transformers (ACT)</strong> (<a href="https://arxiv.org/abs/2304.13705" target="_blank" rel="noopener noreferrer">Zhao et al., RSS 2023</a>) breaks this loop by predicting an entire sequence of $H$ future actions $\mathbf{A}_t = [\mathbf{a}_t, \mathbf{a}_{t+1}, \dots, \mathbf{a}_{t+H-1}] \in \mathbb{R}^{H \times d_a}$ in one forward pass (e.g., $H = 100$ steps $= 2\text{ s}$ at 50 Hz), shrinking the effective decision horizon by a factor of $H$ and naturally absorbing non-Markovian human pauses.</p>
 
                 <p>To express multimodal distributions over entire trajectory chunks without averaging them, <strong>Diffusion Policy</strong> (<a href="https://arxiv.org/abs/2303.04137" target="_blank" rel="noopener noreferrer">Chi et al., RSS 2023 / IJRR 2024</a>) replaced the CVAE decoder with iterative DDPM/DDIM denoising over action chunks – improving success rates by an average of $46.9\%$ across 12 tasks from 4 benchmarks (Robomimic, Push-T, Block Pushing, and Franka Kitchen) over baselines such as LSTM-GMM, IBC, and BET. Executing a chunk in closed loop follows one of two distinct protocols (which are frequently conflated):</p>
@@ -131,7 +114,7 @@
 
                 <p>In <strong>receding-horizon execution</strong>, the policy commits to a single sampled trajectory mode for $T_a$ steps before re-observing and replanning. In ACT's <strong>temporal ensembling</strong>, overlapping chunks predicted at every step vote via exponentially decaying weights $w_i = \exp(-m \cdot i)$ – smoothing jitter on unimodal trajectories, but dangerous when paired with multimodal diffusion or flow policies (averaging a "go left" chunk with a fresh "go right" chunk resurrects mode collapse).</p>
 
-                <h2>3. Inside $\pi_0$: Coupling a PaliGemma VLM to a Flow-Matching Action Expert</h2>
+                <h2 id="inside-pi-0-coupling-a-paligemma-vlm-to-a-flow-matching-action-expert">3. Inside $\pi_0$: Coupling a PaliGemma VLM to a Flow-Matching Action Expert</h2>
                 <p><strong>$\pi_0$</strong> (<a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener noreferrer">Black et al., Physical Intelligence, 2024</a>) marries Internet-scale semantic reasoning with 50 Hz continuous dexterity by splitting a single Transformer into a <strong>Mixture-of-Experts (MoE)</strong> with two specialized weight sets sharing one attention sequence:</p>
                 <ol>
                     <li><strong>VLM Backbone (PaliGemma, 3B parameters):</strong> Processes multi-camera RGB observations (SigLIP vision tokens) and natural-language instructions. Its weights inherit Internet-scale visual-semantic grounding.</li>
@@ -222,7 +205,7 @@
                     </tbody>
                 </table></div>
 
-                <h2>4. Minimal PyTorch Implementation: Flow-Matching Action Expert</h2>
+                <h2 id="minimal-pytorch-implementation-flow-matching-action-expert">4. Minimal PyTorch Implementation: Flow-Matching Action Expert</h2>
                 <p>The code card below implements the core $\pi_0$ Action Expert mechanics in PyTorch: the 3-block causal/bidirectional attention mask, shifted Beta timestep sampling, conditional flow-matching loss, and 10-step Euler ODE action-chunk rollout.</p>
 
                 <details class="code-card">
@@ -319,7 +302,7 @@ if __name__ == "__main__":
                     </div>
                 </details>
 
-                <h2>5. Deployment Footguns on Real Hardware</h2>
+                <h2 id="deployment-footguns-on-real-hardware">5. Deployment Footguns on Real Hardware</h2>
                 <div class="callout callout-warn">
                     <strong>Footgun 1 – Never Mix Temporal Ensembling with Multimodal Flow/Diffusion Chunks:</strong> Temporal ensembling works cleanly on deterministic unimodal ACT policies, but if a flow-matching policy samples a "reach left" chunk at $t$ and a "reach right" chunk at $t+1$, exponentially averaging them steers the gripper straight into the obstacle. Use receding-horizon execution ($T_a$ steps open-loop) or asynchronous chunk-prefix conditioning (Real-Time Chunking) instead.
                 </div>
@@ -332,7 +315,7 @@ if __name__ == "__main__":
                     <strong>Footgun 3 – Min–Max Normalization vs. Quantile Normalization:</strong> A single teleoperation spike or sensor glitch in min–max action scaling compresses 99% of normal joint commands into a tiny sub-interval of $[-1, 1]$, starving flow matching of signal-to-noise precision. Always normalize continuous actions using 1st–99th percentile bounds (or per-dimension z-scores) and clip outliers identically at training and deployment.
                 </div>
 
-                <h2>References</h2>
+                <h2 id="references">References</h2>
                 <ul>
                     <li>Kevin Black et al. (Physical Intelligence), <a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener noreferrer"><em>$\pi_0$: A Vision-Language-Action Flow Model for General Robot Control</em></a>, arXiv:2410.24164 (2024).</li>
                     <li>Cheng Chi et al., <a href="https://arxiv.org/abs/2303.04137" target="_blank" rel="noopener noreferrer"><em>Diffusion Policy: Visuomotor Policy Learning via Action Diffusion</em></a>, RSS 2023 / IJRR 2024 (arXiv:2303.04137).</li>
@@ -346,6 +329,7 @@ if __name__ == "__main__":
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -361,27 +345,6 @@ if __name__ == "__main__":
         </div>
     </footer>
 
-    <script>
-    function copyCode(btn) {
-        const pre = btn.closest('.code-card').querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else { fallbackCopy(text, onCopied); }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 
 </body>
 

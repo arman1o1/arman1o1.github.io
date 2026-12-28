@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Liénard–Wiechert Retarded Potentials &amp; Relativistic Synchrotron Beaming in WebGL2 | arman1o1 blog</title>
     <meta name="description" content="Solving the relativistic retarded-time light-cone equation per pixel in WebGL2 to visualize Liénard–Wiechert velocity fields, 1/r acceleration radiation kinks, and synchrotron headlight beaming." />
@@ -26,32 +27,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement && document.body) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -65,7 +51,7 @@
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
                 <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
-                <a href="index.html" class="nav-link active">Physics</a>
+                <a href="index.html" class="nav-link active" aria-current="location">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
@@ -103,9 +89,9 @@
 
                 <!-- ===== LIVE INTERACTIVE LIENARD-WIECHERT WEBGL2 SOLVER ===== -->
                 <figure style="margin:0 0 .8rem 0">
-                    <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#05070e;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
-                        <canvas id="lw-canvas" style="width:100%;height:100%;display:block;cursor:crosshair"></canvas>
-                        <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
+                    <div class="sim-panel" style="position:relative;width:100%;border-radius:12px;overflow:hidden;background:#05070e;border:1px solid rgba(148,163,184,0.22);box-shadow:0 12px 40px rgba(0,0,0,.45)">
+                        <canvas id="lw-canvas" style="width:100%;display:block;cursor:crosshair"></canvas>
+                        <div class="sim-controls" style="top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;pointer-events:none;font-family:'Inter',system-ui,sans-serif;font-size:12px">
                             <div style="display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;background:rgba(12,13,18,0.84);backdrop-filter:blur(8px);padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.2)">
                                 <button type="button" class="lw-mode" data-m="0" onclick="window.setLWMode(0)" style="background:#38bdf8;color:#081018;border:0;border-radius:5px;padding:4px 9px;font-weight:700;cursor:pointer;font-size:11px">Synchrotron Orbit</button>
                                 <button type="button" class="lw-mode" data-m="1" onclick="window.setLWMode(1)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:4px 9px;font-weight:600;cursor:pointer;font-size:11px">Dipole Oscillator</button>
@@ -122,7 +108,7 @@
                                 <button type="button" class="lw-view" data-v="2" onclick="window.setLWView(2)" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:3px 8px;font-weight:600;cursor:pointer;font-size:11px">B_z Field</button>
                             </div>
                         </div>
-                        <div id="lw-hud" style="position:absolute;bottom:10px;left:12px;background:rgba(12,13,18,0.82);backdrop-filter:blur(6px);padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.2);color:#cbd5e1;font-family:monospace;font-size:11px">β = 0.72 · γ = 1.44 · Opening cone 1/γ ≈ 39.8° · Exact per-pixel Newton retarded-time solver</div>
+                        <div id="lw-hud" class="sim-status" style="bottom:10px;left:12px;background:rgba(12,13,18,0.82);backdrop-filter:blur(6px);padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.2);color:#cbd5e1;font-family:monospace;font-size:11px">β = 0.72 · γ = 1.44 · Opening cone 1/γ ≈ 39.8° · Exact per-pixel Newton retarded-time solver</div>
                     </div>
                     <figcaption style="font-size:.86rem;color:var(--text-muted);margin-top:.55rem">
                         Live WebGL2 Liénard–Wiechert solver: every pixel solves $t_r = t - |\mathbf{x} - \mathbf{r}_s(t_r)|/c$ via Newton–Raphson to evaluate the exact relativistic velocity and acceleration fields with zero grid dispersion.
@@ -133,7 +119,7 @@
 
                 <hr>
 
-                <h2>1. The Past Light-Cone Equation &amp; Why Newton–Raphson Always Converges</h2>
+                <h2 id="the-past-light-cone-equation-why-newtonraphson-always-converges">1. The Past Light-Cone Equation &amp; Why Newton–Raphson Always Converges</h2>
                 <p>Electromagnetic news propagates at $c$. The field measured at observation point $\mathbf{x}$ and time $t$ depends exclusively on the charge's position, velocity $\boldsymbol{\beta} = \mathbf{v}/c$, and acceleration $\dot{\boldsymbol{\beta}} = \mathbf{a}/c$ at the unique <strong>retarded time $t_r \lt t$</strong> where the particle's worldline pierces the observer's past light cone:</p>
 
                 <div class="math-block">
@@ -144,7 +130,7 @@
 
                 <p>Notice the beauty of $f'(t_r) = 1 - \hat{\mathbf{n}}\cdot\boldsymbol{\beta}$: because a massive charge always moves slower than light ($\|\boldsymbol{\beta}\| \lt 1$), $f'(t_r)$ is strictly positive everywhere! That guarantees $f(t_r)$ is strictly monotonic with a <em>unique</em> real root, and 6–8 Newton–Raphson iterations starting from $t_r^{(0)} = t - |\mathbf{x} - \mathbf{r}_s(t)|/c$ converge to floating-point precision in every pixel of a WebGL2 fragment shader.</p>
 
-                <h2>2. Separating the Velocity Field ($1/R^2$) from Radiation ($1/R$)</h2>
+                <h2 id="separating-the-velocity-field-1-r-2-from-radiation-1-r">2. Separating the Velocity Field ($1/R^2$) from Radiation ($1/R$)</h2>
                 <p>Differentiating the Liénard–Wiechert scalar and vector potentials $\phi = \frac{q}{4\pi\varepsilon_0}\frac{1}{(1 - \hat{\mathbf{n}}\cdot\boldsymbol{\beta})R}$ and $\mathbf{A} = \frac{\boldsymbol{\beta}}{c}\phi$ yields the exact relativistic electric and magnetic fields – splitting cleanly into two terms with completely different physical fates:</p>
 
                 <div class="math-block">
@@ -177,7 +163,7 @@
                     <div class="flow-caption">As $\beta \to 1$, Lorentz aberration folds the symmetric dipole pattern into a forward headlight cone of half-angle $\Delta\theta \sim 1/\gamma$, with total radiated power scaling as $\gamma^4$ (<a href="https://link.aps.org/doi/10.1103/PhysRev.75.1912" target="_blank" rel="noopener noreferrer">Schwinger, 1949</a>).</div>
                 </div>
 
-                <h2>3. Relativistic Radiated Power &amp; Why Circular Accelerators Leak Energy</h2>
+                <h2 id="relativistic-radiated-power-why-circular-accelerators-leak-energy">3. Relativistic Radiated Power &amp; Why Circular Accelerators Leak Energy</h2>
                 <p>Integrating the Poynting flux $\mathbf{S} = \frac{1}{\mu_0}\mathbf{E}_{\text{rad}} \times \mathbf{B}_{\text{rad}}$ over a sphere at infinity gives Liénard's relativistic generalization of Larmor's formula, analyzed in full spectral detail by <a href="https://link.aps.org/doi/10.1103/PhysRev.75.1912" target="_blank" rel="noopener noreferrer">Julian Schwinger (1949)</a>:</p>
 
                 <div class="math-block">
@@ -243,7 +229,7 @@ void evalLW(vec2 x, float t, out vec2 E_vel, out vec2 E_rad, out float Bz) {
 
                 <hr>
 
-                <h2>References</h2>
+                <h2 id="references">References</h2>
                 <ul>
                     <li>Julian Schwinger (1949). <a href="https://link.aps.org/doi/10.1103/PhysRev.75.1912" target="_blank" rel="noopener noreferrer">On the Classical Radiation of Accelerated Electrons</a>, <em>Physical Review</em>, 75(12), 1912–1925.</li>
                     <li>David J. Griffiths (2017). <em>Introduction to Electrodynamics</em> (4th ed., Chapter 10: Potentials and Fields), Cambridge University Press.</li>
@@ -256,6 +242,7 @@ void evalLW(vec2 x, float t, out vec2 E_vel, out vec2 E_rad, out float Bz) {
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -271,6 +258,7 @@ void evalLW(vec2 x, float t, out vec2 E_vel, out vec2 E_rad, out float Bz) {
         </div>
     </footer>
 
+    <script src="../../assets/simulation-loop.js"></script>
     <script>
     (function() {
         const canvas = document.getElementById('lw-canvas');
@@ -508,33 +496,11 @@ void evalLW(vec2 x, float t, out vec2 E_vel, out vec2 E_rad, out float Bz) {
             gl.uniform1i(uMode, mode);
             gl.uniform1i(uView, view);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
-            requestAnimationFrame(frame);
         }
-        requestAnimationFrame(frame);
+        startSimulation(canvas, frame);
     })();
     </script>
 
-    <script>
-    function copyCode(btn) {
-        const pre = btn.closest('.code-card').querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else { fallbackCopy(text, onCopied); }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 
 </body>
 

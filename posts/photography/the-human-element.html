@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>The "Human" Element in a Generative World | arman1o1 blog</title>
     <meta name="description"
@@ -14,7 +15,7 @@
 
     <!-- Open Graph / Twitter -->
     <meta property="og:site_name" content="arman1o1 blog">
-    <meta property="og:title" content="The "Human" Element in a Generative World">
+    <meta property="og:title" content="The &quot;Human&quot; Element in a Generative World">
     <meta property="og:description" content="A personal essay on why taking photos manually still matters when AI can generate perfection.">
     <meta property="og:url" content="https://arman1o1.github.io/posts/photography/the-human-element.html">
     <meta property="og:image" content="https://arman1o1.github.io/images/og-image.jpg">
@@ -28,7 +29,7 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 </head>
 
@@ -45,8 +46,9 @@
                 <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
 <a href="../physics/index.html" class="nav-link">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
-                <a href="index.html" class="nav-link active">Photography</a>
+                <a href="index.html" class="nav-link active" aria-current="location">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -98,6 +100,7 @@
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"

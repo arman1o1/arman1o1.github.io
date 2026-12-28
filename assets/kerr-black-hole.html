@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Spinning Up Gargantua — Real-Time Kerr Black Hole Ray Tracer</title>
 <style>
@@ -34,6 +35,7 @@
     pointer-events: none; z-index: 10; gap: 10px;
   }
   .telemetry {
+    min-width: 0; overflow-wrap: anywhere;
     pointer-events: auto;
     background: var(--panel);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -47,6 +49,7 @@
   .telemetry .val-gold { color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
   .ctrl-wrap {
+    flex: none;
     pointer-events: auto;
     display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
   }
@@ -62,6 +65,7 @@
   .toggle-panel-btn:hover { border-color: var(--accent); }
 
   .panel {
+    position: absolute; top: 40px; right: 0;
     width: 290px; max-width: calc(100vw - 24px);
     max-height: calc(100vh - 70px); overflow-y: auto;
     background: var(--panel);
@@ -121,26 +125,26 @@
   </div>
 
   <div class="ctrl-wrap">
-    <button class="toggle-panel-btn" id="togglePanelBtn" type="button">⚙ Controls ▾</button>
+    <button class="toggle-panel-btn" id="togglePanelBtn" type="button" aria-controls="ctrlPanel" aria-expanded="false">⚙ Controls ▾</button>
     <div class="panel hidden" id="ctrlPanel">
       <div class="row">
-        <div class="row-head"><span>Kerr Spin · <i>a/M</i></span><span class="v" id="valSpin">0.990</span></div>
+        <div class="row-head"><label for="slSpin">Kerr Spin · <i>a/M</i></label><span class="v" id="valSpin">0.990</span></div>
         <input type="range" id="slSpin" min="0.0" max="0.998" step="0.002" value="0.990" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Inclination · <i>θ</i><sub>0</sub></span><span class="v" id="valInc">84.5°</span></div>
+        <div class="row-head"><label for="slInc">Inclination · <i>θ</i><sub>0</sub></label><span class="v" id="valInc">84.5°</span></div>
         <input type="range" id="slInc" min="8" max="89" step="0.5" value="84.5" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Camera Distance · <i>r</i><sub>0</sub> / <i>M</i></span><span class="v" id="valDist">24.0 M</span></div>
+        <div class="row-head"><label for="slDist">Camera Distance · <i>r</i><sub>0</sub> / <i>M</i></label><span class="v" id="valDist">24.0 M</span></div>
         <input type="range" id="slDist" min="6.5" max="32.0" step="0.5" value="24.0" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Peak Disk Temp · <i>T</i><sub>peak</sub></span><span class="v" id="valTemp">8500 K</span></div>
+        <div class="row-head"><label for="slTemp">Peak Disk Temp · <i>T</i><sub>peak</sub></label><span class="v" id="valTemp">8500 K</span></div>
         <input type="range" id="slTemp" min="4500" max="18000" step="250" value="8500" />
       </div>
       <div class="row">
-        <div class="row-head"><span>Resolution Scale</span><span class="v" id="valRes">0.75×</span></div>
+        <div class="row-head"><label for="slRes">Resolution Scale</label><span class="v" id="valRes">0.75×</span></div>
         <input type="range" id="slRes" min="0.4" max="1.0" step="0.05" value="0.75" />
       </div>
 
@@ -164,6 +168,7 @@
   </div>
 </div>
 
+<script src="simulation-loop.js"></script>
 <script>
 (function(){
   const canvas = document.getElementById('glCanvas');
@@ -582,6 +587,7 @@
   // UI bindings
   document.getElementById('togglePanelBtn').addEventListener('click', (e) => {
     const isHidden = document.getElementById('ctrlPanel').classList.toggle('hidden');
+    e.currentTarget.setAttribute('aria-expanded', String(!isHidden));
     e.currentTarget.textContent = isHidden ? '⚙ Controls ▾' : '⚙ Controls ▴';
   });
 
@@ -727,9 +733,8 @@
     gl.uniform1f(locs.uRp, rp);
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
-    requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  startSimulation(canvas, frame);
 })();
 </script>
 </body>

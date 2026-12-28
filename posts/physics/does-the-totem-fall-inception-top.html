@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Does the Totem Fall? Ray-Tracing Inception’s Spinning Top in GLSL | arman1o1 blog</title>
     <meta name="description"
@@ -27,34 +28,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body id="top">
@@ -68,10 +52,11 @@
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
                 <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
-                <a href="index.html" class="nav-link active">Physics</a>
+                <a href="index.html" class="nav-link active" aria-current="location">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -86,7 +71,7 @@
 
     <main id="main-content">
         <div class="container">
-            <article>
+            <article class="post animate-in">
 
                 <div class="tags">
                     <span class="tag">Physics</span>
@@ -104,11 +89,10 @@
                 <hr>
 
                 <!-- ===== LIVE SIMULATION ===== -->
-                <!-- ===== LIVE SIMULATION ===== -->
                 <figure style="margin:0 0 1.5rem 0">
                     <iframe src="../../assets/inception-totem.html"
                             title="Live heavy-top ray marcher &amp; phase-space telemetry: Inception spinning top in WebGL"
-                            loading="eager" allow="fullscreen"
+                            loading="lazy" allow="fullscreen"
                             style="display:block;width:100%;aspect-ratio:16/9;min-height:480px;border:0;border-radius:12px;background:#14110d;box-shadow:0 14px 44px rgba(0,0,0,.48)"></iframe>
                     <div class="flow-caption" style="margin-top:.75rem">
                         <strong>Live Heavy-Top Ray Marcher &amp; Phase-Space Telemetry.</strong> Every pixel above ray-marches Cobb’s blackened-pewter totem in its rotating body frame $\mathbf{R}(\theta, \phi, \psi)$ while a 4th-order Runge–Kutta solver integrates the Euler–Lagrange equations of a heavy symmetric top. Drag to orbit the 85mm macro camera, click <strong>👉 Flick Top</strong> to inject a lateral impulse, open <strong>⚙ Controls</strong> to slide the <strong>🎞️ Film Reference Split Wipe</strong> across the 2010 movie frame or sweep the spin rate $\omega_3$ across $\omega_{\text{crit}}$, or switch between <strong>🎬 Cut-to-Black Wobble</strong>, <strong>♾️ Limbo Dream ($\gamma = 0$)</strong>, <strong>➰ Cusp Nutation</strong>, and <strong>🍂 Reality Topple</strong>.
@@ -117,9 +101,9 @@
 
                 <hr>
 
-                <p>At the end of Christopher Nolan’s <a href="../movies/into-inception-again-again-and-again.html"><em>Inception</em> (2010)</a>, Dom Cobb spins his late wife Mal’s blackened-pewter totem on a sunlit wooden dining table and walks away to embrace his children. As Wally Pfister’s camera glides into a tight 85mm macro close-up, the top spins almost motionless—until, in the final frames before the smash cut to black, it shudders with a single unmistakable metallic wobble.</p>
+                <p>At the end of Christopher Nolan’s <a href="../movies/into-inception-again-again-and-again.html"><em>Inception</em> (2010)</a>, Dom Cobb spins his late wife Mal’s blackened-pewter totem on a sunlit wooden dining table and walks away to embrace his children. As Wally Pfister’s camera glides into a tight 85mm macro close-up, the top spins almost motionless – until, in the final frames before the smash cut to black, it shudders with a single unmistakable metallic wobble.</p>
 
-                <p>Why does a fast-spinning top stand upright in the first place, and why does its decay from "dream stability" to a real-world topple announce itself as a sudden, asymmetric wobble rather than a gradual lean? Just like the integrable single-hole spacetimes we ray-traced in <a href="spinning-up-gargantua-kerr-black-hole.html">our black hole series</a>, a symmetric heavy top is governed by two conserved Noether momenta ($p_\phi, p_\psi$) that reduce its 3D orientation $(\theta, \phi, \psi) \in SO(3)$ to motion in a 1D effective potential well $U_{\text{eff}}(\theta)$—complete with a sharp pitchfork stability threshold $\omega_{\text{crit}}$ where upright "sleeping" motion breaks down.</p>
+                <p>Why does a fast-spinning top stand upright in the first place, and why does its decay from "dream stability" to a real-world topple announce itself as a sudden, asymmetric wobble rather than a gradual lean? Just like the integrable single-hole spacetimes we ray-traced in <a href="spinning-up-gargantua-kerr-black-hole.html">our black hole series</a>, a symmetric heavy top is governed by two conserved Noether momenta ($p_\phi, p_\psi$) that reduce its 3D orientation $(\theta, \phi, \psi) \in SO(3)$ to motion in a 1D effective potential well $U_{\text{eff}}(\theta)$ – complete with a sharp pitchfork stability threshold $\omega_{\text{crit}}$ where upright "sleeping" motion breaks down.</p>
 
                 <p>This post builds a real-time WebGL ray marcher and fourth-order Runge–Kutta (RK4) Lagrangian solver for Cobb’s spinning top, pairing the exact <strong>heavy symmetric top equations</strong> with a $C^2$-smooth filleted signed distance field (SDF), anisotropic lathe-brushed pewter shading, dual-zone contact shadows, and 35mm shallow depth-of-field bokeh.</p>
 
@@ -137,15 +121,15 @@
                     <dt>Noether Momenta ($p_\phi, p_\psi$)</dt>
                     <dd>Because gravity $V(\theta) = Mgl\cos\theta$ is invariant under table azimuth $\phi$ and body spin $\psi$, both conjugate momenta are exact constants of motion in the frictionless ("Dream") limit.</dd>
                     <dt>Sleeping Threshold ($\omega_{\text{crit}}$)</dt>
-                    <dd>For $\omega_3 > \omega_{\text{crit}} = \frac{2\sqrt{MglI_1}}{I_3}$, gyroscopic stiffening creates a restoring potential well at $\theta = 0$. When pivot friction drains $\omega_3$ down to $\omega_{\text{crit}}$, $U''_{\text{eff}}(0)$ flips sign and nutation loops erupt.</dd>
+                    <dd>For $\omega_3 \gt \omega_{\text{crit}} = \frac{2\sqrt{MglI_1}}{I_3}$, gyroscopic stiffening creates a restoring potential well at $\theta = 0$. When pivot friction drains $\omega_3$ down to $\omega_{\text{crit}}$, $U''_{\text{eff}}(0)$ flips sign and nutation loops erupt.</dd>
                     <dt>Anisotropic Pewter &amp; DoF</dt>
                     <dd>Concentric lathe micro-grooves stretch the studio softbox highlight up the concave horn while a circle-of-confusion filter blurs the domain-warped walnut tabletop outside the focal strip $|z - z_{\text{pivot}}| \ll 1$.</dd>
                 </dl>
 
                 <div class="ref-grid">
-                    <img src="../../images/inception_top_reference.webp" alt="Reference frame of Cobb's pewter spinning top totem from Inception (2010)" />
+                    <img src="../../images/inception_top_reference.webp" width="799" height="1200" alt="Reference frame of Cobb's pewter spinning top totem from Inception (2010)" />
                     <div>
-                        <strong>Photometric Breakdown of the 2010 <em>Inception</em> Frame.</strong> Open <strong>⚙ Controls</strong> above and drag the <strong>🎞️ Film Reference Split Wipe</strong> slider to compare this 35mm movie frame directly against our live WebGL shader: (1) a deep charcoal vertical core flanked by a warm champagne softbox wrap (`RGB 226, 216, 189`) on the right concave horn and softer pewter fill on the left, (2) a dark equatorial rim seam above warm wood-table bounce on the lower bell flanks, and (3) a tight contact shadow + blurred reflection inside a narrow 85mm depth-of-field strip.
+                        <strong>Photometric Breakdown of the 2010 <em>Inception</em> Frame.</strong> Open <strong>⚙ Controls</strong> above and drag the <strong>🎞️ Film Reference Split Wipe</strong> slider to compare this 35mm movie frame directly against our live WebGL shader: (1) a deep charcoal vertical core flanked by a warm champagne softbox wrap (<code>RGB 226, 216, 189</code>) on the right concave horn and softer pewter fill on the left, (2) a dark equatorial rim seam above warm wood-table bounce on the lower bell flanks, and (3) a tight contact shadow + blurred reflection inside a narrow 85mm depth-of-field strip.
                     </div>
                 </div>
 
@@ -175,7 +159,7 @@
                 <div class="math-block">
                     <div class="math-label">The Sleeping-Top Stability Criterion &amp; Critical Wobble Frequency</div>
                     $$U_{\text{eff}}(\theta) \approx Mgl + \frac{1}{2}\left(\frac{I_3^2\omega_3^2}{4I_1} - Mgl\right)\theta^2 + \mathcal{O}(\theta^4) \quad\Longrightarrow\quad \omega_{\text{crit}} = \frac{2\sqrt{MglI_1}}{I_3}$$
-                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">Above $\omega_{\text{crit}}$ ($90\text{ rad/s}$ in the controls), the curvature $U''_{\text{eff}}(0) > 0$ holds the figure axis upright. As table friction drains $\omega_3 \to \omega_{\text{crit}}^+$, the restoring well flattens into a soft quartic trough and any microscopic table imperfection excites a visible metallic shudder.</p>
+                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">Above $\omega_{\text{crit}}$ ($90\text{ rad/s}$ in the controls), the curvature $U''_{\text{eff}}(0) \gt 0$ holds the figure axis upright. As table friction drains $\omega_3 \to \omega_{\text{crit}}^+$, the restoring well flattens into a soft quartic trough and any microscopic table imperfection excites a visible metallic shudder.</p>
                 </div>
 
                 <details class="code-card">
@@ -213,12 +197,12 @@ function accelTheta(th, thDot) {
                 <h2 id="sec-sdf">2. Sculpting the Totem as an Exact $C^2$ Signed Distance Field</h2>
                 <p>A naive way to ray-march a surface of revolution $r = R(y)$ is to approximate the distance by $r - R(y)$ or $(r - R(y))/\sqrt{1 + R'(y)^2}$. On Cobb’s totem, that approximation breaks down along the wide, nearly horizontal equatorial flange where $|R'(y)| \gg 1$: rays skimming just above or below the rim evaluate $R(y)$ on the narrow vertical stem and leap straight through the flange.</p>
 
-                <p>To guarantee an <strong>exact, artifact-free Euclidean distance bound</strong> everywhere in 3D space, we decompose the totem in the 2D meridian half-plane $(r, y) = (\sqrt{x_b^2 + z_b^2}, y_b)$ into three exact revolution primitives—a biconical equatorial saucer, an upper slender spindle, and a lower teardrop cone—and weld them together with Inigo Quilez’s $C^2$ cubic polynomial smooth minimum (`smin`):</p>
+                <p>To guarantee an <strong>exact, artifact-free Euclidean distance bound</strong> everywhere in 3D space, we decompose the totem in the 2D meridian half-plane $(r, y) = (\sqrt{x_b^2 + z_b^2}, y_b)$ into three exact revolution primitives – a biconical equatorial saucer, an upper slender spindle, and a lower teardrop cone – and weld them together with Inigo Quilez’s $C^2$ cubic polynomial smooth minimum (<code>smin</code>):</p>
 
                 <div class="math-block">
                     <div class="math-label">Exact Biconical Revolution Primitives &amp; $C^2$ Polynomial Smooth Union</div>
                     $$\text{smin}(a, b, k) = \min(a, b) - \frac{\max(k - |a - b|,\, 0)^2}{4k}, \qquad d_{\text{totem}}(\vec p_b) = \text{smin}\!\Big(\text{smin}\big(d_{\text{saucer}},\, d_{\text{spindle}},\, k_{\text{up}}\big),\; d_{\text{cone}},\; k_{\text{low}}\Big)$$
-                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">Because the smooth-minimum fillet radius $k_{\text{up}} = 0.185$ acts on exact Euclidean cone distances (`sdCappedConeY`), it carves the exact concave pseudosphere/tractrix horn of the film prop while remaining Lipschitz-continuous ($|\nabla d| \le 1$) up to the razor-thin rim.</p>
+                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">Because the smooth-minimum fillet radius $k_{\text{up}} = 0.185$ acts on exact Euclidean cone distances (<code>sdCappedConeY</code>), it carves the exact concave pseudosphere/tractrix horn of the film prop while remaining Lipschitz-continuous ($|\nabla d| \le 1$) up to the razor-thin rim.</p>
                 </div>
 
                 <details class="code-card">
@@ -258,8 +242,8 @@ float sdTotemBody(vec3 pBody) {
                 <p>Look closely at the reference frame from <em>Inception</em>: even though the totem is machined from dark gunmetal pewter, its upper-right concave shoulder glows with a silky champagne highlight while its vertical spine stays pitch-dark. Three optical ingredients produce that look in real time:</p>
                 <ul>
                     <li><strong>Azimuthal Lathe Brushing &amp; Motion Blur:</strong> Concentric lathe micro-grooves perturb the surface normal $\vec N$ along the figure axis $\hat n_3$, while azimuthal imperfections blur out with spin speed as $(1 + 0.05\,\omega_3)^{-1}$.</li>
-                    <li><strong>Asymmetric Softbox Wrap + Underside Wood Bounce:</strong> A broad warm studio key softbox (`RGB 245, 232, 201`) wraps across the upper-right concave horn, a cooler pewter fill illuminates the left shoulder, and the downward-facing conical belly ($N_y &lt; 0$) picks up warm amber bounce light from the sunlit walnut tabletop below a dark self-occluded overhang seam.</li>
-                    <li><strong>Domain-Warped Shallow-DoF Tabletop:</strong> Evaluating 2D domain-warped fractional Brownian motion (`fbmWood`) attenuated by an analytical circle-of-confusion envelope $\exp\!\big(-4.5\,(z - z_{\text{pivot}})^2\big)$ resolves sharp wood pores right beside the spinning tip while melting the foreground and background into creamy 85mm bokeh.</li>
+                    <li><strong>Asymmetric Softbox Wrap + Underside Wood Bounce:</strong> A broad warm studio key softbox (<code>RGB 245, 232, 201</code>) wraps across the upper-right concave horn, a cooler pewter fill illuminates the left shoulder, and the downward-facing conical belly ($N_y \lt 0$) picks up warm amber bounce light from the sunlit walnut tabletop below a dark self-occluded overhang seam.</li>
+                    <li><strong>Domain-Warped Shallow-DoF Tabletop:</strong> Evaluating 2D domain-warped fractional Brownian motion (<code>fbmWood</code>) attenuated by an analytical circle-of-confusion envelope $\exp\!\big(-4.5\,(z - z_{\text{pivot}})^2\big)$ resolves sharp wood pores right beside the spinning tip while melting the foreground and background into creamy 85mm bokeh.</li>
                 </ul>
 
                 <div class="callout">
@@ -325,14 +309,14 @@ float g1             = fbmWood((pos.xz + 0.12 * warp) * vec2(2.2, 9.5) * 0.65);<
                 <h2 id="sec-comparison">5. Dream vs. Reality: Dynamical Regimes of the Totem</h2>
                 <p>Comparing the four interactive presets shows how the conserved Noether structure of a heavy symmetric top mirrors the integrability and symmetry breaking we explored in relativistic ray tracing:</p>
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr>
                             <th>Property</th>
                             <th style="color:#38bdf8">Limbo Dream ($\gamma = 0$)</th>
                             <th style="color:#a78bfa">Cusp Nutation ($\dot\phi(\theta_{\min}) = 0$)</th>
                             <th style="color:#f59e0b">Cut-to-Black Wobble ($\omega_3 \approx \omega_{\text{crit}}$)</th>
-                            <th style="color:#ef4444">Reality Topple ($\omega_3 &lt; \omega_{\text{crit}}$)</th>
+                            <th style="color:#ef4444">Reality Topple ($\omega_3 \lt \omega_{\text{crit}}$)</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -365,7 +349,7 @@ float g1             = fbmWood((pos.xz + 0.12 * warp) * vec2(2.2, 9.5) * 0.65);<
                             <td>Base reality (gravity wins)</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
 
                 <p>Click <strong>👉 Flick Top</strong> or switch between <strong>🎬 Cut-to-Black Wobble</strong>, <strong>➰ Cusp Nutation</strong>, and <strong>🍂 Reality Topple</strong> in the live simulation above: watching the golden phase ball climb the $U_{\text{eff}}(\theta)$ potential well while the champagne highlight shimmers across the pewter flange brings the physics and cinematography of <em>Inception</em>’s final shot together in real time.</p>
 
@@ -375,6 +359,7 @@ float g1             = fbmWood((pos.xz + 0.12 * warp) * vec2(2.2, 9.5) * 0.65);<
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -390,40 +375,6 @@ float g1             = fbmWood((pos.xz + 0.12 * warp) * vec2(2.2, 9.5) * 0.65);<
         </div>
     </footer>
 
-    <script>
-    function copyCode(btn) {
-        const pre = btn.parentElement.querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => {
-                btn.innerText = 'Copy';
-                btn.classList.remove('copied');
-            }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => {
-                legacyCopy(text);
-                onCopied();
-            });
-        } else {
-            legacyCopy(text);
-            onCopied();
-        }
-    }
-
-    function legacyCopy(text) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-    }
-    </script>
 </body>
 
 </html>

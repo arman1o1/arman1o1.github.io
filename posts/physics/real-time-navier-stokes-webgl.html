@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Solving Navier–Stokes at 60 FPS: Stable Fluids &amp; Helmholtz–Hodge Projection in WebGL | arman1o1 blog</title>
     <meta name="description"
@@ -27,34 +28,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -68,10 +52,11 @@
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
                 <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
-                <a href="index.html" class="nav-link active">Physics</a>
+                <a href="index.html" class="nav-link active" aria-current="location">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -106,7 +91,7 @@
                 <figure style="margin:0 0 .5rem 0">
                     <iframe src="../../assets/navier-stokes-fluids.html"
                         title="Live incompressible Navier–Stokes WebGL simulation: Jos Stam's Stable Fluids running in real time"
-                        loading="eager" allow="fullscreen"
+                        loading="lazy" allow="fullscreen"
                         style="display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000;box-shadow:0 12px 40px rgba(0,0,0,.35)"></iframe>
                     <div class="flow-caption" style="margin-top:.6rem">
                         <strong>Live GPU Navier–Stokes solver.</strong> Drag across the canvas to inject momentum and dye, or open <strong>⚙ Controls</strong> to switch the field view between <strong>Dye ($q$)</strong>, <strong>Vorticity ($\omega = \nabla \times \vec u$)</strong>, <strong>Pressure ($p$)</strong>, and <strong>Velocity ($\vec u$)</strong>. Click <strong>Kármán Street</strong> to drop a solid cylinder into a wind tunnel and watch an alternating von Kármán vortex street shed in real time.
@@ -117,19 +102,19 @@
 
                 <p>In our previous posts on <a href="rendering-a-black-hole.html">Schwarzschild Gargantua</a>, <a href="traversable-wormhole-ray-tracer.html">Morris–Thorne Wormholes</a>, <a href="spinning-up-gargantua-kerr-black-hole.html">Kerr Spacetime</a>, and <a href="binary-black-hole-lensing.html">Binary Black Hole Mergers</a>, the GPU was stateless: every pixel integrated its own independent ordinary differential equation from the camera to infinity and forgot the result on the next frame.</p>
 
-                <p>Simulating a turbulent fluid flips that paradigm upside down. Instead of tracing independent rays through a fixed metric, the GPU must evolve a coupled system of nonlinear partial differential equations (PDEs) where every grid cell talks to its neighbors across time. Using <strong>ping-pong floating-point Framebuffer Objects (FBOs)</strong>, Jos Stam's <em>Stable Fluids</em> (1999) method, and Fedkiw, Stam &amp; Jensen's <em>Vorticity Confinement</em> (2001), a single HTML file can execute ~30 full-grid shader passes per frame at 60 fps—turning your browser into a real-time computational fluid dynamics (CFD) wind tunnel.</p>
+                <p>Simulating a turbulent fluid flips that paradigm upside down. Instead of tracing independent rays through a fixed metric, the GPU must evolve a coupled system of nonlinear partial differential equations (PDEs) where every grid cell talks to its neighbors across time. Using <strong>ping-pong floating-point Framebuffer Objects (FBOs)</strong>, Jos Stam's <em>Stable Fluids</em> (1999) method, and Fedkiw, Stam &amp; Jensen's <em>Vorticity Confinement</em> (2001), a single HTML file can execute ~30 full-grid shader passes per frame at 60 fps – turning your browser into a real-time computational fluid dynamics (CFD) wind tunnel.</p>
 
                 <hr>
 
                 <!-- ===== 0. ANATOMY OF THE SOLVER ===== -->
-                <h2>0. Anatomy of a Real-Time GPU Fluid Solver</h2>
+                <h2 id="anatomy-of-a-real-time-gpu-fluid-solver">0. Anatomy of a Real-Time GPU Fluid Solver</h2>
                 <p>The simulation above solves the 2D <strong>incompressible Euler / Navier–Stokes equations</strong> coupled to a passive scalar dye concentration $q(\vec x, t)$:</p>
 
                 <dl class="kv">
                     <dt>Momentum PDE</dt>
                     <dd>$\partial_t \vec u + (\vec u \cdot \nabla)\vec u = -\frac{1}{\rho}\nabla p - \nu_d \vec u + \vec f_{\text{ext}} + \vec f_{\text{vort}}$, evolving the 2D velocity field $\vec u = (u_x, u_y)$.</dd>
                     <dt>Incompressibility</dt>
-                    <dd>$\nabla \cdot \vec u = \partial_x u_x + \partial_y u_y = 0$ everywhere—fluid volume is neither created nor compressed.</dd>
+                    <dd>$\nabla \cdot \vec u = \partial_x u_x + \partial_y u_y = 0$ everywhere – fluid volume is neither created nor compressed.</dd>
                     <dt>Ping-Pong FBOs</dt>
                     <dd>Because WebGL cannot read from and write to the same texture simultaneously, <code>velocityFBO</code>, <code>dyeFBO</code>, and <code>pressureFBO</code> each hold a <code>read</code> and <code>write</code> <code>RGBA16F</code> texture pair swapped after every pass.</dd>
                     <dt>Advection</dt>
@@ -141,7 +126,7 @@
                 <hr>
 
                 <!-- ===== 1. OPERATOR SPLITTING ===== -->
-                <h2>1. Operator Splitting the Navier–Stokes Equations</h2>
+                <h2 id="operator-splitting-the-navierstokes-equations">1. Operator Splitting the Navier–Stokes Equations</h2>
                 <p>Written out in full, an incompressible fluid with velocity $\vec u(\vec x, t)$, pressure $p(\vec x, t)$, and passive dye concentration $q(\vec x, t)$ obeys:</p>
 
                 <div class="math-block">
@@ -161,15 +146,15 @@
                 <hr>
 
                 <!-- ===== 2. SEMI-LAGRANGIAN ADVECTION ===== -->
-                <h2>2. Semi-Lagrangian Advection: Why Backward Rays Beat the CFL Limit</h2>
-                <p>If you discretize the nonlinear advection term $(\vec u \cdot \nabla)\vec u$ with standard forward finite differences, explicit Euler blows up whenever a fluid parcel crosses more than one grid cell per time step ($\text{CFL} = |\vec u|\Delta t/\Delta x > 1$). Fast mouse swipes or high-velocity jets would instantly NaN the simulation.</p>
+                <h2 id="semi-lagrangian-advection-why-backward-rays-beat-the-cfl-limit">2. Semi-Lagrangian Advection: Why Backward Rays Beat the CFL Limit</h2>
+                <p>If you discretize the nonlinear advection term $(\vec u \cdot \nabla)\vec u$ with standard forward finite differences, explicit Euler blows up whenever a fluid parcel crosses more than one grid cell per time step ($\text{CFL} = |\vec u|\Delta t/\Delta x \gt 1$). Fast mouse swipes or high-velocity jets would instantly NaN the simulation.</p>
 
                 <p>Stam's key insight was to use the method of characteristics backward in time. The advection equation $\frac{Dq}{Dt} = \partial_t q + (\vec u \cdot \nabla)q = 0$ states that $q$ is constant along particle trajectories $\frac{d\vec x}{dt} = \vec u$. To find the value arriving at grid cell center $\vec x$ at time $t + \Delta t$, we ask: <em>where was this fluid parcel at time $t$?</em></p>
 
                 <div class="math-block">
                     <div class="math-label">Unconditionally Stable Backward-Characteristic Advection (with Implicit Damping)</div>
                     $$\vec x_{\text{back}} = \vec x - \Delta t\,\vec u(\vec x, t), \qquad q(\vec x, t + \Delta t) = \frac{\mathrm{bilerp}\big(q(\cdot, t),\; \vec x_{\text{back}}\big)}{1 + \gamma\,\Delta t}$$
-                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">Because bilinear interpolation is a convex combination of four grid neighbors ($w_k \ge 0$, $\sum_{k=1}^4 w_k = 1$), the new value is strictly bounded by $\min q(\cdot, t) \le q(\vec x, t+\Delta t) \le \max q(\cdot, t)$ for <strong>any</strong> $\Delta t > 0$. Dividing by $1 + \gamma\Delta t$ applies an unconditionally stable backward-Euler decay.</p>
+                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">Because bilinear interpolation is a convex combination of four grid neighbors ($w_k \ge 0$, $\sum_{k=1}^4 w_k = 1$), the new value is strictly bounded by $\min q(\cdot, t) \le q(\vec x, t+\Delta t) \le \max q(\cdot, t)$ for <strong>any</strong> $\Delta t \gt 0$. Dividing by $1 + \gamma\Delta t$ applies an unconditionally stable backward-Euler decay.</p>
                 </div>
 
                 <details class="code-card">
@@ -209,7 +194,7 @@
                 <hr>
 
                 <!-- ===== 3. VORTICITY CONFINEMENT ===== -->
-                <h2>3. Vorticity Confinement: Defeating Numerical Viscosity</h2>
+                <h2 id="vorticity-confinement-defeating-numerical-viscosity">3. Vorticity Confinement: Defeating Numerical Viscosity</h2>
                 <p>Unconditional stability comes with a catch: bilinear interpolation averages four neighboring texels on every single frame. Taylor-expanding that interpolation reveals an artificial numerical viscosity $\nu_{\text{num}} \sim \frac{\Delta x^2}{\Delta t}$ that damps out small-scale rotational eddies. Drag the <strong>Vorticity Confinement · $\varepsilon_{\text{curl}}$</strong> slider in the controls down to <code>0</code> and watch how quickly the fine Kelvin–Helmholtz billows smooth out into laminar syrup.</p>
 
                 <p>To restore crisp sub-grid turbulence without giving up an Eulerian grid, <strong>Fedkiw, Stam &amp; Jensen (2001)</strong> introduced <em>vorticity confinement</em>. In 2D, the curl of the velocity field is a scalar signed vorticity $\omega = (\nabla \times \vec u)_z = \partial_x u_y - \partial_y u_x$. The shader locates vortex cores by computing the unit gradient of vorticity magnitude $\hat N = \nabla|\omega| / |\nabla|\omega||$ (which points radially inward toward each vortex center) and injects a tangential paddle-wheel force $\vec f_{\text{vort}} \propto \hat N \times \vec\omega$:</p>
@@ -217,7 +202,7 @@
                 <div class="math-block">
                     <div class="math-label">2D Scalar Vorticity $\omega$ and Fedkiw–Stam–Jensen Vorticity Confinement Force</div>
                     $$\omega = \frac{\partial u_y}{\partial x} - \frac{\partial u_x}{\partial y}, \qquad \hat N = \frac{\nabla |\omega|}{\big|\nabla |\omega|\big| + \epsilon}, \qquad \vec f_{\text{vort}} = \varepsilon_{\text{curl}}\,\Delta x\,\big(\hat N \times \vec\omega\big) = \varepsilon_{\text{curl}}\,\Delta x\,\begin{pmatrix} \hat N_y\,\omega \\ -\hat N_x\,\omega \end{pmatrix}$$
-                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">Switch the field visualization pill to <strong>Vorticity ($\omega$)</strong> in the controls above: counter-clockwise eddies ($\omega > 0$) glow fiery orange-white, while clockwise eddies ($\omega < 0$) glow electric cyan.</p>
+                    <p style="margin-top:.5rem;font-size:.82rem;color:var(--text-muted)">Switch the field visualization pill to <strong>Vorticity ($\omega$)</strong> in the controls above: counter-clockwise eddies ($\omega \gt 0$) glow fiery orange-white, while clockwise eddies ($\omega \lt 0$) glow electric cyan.</p>
                 </div>
 
                 <details class="code-card">
@@ -248,7 +233,7 @@ vec2 vel     = texture2D(uVelocity, vUv).xy + force * uDt;</code></pre>
                 <hr>
 
                 <!-- ===== 4. HELMHOLTZ-HODGE PROJECTION ===== -->
-                <h2>4. Helmholtz–Hodge Decomposition &amp; the Poisson Pressure Solver</h2>
+                <h2 id="helmholtzhodge-decomposition-the-poisson-pressure-solver">4. Helmholtz–Hodge Decomposition &amp; the Poisson Pressure Solver</h2>
                 <p>After force injection and nonlinear self-advection, the intermediate velocity field $\vec u^*$ has non-zero divergence ($\nabla \cdot \vec u^* \neq 0$): some cells have net inflow, others net outflow. How do we strip out the compressible part while keeping every bit of the swirl?</p>
 
                 <p>The answer is the <strong>Helmholtz–Hodge Decomposition Theorem</strong>: any smooth vector field $\vec u^*$ decomposes uniquely into the sum of a divergence-free (solenoidal) vector field $\vec u$ ($\nabla \cdot \vec u = 0$) and a curl-free scalar gradient $\nabla \tilde p$ ($\nabla \times \nabla \tilde p = \vec 0$):</p>
@@ -287,7 +272,7 @@ vec2 vel = texture2D(uVelocity, vUv).xy - 0.5 * vec2(R - L, T - B);</code></pre>
                 <hr>
 
                 <!-- ===== 5. PIPELINE DIAGRAM ===== -->
-                <h2>5. The Multi-Pass Ping-Pong FBO Pipeline</h2>
+                <h2 id="the-multi-pass-ping-pong-fbo-pipeline">5. The Multi-Pass Ping-Pong FBO Pipeline</h2>
                 <p>Unlike a single-pass ray tracer, each animation frame orchestrates 31 sequential WebGL draw calls across five offscreen framebuffers before compositing to the screen:</p>
 
                 <div class="flow">
@@ -322,10 +307,10 @@ vec2 vel = texture2D(uVelocity, vUv).xy - 0.5 * vec2(R - L, T - B);</code></pre>
                 <hr>
 
                 <!-- ===== 6. COMPARISON TABLE ===== -->
-                <h2>6. Two Paradigms of GPU Physics: Ray-Tracing vs. Ping-Pong PDEs</h2>
+                <h2 id="two-paradigms-of-gpu-physics-ray-tracing-vs-ping-pong-pdes">6. Two Paradigms of GPU Physics: Ray-Tracing vs. Ping-Pong PDEs</h2>
                 <p>Stepping back to compare the relativistic ray tracers from Parts 1–4 with this Navier–Stokes solver shows the two fundamental ways to use a fragment shader as a physics engine:</p>
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr>
                             <th>Dimension</th>
@@ -360,15 +345,16 @@ vec2 vel = texture2D(uVelocity, vUv).xy - 0.5 * vec2(R - L, T - B);</code></pre>
                             <td>Backward-characteristic advection + Helmholtz–Hodge projection</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
 
-                <p>Try dragging the <strong>Poisson Jacobi Iterations · $N_{\text{iter}}$</strong> slider down to <code>2</code> while in <strong>Kármán Street</strong> mode, then slide it back up to <code>40</code>—watching the flow transition from a compressible, leaky gas back into a tight, incompressible vortex street shows why Helmholtz–Hodge projection is the heartbeat of computational fluid dynamics.</p>
+                <p>Try dragging the <strong>Poisson Jacobi Iterations · $N_{\text{iter}}$</strong> slider down to <code>2</code> while in <strong>Kármán Street</strong> mode, then slide it back up to <code>40</code> – watching the flow transition from a compressible, leaky gas back into a tight, incompressible vortex street shows why Helmholtz–Hodge projection is the heartbeat of computational fluid dynamics.</p>
 
             </article>
         </div>
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -384,35 +370,6 @@ vec2 vel = texture2D(uVelocity, vUv).xy - 0.5 * vec2(R - L, T - B);</code></pre>
         </div>
     </footer>
 
-    <script>
-    function copyCode(btn) {
-        const pre = btn.parentElement.querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => {
-                btn.innerText = 'Copy';
-                btn.classList.remove('copied');
-            }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else {
-            fallbackCopy(text, onCopied);
-        }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 </body>
 
 </html>

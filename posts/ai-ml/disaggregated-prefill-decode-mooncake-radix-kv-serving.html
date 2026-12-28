@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Disaggregated Prefill–Decode LLM Serving: DistServe, Mooncake &amp; RadixAttention | arman1o1 blog</title>
     <meta name="description" content="Eliminating prefill–decode interference and redundant prompt recomputation at cluster scale with DistServe goodput disaggregation, Mooncake KVCache-centric RDMA pools, and SGLang RadixAttention prefix trees." />
@@ -26,35 +27,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      var mathTries = 0;
-      function initMath() {
-        if (window.renderMathInElement && document.body) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else if (++mathTries < 40) {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -67,7 +50,7 @@
 
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
-                <a href="index.html" class="nav-link active">AI/ML</a>
+                <a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
                 <a href="../physics/index.html" class="nav-link">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
@@ -109,7 +92,7 @@
 
                 <hr>
 
-                <h2>1. The Roofline Split: Why Colocated Batching Breaks TTFT and TPOT</h2>
+                <h2 id="the-roofline-split-why-colocated-batching-breaks-ttft-and-tpot">1. The Roofline Split: Why Colocated Batching Breaks TTFT and TPOT</h2>
                 <p>Autoregressive LLM serving splits every request into two phases with sharply different hardware profiles and Service Level Objectives (SLOs):</p>
                 <ul>
                     <li><strong>Prefill (Prompt Processing):</strong> Processes all $s$ prompt tokens in parallel. Linear projections run as dense matrix–matrix multiplications (GEMMs) that amortize model weight reads across $s$ tokens, saturating Tensor Core FLOPs even at batch size 1. Its latency metric is <strong>Time-To-First-Token (TTFT)</strong>.</li>
@@ -131,7 +114,7 @@
 
                 <p>First, as DistServe highlights, slicing a prompt of KV size $S$ into $N$ equal chunks forces self-attention to reload prior KV chunks $1 + 2 + \dots + N = \mathcal{O}(N^2)$ chunk-loads from HBM instead of $\mathcal{O}(N)$ in a single prefill pass. Second, as Mooncake formalizes, a request's HBM occupation cost scales as $S \times T_{\text{residency}}$: stretching a long prompt's execution time $T$ by interleaving it with decodes pins gigabytes of KV cache in HBM longer, directly shrinking the decode batch size and hurting Model FLOPs Utilization (MFU).</p>
 
-                <h2>2. DistServe &amp; Splitwise: Goodput-Optimal Phase Disaggregation</h2>
+                <h2 id="distserve-splitwise-goodput-optimal-phase-disaggregation">2. DistServe &amp; Splitwise: Goodput-Optimal Phase Disaggregation</h2>
                 <p><strong>DistServe</strong> (<a href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener noreferrer">Zhong et al., OSDI 2024</a>) breaks the interference and parallelism coupling completely by assigning <strong>prefill instances</strong> and <strong>decode instances</strong> to physically separate GPUs. A prefill instance processes the prompt, emits the first token, and transfers the resulting KV cache to a decode instance for all subsequent autoregressive steps.</p>
 
                 <p>Once decoupled, each phase can optimize its own parallelism and hardware strategy for <strong>per-GPU goodput</strong> – the maximum request rate (RPS/GPU) where $\gt 90\%$ of requests satisfy <em>both</em> TTFT and TPOT SLOs:</p>
@@ -159,7 +142,7 @@
                     </tbody>
                 </table></div>
 
-                <h2>3. Mooncake: KVCache-Centric Disaggregation at Cluster Scale</h2>
+                <h2 id="mooncake-kvcache-centric-disaggregation-at-cluster-scale">3. Mooncake: KVCache-Centric Disaggregation at Cluster Scale</h2>
                 <p>While DistServe disaggregates compute, <strong>Mooncake</strong> (<a href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener noreferrer">Qin et al., FAST 2025 Best Paper</a>) – the production serving platform powering Moonshot AI's Kimi at over 100 billion tokens per day – goes one step further: it treats the <strong>KV cache itself</strong> as the central, first-class resource around which the entire cluster is scheduled.</p>
 
                 <p>GPU HBM is scarce and expensive, but GPU servers sit on terabytes of underutilized host CPU DRAM and NVMe SSDs connected by multi-hundred-Gbps RDMA NICs. Mooncake aggregates this idle memory into <strong>Mooncake Store</strong>, a distributed, content-addressed paged KV-cache pool indexed by prefix block hashes, coupled with a high-speed GPUDirect RDMA <strong>Transfer Engine</strong>.</p>
@@ -239,7 +222,7 @@
 
                 <p>Under simulated long-context scenarios, Mooncake delivers up to a <strong>$525\%$ throughput increase</strong> while meeting latency SLOs; on real production Kimi workloads, it enables the cluster to handle <strong>$75\%$ more requests</strong> (and in the extended ACM Transactions on Storage evaluation, $115\%$ and $107\%$ more requests on A800 and H800 clusters, respectively).</p>
 
-                <h2>4. RadixAttention: Prefix-Tree KV Reuse &amp; Cache-Aware Scheduling</h2>
+                <h2 id="radixattention-prefix-tree-kv-reuse-cache-aware-scheduling">4. RadixAttention: Prefix-Tree KV Reuse &amp; Cache-Aware Scheduling</h2>
                 <p>Disaggregation stops prefill from stalling decode, but it does not eliminate redundant prefill compute when thousands of agent calls, multi-turn chats, or RAG queries share the same system prompt, tool schema, or retrieved context. Traditional engines discard a request's KV cache the moment generation finishes. <strong>RadixAttention</strong> in <strong>SGLang</strong> (<a href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener noreferrer">Zheng et al., NeurIPS 2024</a>) turns the KV cache into a persistent, automatically shared <strong>radix tree</strong> (compressed prefix tree).</p>
 
                 <p>Each edge in the radix tree holds a variable-length sequence of token IDs mapped to paged KV-cache blocks in HBM. When a new request arrives, the runtime walks the tree to find the longest cached prefix, splits an edge if the match ends mid-edge, and only prefills the uncached suffix. Because HBM is finite, RadixAttention pairs the tree with two lightweight policies:</p>
@@ -394,7 +377,7 @@ if __name__ == "__main__":
                     </div>
                 </details>
 
-                <h2>5. Production Footguns: When Disaggregation Hurts</h2>
+                <h2 id="production-footguns-when-disaggregation-hurts">5. Production Footguns: When Disaggregation Hurts</h2>
                 <p>Disaggregated serving and prefix caching are not free wins. In production clusters, three operational failure modes routinely erase the theoretical speedups:</p>
 
                 <div class="callout callout-warn">
@@ -409,7 +392,7 @@ if __name__ == "__main__":
                     <strong>Footgun 3 – LPM Starvation &amp; Push-Based Decode OOMs:</strong> Pure Longest-Prefix-Match (LPM) scheduling maximizes cache hit rate but can indefinitely starve unique-prefix requests under sustained load – pair it with bounded waiting-age promotion. Similarly, never let prefill nodes push KV blocks unconditionally into decode HBM; use pull-based handoff (DistServe) and SLO-aware early rejection (Mooncake) so bursty arrivals fail fast instead of triggering cascading OOMs across the decode fleet.
                 </div>
 
-                <h2>References</h2>
+                <h2 id="references">References</h2>
                 <ul>
                     <li>Yinmin Zhong et al., <a href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener noreferrer"><em>DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving</em></a>, USENIX OSDI 2024 (arXiv:2401.09670).</li>
                     <li>Pratyush Patel et al., <a href="https://arxiv.org/abs/2311.18677" target="_blank" rel="noopener noreferrer"><em>Splitwise: Efficient Generative LLM Inference Using Phase Splitting</em></a>, ISCA 2024 (arXiv:2311.18677).</li>
@@ -424,6 +407,7 @@ if __name__ == "__main__":
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -439,27 +423,6 @@ if __name__ == "__main__":
         </div>
     </footer>
 
-    <script>
-    function copyCode(btn) {
-        const pre = btn.closest('.code-card').querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => { btn.innerText = 'Copy'; btn.classList.remove('copied'); }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else { fallbackCopy(text, onCopied); }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 
 </body>
 

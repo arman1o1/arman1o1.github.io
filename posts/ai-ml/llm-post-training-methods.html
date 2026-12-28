@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LLM Post-Training: A Practitioner's First-Principles Guide | arman1o1 blog</title>
     <meta name="description"
@@ -27,34 +28,17 @@
     <link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/styles.css">
-    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');document.documentElement.classList.add('js')})()</script>
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
     <script src="../../assets/theme.js" defer></script>
 
     <!-- Syntax Highlighting (Prism) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
 
     <!-- KaTeX Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <script>
-      function initMath() {
-        if (window.renderMathInElement) {
-          renderMathInElement(document.body, {
-            delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false}
-            ],
-            throwOnError: false
-          });
-        } else {
-          setTimeout(initMath, 50);
-        }
-      }
-      document.addEventListener("DOMContentLoaded", initMath);
-    </script>
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
 </head>
 
 <body>
@@ -67,11 +51,12 @@
 
             <nav class="nav-links">
                 <a href="../../index.html" class="nav-link">Home</a>
-<a href="index.html" class="nav-link active">AI/ML</a>
+<a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
 <a href="../physics/index.html" class="nav-link">Physics</a>
                 <a href="../movies/index.html" class="nav-link">Movies</a>
                 <a href="../photography/index.html" class="nav-link">Photography</a>
                 <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
                 <a href="../../about/index.html" class="nav-link">About</a>
             </nav>
 
@@ -109,7 +94,7 @@
                 <hr>
 
                 <!-- ===== 0. PIPELINE ===== -->
-                <h2>0. The Post-Training Pipeline</h2>
+                <h2 id="the-post-training-pipeline">0. The Post-Training Pipeline</h2>
                 <p>Modern post-training decomposes alignment into distinct, sequential stages where each phase tackles a specific failure mode:</p>
 
                 <div class="flow">
@@ -143,7 +128,7 @@
                 <hr>
 
                 <!-- ===== 1. SFT ===== -->
-                <h2>1. Supervised Fine-Tuning (SFT)</h2>
+                <h2 id="supervised-fine-tuning-sft">1. Supervised Fine-Tuning (SFT)</h2>
                 <p>SFT teaches the model conversation mechanics, turn-taking, and response formatting using high-quality demonstration pairs $(x, y)$.</p>
 
                 <h3>Masked Cross-Entropy Objective</h3>
@@ -186,7 +171,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-def sft_masked_loss(logits: torch.Tensor, labels: torch.Tensor, ignore_index: int = -100) -> torch.Tensor:
+def sft_masked_loss(logits: torch.Tensor, labels: torch.Tensor, ignore_index: int = -100) -&gt; torch.Tensor:
     """
     logits: [Batch, SeqLen, Vocab]  (raw model token predictions)
     labels: [Batch, SeqLen]         (target token IDs, user prompt masked to -100)
@@ -213,7 +198,7 @@ class LoRALinear(nn.Module):
         nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
         self.lora_B = nn.Parameter(torch.zeros(out_features, r))
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
         base_out = F.linear(x, self.weight)
         lora_out = F.linear(F.linear(x, self.lora_A), self.lora_B) * self.scaling
         return base_out + lora_out</code></pre>
@@ -223,7 +208,7 @@ class LoRALinear(nn.Module):
                 <hr>
 
                 <!-- ===== 2. DPO ===== -->
-                <h2>2. Direct Preference Optimization (DPO)</h2>
+                <h2 id="direct-preference-optimization-dpo">2. Direct Preference Optimization (DPO)</h2>
                 <p>SFT models frequently generate verbose, overly sycophantic, or inaccurate answers. Preference alignment tunes the model using paired pairwise rankings $(x, y_w, y_l)$, consisting of a chosen ($y_w$) and rejected ($y_l$) response.</p>
 
                 <p>Under the Bradley-Terry preference model with a KL penalty against reference policy $\pi_{\text{ref}}$, the analytically optimal policy satisfies $\pi^*(y \mid x) = \frac{1}{Z(x)} \pi_{\text{ref}}(y \mid x) \exp\!\bigl(\frac{1}{\beta} r(x,y)\bigr)$. Rearranging yields the implicit reward $r(x, y) = \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x)$. When computing the pairwise difference $r(x, y_w) - r(x, y_l)$, the partition function $\beta \log Z(x)$ cancels identically, enabling direct optimization without an auxiliary reward model.</p>
@@ -334,8 +319,8 @@ def dpo_rpo_loss(
     ref_rejected_logps: torch.Tensor,             # [Batch] \sum log pi_ref(y_l | x)
     chosen_lengths: torch.Tensor | None = None,   # [Batch] token lengths |y_w| for RPO normalization
     beta: float = 0.1,
-    alpha_nll: float = 0.0                        # Set > 0 for RPO anchor
-) -> torch.Tensor:
+    alpha_nll: float = 0.0                        # Set &gt; 0 for RPO anchor
+) -&gt; torch.Tensor:
     # Compute margin between chosen and rejected implicit rewards
     pi_logratios = policy_chosen_logps - policy_rejected_logps
     ref_logratios = ref_chosen_logps - ref_rejected_logps
@@ -345,7 +330,7 @@ def dpo_rpo_loss(
     dpo_loss = -F.logsigmoid(logits).mean()
     
     # Optional length-normalized RPO anchor to suppress likelihood displacement
-    if alpha_nll > 0.0:
+    if alpha_nll &gt; 0.0:
         if chosen_lengths is not None:
             nll_loss = -(policy_chosen_logps / chosen_lengths.clamp(min=1)).mean()
         else:
@@ -359,7 +344,7 @@ def dpo_rpo_loss(
                 <hr>
 
                 <!-- ===== 3. PPO ===== -->
-                <h2>3. Proximal Policy Optimization (PPO)</h2>
+                <h2 id="proximal-policy-optimization-ppo">3. Proximal Policy Optimization (PPO)</h2>
                 <p>PPO represents the classical Reinforcement Learning from Human Feedback (RLHF) paradigm introduced in InstructGPT. Unlike DPO's offline static dataset, PPO generates <em>online rollouts</em> and updates policy weights against a learned neural reward model $R_\varphi$.</p>
 
                 <div class="flow">
@@ -489,7 +474,7 @@ def ppo_clipped_loss(
     advantages: torch.Tensor,    # [Batch, Len] GAE normalized advantage A_t
     mask: torch.Tensor,          # [Batch, Len] 1.0 for valid generated tokens
     clip_eps: float = 0.2
-) -> torch.Tensor:
+) -&gt; torch.Tensor:
     # Probability ratio: rho_t = exp(log pi_theta - log pi_old)
     ratios = torch.exp(policy_logps - old_logps)
     
@@ -506,7 +491,7 @@ def ppo_clipped_loss(
                 <hr>
 
                 <!-- ===== 4. GRPO ===== -->
-                <h2>4. Group Relative Policy Optimization (GRPO)</h2>
+                <h2 id="group-relative-policy-optimization-grpo">4. Group Relative Policy Optimization (GRPO)</h2>
                 <p>Introduced in DeepSeekMath (Shao et al., 2024) and popularized by DeepSeek-R1, <strong>GRPO</strong> eliminates the neural Value Critic ($V_\phi$) completely. Instead of learning a value function, GRPO samples $G$ responses for each prompt $q$, scores them with <strong>deterministic rubrics</strong> (e.g. unit test passes, compiler outputs, or exact math solutions), and normalizes advantages against group statistics.</p>
 
                 <div class="flow">
@@ -643,7 +628,7 @@ def compute_group_advantages(
     group_size: int = 8,
     eps: float = 1e-4,
     scale_by_std: bool = False  # False = Dr. GRPO unbiased advantage; True = standard GRPO
-) -> torch.Tensor:
+) -&gt; torch.Tensor:
     """
     rewards: [Batch * G] scalar rewards evaluated from deterministic rubrics
     returns: [Batch * G] group-relative advantages without a value model
@@ -665,14 +650,14 @@ def grpo_loss(
     clip_eps: float = 0.2,
     beta_kl: float = 0.04,
     l_max: int = 256             # Dr. GRPO constant denominator kills length bias
-) -> torch.Tensor:
+) -&gt; torch.Tensor:
     # 1. Clipped Policy Gradient objective normalized by constant L_max
     ratios = torch.exp(policy_logps - old_logps)
     adv = advantages.unsqueeze(-1)
     surr = torch.min(ratios * adv, torch.clamp(ratios, 1.0 - clip_eps, 1.0 + clip_eps) * adv)
     pg_loss = -(surr * mask).sum(dim=-1) / l_max
     
-    # 2. Strictly Non-Negative k3 KL Divergence: exp(u) - u - 1 >= 0
+    # 2. Strictly Non-Negative k3 KL Divergence: exp(u) - u - 1 &gt;= 0
     u = ref_logps - policy_logps
     kl_k3 = torch.exp(u) - u - 1.0
     kl_penalty = (kl_k3 * mask).sum(dim=-1) / l_max
@@ -684,7 +669,7 @@ def grpo_loss(
                 <hr>
 
                 <!-- ===== 5. KNOWLEDGE DISTILLATION ===== -->
-                <h2>5. Knowledge Distillation</h2>
+                <h2 id="knowledge-distillation">5. Knowledge Distillation</h2>
                 <p>Deploying 70B reasoning models in low-latency production environments is economically prohibitive. Distillation transfers reasoning capabilities from a large teacher $\pi_T$ to a small edge student $\pi_S$ (e.g. 1.5B–3B).</p>
 
                 <h3>Hinton Distillation Objective</h3>
@@ -700,7 +685,7 @@ def grpo_loss(
                 <div class="math-block">
                     <div class="math-label">Forward KL: Mode-Covering</div>
                     $$D_{\text{KL}}(P_T \| P_S) = \sum_{v \in V} P_T(v) \log \frac{P_T(v)}{P_S(v)}$$
-                    <p style="margin-top:.3rem;font-size:.82rem;color:#10b981"><strong>Preserves reasoning paths:</strong> The student is heavily penalized if $P_S(v) \to 0$ when $P_T(v) > 0$. It forces the student to cover all exploratory tokens, including backtrack triggers (e.g. <em>"Wait, let me recalculate..."</em>).</p>
+                    <p style="margin-top:.3rem;font-size:.82rem;color:#10b981"><strong>Preserves reasoning paths:</strong> The student is heavily penalized if $P_S(v) \to 0$ when $P_T(v) \gt 0$. It forces the student to cover all exploratory tokens, including backtrack triggers (e.g. <em>"Wait, let me recalculate..."</em>).</p>
                 </div>
 
                 <div class="math-block">
@@ -723,7 +708,7 @@ def knowledge_distillation_loss(
     alpha: float = 0.5,            # Balance between hard CE and soft KD
     temp: float = 2.5,             # Temperature scaling factor T
     mode: str = "forward"          # 'forward' (mode-covering) or 'reverse' (mode-seeking)
-) -> torch.Tensor:
+) -&gt; torch.Tensor:
     # 1. Shift logits and labels so position t-1 predicts token t
     shift_s = student_logits[..., :-1, :].contiguous()
     shift_t = teacher_logits[..., :-1, :].contiguous()
@@ -761,9 +746,9 @@ def knowledge_distillation_loss(
                 <hr>
 
                 <!-- ===== 6. COMPARISON ===== -->
-                <h2>6. Head-to-Head Comparison</h2>
+                <h2 id="head-to-head-comparison">6. Head-to-Head Comparison</h2>
 
-                <table>
+                <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
                     <thead>
                         <tr>
                             <th>Dimension</th>
@@ -804,12 +789,12 @@ def knowledge_distillation_loss(
                             <td>Math, coding & verifiable reasoning</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
 
                 <hr>
 
                 <!-- ===== 7. MODERN ALIGNMENT RECIPE ===== -->
-                <h2>7. The Modern Alignment Recipe</h2>
+                <h2 id="the-modern-alignment-recipe">7. The Modern Alignment Recipe</h2>
                 <p>The transition from classical RLHF to modern reasoning models (like DeepSeek-R1 and Qwen-2.5-Math) follows a clear, battle-tested recipe:</p>
 
                 <ol>
@@ -824,6 +809,7 @@ def knowledge_distillation_loss(
     </main>
 
     <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
         <div class="social-icons">
             <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -839,35 +825,6 @@ def knowledge_distillation_loss(
         </div>
     </footer>
 
-    <script>
-    function copyCode(btn) {
-        const pre = btn.parentElement.querySelector('pre');
-        const text = pre.innerText;
-        const onCopied = () => {
-            btn.innerText = 'Copied!';
-            btn.classList.add('copied');
-            setTimeout(() => {
-                btn.innerText = 'Copy';
-                btn.classList.remove('copied');
-            }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-        } else {
-            fallbackCopy(text, onCopied);
-        }
-    }
-    function fallbackCopy(text, callback) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); callback(); } catch (e) {}
-        document.body.removeChild(ta);
-    }
-    </script>
 </body>
 
 </html>
