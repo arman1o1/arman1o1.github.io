@@ -4,10 +4,17 @@
   <link href="https://arman1o1.github.io/" />
   <link href="https://arman1o1.github.io/feed.xml" rel="self" />
   <id>https://arman1o1.github.io/</id>
-  <updated>2026-12-14T00:00:00Z</updated>
+  <updated>2026-12-29T00:00:00Z</updated>
   <author>
     <name>arman1o1</name>
   </author>
+  <entry>
+    <title>LLMs: Under the Hood</title>
+    <id>https://arman1o1.github.io/posts/ai-ml/llms-under-the-hood.html</id>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <summary>Build a tiny GPT in PyTorch, train it on 192 stories and test what it learnt. A worked guide to tokenisation, attention, backpropagation, chat tuning and inference.</summary>
+    <link href="https://arman1o1.github.io/posts/ai-ml/llms-under-the-hood.html" />
+  </entry>
   <entry>
     <title>Flow-Matching Vision-Language-Action Models: π₀, Diffusion Policy &amp; Action Chunking</title>
     <id>https://arman1o1.github.io/posts/ai-ml/flow-matching-vla-pi0-action-chunking.html</id>
