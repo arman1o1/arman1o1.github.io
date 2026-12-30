@@ -9,6 +9,13 @@
     <name>arman1o1</name>
   </author>
   <entry>
+    <title>Part III: Understanding Generalisation</title>
+    <id>https://arman1o1.github.io/posts/ai-ml/understanding-generalisation.html</id>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <summary>Our tiny GPT answered all 48 test questions correctly. Add one sentence and it gets both keys wrong. Five experiments on what it learnt and when to trust it.</summary>
+    <link href="https://arman1o1.github.io/posts/ai-ml/understanding-generalisation.html" />
+  </entry>
+  <entry>
     <title>Part II: Inside a Transformer</title>
     <id>https://arman1o1.github.io/posts/ai-ml/inside-a-transformer.html</id>
     <updated>2026-12-30T00:00:00Z</updated>
