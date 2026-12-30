@@ -4,10 +4,17 @@
   <link href="https://arman1o1.github.io/" />
   <link href="https://arman1o1.github.io/feed.xml" rel="self" />
   <id>https://arman1o1.github.io/</id>
-  <updated>2026-12-29T00:00:00Z</updated>
+  <updated>2026-12-30T00:00:00Z</updated>
   <author>
     <name>arman1o1</name>
   </author>
+  <entry>
+    <title>Part II: Inside a Transformer</title>
+    <id>https://arman1o1.github.io/posts/ai-ml/inside-a-transformer.html</id>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <summary>Five experiments on a tiny GPT. Inspect attention, swap activations and turn off individual heads in your browser to see how the network chooses an answer.</summary>
+    <link href="https://arman1o1.github.io/posts/ai-ml/inside-a-transformer.html" />
+  </entry>
   <entry>
     <title>LLMs: Under the Hood</title>
     <id>https://arman1o1.github.io/posts/ai-ml/llms-under-the-hood.html</id>
