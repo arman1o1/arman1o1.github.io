@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>What Happens If I Let My Neural Network Predict the Future? | arman1o1 blog</title>
+    <meta name="description" content="I trained a neural network on half an oscillation of a string. Three cycles later, its error was 120 times larger and its wave equation residual was 31 times smaller." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/ai-ml/wave-extrapolation.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="What Happens If I Let My Neural Network Predict the Future?">
+    <meta property="og:description" content="I trained a neural network on half an oscillation of a string. Three cycles later, its error was 120 times larger and its wave equation residual was 31 times smaller.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/ai-ml/wave-extrapolation.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_wave_extrapolation.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-12-31">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "What Happens If I Let My Neural Network Predict the Future?", "description": "I trained a neural network on half an oscillation of a string. Three cycles later, its error was 120 times larger and its wave equation residual was 31 times smaller.", "image": "https://arman1o1.github.io/images/thumb_wave_extrapolation.webp", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/ai-ml/wave-extrapolation.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/ai-ml/wave-extrapolation.html"}}</script>
+
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
+    <link rel="stylesheet" href="../../assets/wave-extrapolation/lab.css">
+    <script defer src="../../assets/wave-extrapolation/models.js"></script>
+    <script defer src="../../assets/wave-extrapolation/lab.js"></script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
+                <a href="../physics/index.html" class="nav-link">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">AI/ML</span>
+                    <span class="tag">Extrapolation</span>
+                    <span class="tag">Wave equation</span>
+                    <span class="tag">PINNs</span>
+                </div>
+                <h1>What Happens If I Let My Neural Network Predict the Future?</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2026-12-31">December 31, 2026</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 12 min read</span>
+                </div>
+
+                <hr>
+
+                <p>I went back to the <a href="weight-space-programming-pinn.html">little simulation I’d made for a vibrating string</a> and changed the maximum value of the time slider from 1 to 6.</p>
+
+                <p>At $t=2$, the middle of the string was supposed to be at a height of 1. My neural network said 0.454.</p>
+
+                <p>I was expecting it to get this wrong. I hadn’t trained it beyond $t=1$. What I found a little funny was that the left end of the string was higher than the middle.</p>
+
+                <p>It was at <strong>0.596</strong>.</p>
+
+                <p>I’d fixed both ends of the string.</p>
+
+                <p>Go back to 0 and click <strong>Play</strong>. Watch the two orange dots at the ends. Then try 0 and 6 alternately and look at the last two numbers below the slider.</p>
+
+                <figure class="wx" id="wx-first" aria-label="Take the original model past its training interval" hidden>
+                    <div class="wx-panels">
+                        <div>
+                            <b>Height along the string</b>
+                            <svg id="wx-wave" viewBox="0 0 384 196" role="img" aria-label="Predicted and exact displacement at 101 positions"></svg>
+                            <div class="wx-key"><span class="wx-pred">Model</span><span class="wx-ref">Exact</span></div>
+                        </div>
+                        <div>
+                            <b>Error over time (log scale)</b>
+                            <svg id="wx-errors" viewBox="0 0 384 196" role="img" aria-label="Logarithmic graph of displacement error and RMS wave equation residual over time"></svg>
+                            <div class="wx-key"><span class="wx-pred">String RMSE</span><span class="wx-res">RMS residual</span></div>
+                        </div>
+                    </div>
+                    <div class="wx-range">
+                        <div class="wx-row"><label for="wx-first-time">Time</label><output for="wx-first-time"></output></div>
+                        <input id="wx-first-time" type="range" min="0" max="6" value="2" step="0.01">
+                        <div class="wx-presets">
+                            <button type="button" class="wx-play">Play</button>
+                            <button type="button" data-t="0" aria-label="Set time to 0">0</button>
+                            <button type="button" data-t="1" aria-label="Set time to 1">1</button>
+                            <button type="button" data-t="1.5" aria-label="Set time to 1.5">1.5</button>
+                            <button type="button" data-t="2" aria-label="Set time to 2">2</button>
+                            <button type="button" data-t="3" aria-label="Set time to 3">3</button>
+                            <button type="button" data-t="6" aria-label="Set time to 6">6</button>
+                        </div>
+                    </div>
+                    <div class="wx-readings">
+                        <span>Predicted centre<b id="wx-wave-mid"></b></span>
+                        <span>Exact centre<b id="wx-wave-exact"></b></span>
+                        <span>String RMSE<b id="wx-wave-rmse"></b></span>
+                        <span>RMS residual<b id="wx-residual"></b></span>
+                    </div>
+                    <figcaption>The model puts the left end at <b id="wx-left"></b> and the right end at <b id="wx-right"></b>. Both should be at zero. The shaded strip covers the training interval. Each step up the error scale multiplies the reading by ten.</figcaption>
+                </figure>
+
+                <h2 id="same-string">Why compare 0 and 6?</h2>
+
+                <p>Imagine a string of length 1. I pull it up into the shape of a sine curve and let go. I’ve chosen the units so that a disturbance travels one unit of distance in one unit of time. If $x$ is the position along the string and $t$ is the time, the height of the string is</p>
+
+                <div class="math-block">$$u(x,t)=\sin(\pi x)\cos(\pi t).$$</div>
+
+                <p>Keep your finger on the middle of the string in the plot. It starts at $+1$, goes through 0, reaches $-1$ at $t=1$ and comes back to $+1$ at $t=2$. At $t=6$ it’s done this three times. Every point on the string is exactly where it was when I let go, with exactly the same velocity.</p>
+
+                <p>Here’s what I got at 101 equally spaced positions along the string, including the two ends.</p>
+
+                <div class="table-scroll">
+                    <table class="wx-table" aria-label="Original network at five times, with error and equation residual measured over 101 positions">
+                        <thead><tr><th scope="col">Time</th><th scope="col">Centre<br>Exact → model</th><th scope="col">String RMSE</th><th scope="col">RMS residual</th></tr></thead>
+                        <tbody>
+                            <tr><td>0</td><td>1 → 0.987</td><td>0.01020</td><td>0.14107</td></tr>
+                            <tr><td>1</td><td>−1 → −0.985</td><td>0.01757</td><td>0.08901</td></tr>
+                            <tr><td>2</td><td>1 → 0.454</td><td>0.37284</td><td>1.75504</td></tr>
+                            <tr><td>3</td><td>−1 → 1.192</td><td>1.85322</td><td>0.50867</td></tr>
+                            <tr><td>6</td><td>1 → 1.813</td><td>1.22152</td><td>0.00451</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>For the string RMSE, I subtracted the correct height from the predicted height at each of those 101 positions, squared the differences, averaged them and took the square root. The error at 6 is about <strong>120 times</strong> the error at 0.</p>
+
+                <p>For the last column I did exactly the same calculation with a different pair of numbers. I asked the network for the acceleration of each point on the string and the second derivative of the height with respect to position. The wave equation says these two should agree.</p>
+
+                <div class="math-block">$$\underbrace{\hat u_{tt}(x,t)-\hat u_{xx}(x,t)}_{\text{residual}}=0$$</div>
+
+                <p>I used PyTorch’s autograd to differentiate the network twice with respect to each input. At 6, the RMS of the difference was <strong>31 times smaller</strong> than at 0. It had actually gone up quite a bit in between (try 1.5).</p>
+
+                <p>How do you get the wave equation so nearly right with a string that looks like that?</p>
+
+                <h2 id="constant">I could’ve returned 2</h2>
+
+                <p>Suppose I write a function which takes $x$ and $t$, ignores both and returns 2. What’s the acceleration of any point on this string? Zero. What’s the second derivative with respect to position? Also zero.</p>
+
+                <p>I get a perfect score on the last column of the table. I’d get the same score if I returned 200.</p>
+
+                <p>That’s why, while training this physics-informed neural network (PINN), I’d given it three things to get right. The wave equation, the initial shape and velocity of the string, and the height of the two ends throughout the motion.</p>
+
+                <div class="math-block">$$\begin{aligned}
+                    u(x,0)&=\sin(\pi x), &u_t(x,0)&=0,\\
+                    u(0,t)&=0, &u(1,t)&=0.
+                \end{aligned}$$</div>
+
+                <p>There’s a small detail in “throughout the motion”. Every time I checked the ends during training, I’d picked a random time between 0 and 1. I hadn’t written anything in the network which would keep the ends there. At $t=6$ the two ends were at 1.826 and 1.792.</p>
+
+                <p>Also, if you move the slider straight from 0 to 6, the model doesn’t have to work out what happened at 1, 2, 3, 4 and 5. I pass it two numbers, say $(0.5,6)$, and it returns one number. There’s no previous prediction going back in as an input. So where does this nearly horizontal line come from?</p>
+
+                <h2 id="limit">Where will the string end up?</h2>
+
+                <p>I tried 10. The middle was at 2.009. At 100 it was at 2.264. At 1,000 it was at 2.2695.</p>
+
+                <p>At this point I could’ve kept adding zeroes. But I had all 1,185 weights and biases with me. Could I work out the answer directly?</p>
+
+                <p>Take the fifth neuron in the first hidden layer. I’ve rounded its weights a little here.</p>
+
+                <div class="math-block">$$h_5=\tanh(0.29898x-0.001599t-0.61422)$$</div>
+
+                <p>Moving from one end of the string to the other adds about 0.299 to the number inside the brackets. Increasing $t$ by 1,000 subtracts about 1.599. Keep increasing $t$ and eventually it makes very little difference which end you started at. The output of this neuron approaches $-1$.</p>
+
+                <p>Try 1,000 below. Of the 32 neurons, 31 have an output within 0.01 of either $+1$ or $-1$. I picked the fifth neuron because it’s the one left out. At the middle of the string it crosses that threshold between 1,364 and 1,365. You can use the arrow keys on the slider to check.</p>
+
+                <figure class="wx" id="wx-limit" aria-label="Inspect the 32 first-layer activations at the centre of the string" hidden>
+                    <div class="wx-row">
+                        <b>First layer at x = 0.5</b>
+                        <label>Neuron <select id="wx-unit"></select></label>
+                    </div>
+                    <svg id="wx-units" role="img" aria-label="Activations of the first 32 neurons"></svg>
+                    <div class="wx-range">
+                        <div class="wx-row"><label for="wx-limit-time">Time</label><output for="wx-limit-time"></output></div>
+                        <input id="wx-limit-time" type="range" min="0" max="1500" value="6" step="1">
+                        <div class="wx-presets">
+                            <button type="button" data-t="0" aria-label="Set time to 0">0</button>
+                            <button type="button" data-t="6" aria-label="Set time to 6">6</button>
+                            <button type="button" data-t="100" aria-label="Set time to 100">100</button>
+                            <button type="button" data-t="1000" aria-label="Set time to 1000">1000</button>
+                            <button type="button" data-t="1365" aria-label="Set time to 1365">1365</button>
+                        </div>
+                    </div>
+                    <div class="wx-readings">
+                        <span>Time weight<b id="wx-unit-weight"></b></span>
+                        <span>Activation<b id="wx-unit-value"></b></span>
+                        <span>|Activation| ≥ 0.99<b id="wx-count"></b></span>
+                        <span>Predicted centre<b id="wx-limit-mid"></b></span>
+                    </div>
+                    <figcaption>The blue bar is the neuron you’ve selected. The little marks at +1 and −1 show where each activation is heading. The count includes all 32 neurons.</figcaption>
+                </figure>
+
+                <p>For a neuron with a positive weight on time, the output approaches $+1$. For a negative weight, it approaches $-1$. I checked the 32 time weights in this particular network. None of them was zero. Had one been zero, that neuron could’ve continued to depend on $x$.</p>
+
+                <p>So I took the second column of the first weight matrix, replaced every entry with its sign and fed these 32 numbers to the rest of the network. There’s one more linear layer with a tanh and a final linear layer which returns the height.</p>
+
+                <div class="math-block">$$\lim_{t\to\infty}\hat u(x,t)=2.2690710484\ldots$$</div>
+
+                <p>That’s the height of <em>every</em> point on the string according to this model, given enough time. We can also see what happens to the derivatives. The slope of tanh is $1-h^2$ when the output is $h$. As $h$ approaches either extreme, this goes to zero. Its second derivative, $-2h(1-h^2)$, goes to zero as well. Both sides of the wave equation die out together.</p>
+
+                <p>There’s a simpler way to see the problem with trying to train this particular architecture for longer. At the centre, ask it for the heights at $2,4,6,\ldots$ and then at $1,3,5,\ldots$ The correct answers are two rather boring lists. One has only $+1$s and the other has only $-1$s. For any finite set of weights in this network, both lists have to approach the same number at a given $x$.</p>
+
+                <p>I can change the weights to postpone the problem. I can’t get rid of it that way.</p>
+
+                <h2 id="fixed">What if I actually fix the two ends?</h2>
+
+                <p>I trained a fresh set of networks. For the first change I took the output of the network and multiplied it by a small expression.</p>
+
+                <div class="math-block">$$\hat u(x,t)=4x(1-x)N_\theta(x,t)$$</div>
+
+                <p>At $x=0$ and $x=1$ this gives me zero regardless of what the network predicts. The 4 is there so that at the centre I get back exactly what the network returned. I made this change before taking the derivatives during training. If I just moved the two orange dots down to zero after training, I’d be solving a different problem.</p>
+
+                <p>This fixes one rather obvious issue with the plot. It still leaves me with a network that’ll eventually stop moving. In fact I can tell you the shape it’ll settle down to. If the inner network tends to a constant $C$ as the previous one did, I’ll get the parabola $4Cx(1-x)$.</p>
+
+                <p>For the next change I replaced the time input with two numbers.</p>
+
+                <div class="math-block">$$t\longmapsto\left(\cos\frac{2\pi t}{P},\ \sin\frac{2\pi t}{P}\right)$$</div>
+
+                <p>These are the coordinates of a point going around a circle once every $P$ units of time. I used $P=2$. At times 0, 2 and 6 I’m now passing the network exactly the same pair, $(1,0)$. It has to give me the same answer at all three times. It would do this even with randomly initialised weights.</p>
+
+                <p>So have I given it the answer?</p>
+
+                <p>Try $t=0.5$ and $t=1.5$. The correct height is zero everywhere on both occasions. The two inputs are $(0,1)$ and $(0,-1)$. All the times I used for training lie on the upper half of this circle. The network still has to work out what to do on the lower half.</p>
+
+                <h2 id="runs">How much of a difference did this make?</h2>
+
+                <p>I tried six variations with five seeds each. The first row is a fresh set of runs with the original architecture. I’ve kept the old checkpoint from the first plot out of this comparison.</p>
+
+                <p>I took 101 positions along the string and moved forward in steps of 0.01 in time. For each run I calculated one RMSE over all the positions and times in each column. Each entry below is the median of the five runs.</p>
+
+                <div class="table-scroll">
+                    <table class="wx-table" aria-label="Median displacement RMSE over five seeds per model">
+                        <thead><tr><th scope="col">Model</th><th scope="col">0 to 1</th><th scope="col">1.01 to 2</th><th scope="col">2.01 to 6</th></tr></thead>
+                        <tbody>
+                            <tr><td>Time alone</td><td>0.0135</td><td>0.1996</td><td>1.8784</td></tr>
+                            <tr><td>Time + fixed ends</td><td>0.0034</td><td>0.2784</td><td>1.0533</td></tr>
+                            <tr><td>Sine and cosine</td><td>0.0057</td><td>0.0323</td><td>0.0232</td></tr>
+                            <tr><td>Both + fixed ends</td><td>0.0019</td><td>0.0077</td><td>0.0056</td></tr>
+                            <tr><td>Period 2.1 + fixed ends</td><td>0.0017</td><td>0.0894</td><td>0.2747</td></tr>
+                            <tr><td>Cosine + fixed ends</td><td>0.0029</td><td>0.0029</td><td>0.0029</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>I was a little surprised by the second row. Fixing the ends brought the median error down to about a fourth of what it was between 0 and 1. In the very next half of the oscillation the median error actually went up. Two of the five seeds improved in that interval and three got worse. I wouldn’t draw a general conclusion about fixing boundary conditions from five runs.</p>
+
+                <p>There’s something interesting about the fifth row. If I’d picked a model using only the first column, I’d have picked the one where I’d deliberately given it the wrong period.</p>
+
+                <p>I’d increased the period by 5%, from 2 to 2.1. Go to 0, then 21, then 42 below. Keep an eye on which of the two curves moves.</p>
+
+                <figure class="wx" id="wx-compare" aria-label="Compare the predictions of the 40 trained networks" hidden>
+                    <div class="wx-filter wx-row">
+                        <label>Model
+                            <select id="wx-setup">
+                                <optgroup label="Released from rest">
+                                <option value="raw">Time alone</option>
+                                <option value="fixed">Time + fixed ends</option>
+                                <option value="pair">Sine and cosine</option>
+                                <option value="both">Both + fixed ends</option>
+                                <option value="slow" selected>Period 2.1 + fixed ends</option>
+                                <option value="cos">Cosine + fixed ends</option>
+                                </optgroup>
+                                <optgroup label="With a push, fixed ends">
+                                    <option value="push_pair">Push + sine and cosine</option>
+                                    <option value="push_cos">Push + cosine</option>
+                                </optgroup>
+                            </select>
+                        </label>
+                        <label>Seed
+                            <select id="wx-seed">
+                                <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="wx-panels">
+                        <div>
+                            <b>Height along the string</b>
+                            <svg id="wx-test" viewBox="0 0 384 196" role="img" aria-label="Predicted and exact displacement at 101 positions"></svg>
+                            <div class="wx-key"><span class="wx-pred">Model</span><span class="wx-ref">Exact</span></div>
+                        </div>
+                        <div>
+                            <b>Height at the centre over time</b>
+                            <svg id="wx-history" viewBox="0 0 384 196" role="img" aria-label="Model and exact displacement at the centre across a six-unit time window"></svg>
+                            <div class="wx-key"><span class="wx-pred">Model</span><span class="wx-ref">Exact</span></div>
+                        </div>
+                    </div>
+                    <div class="wx-range">
+                        <div class="wx-row"><label for="wx-compare-time">Time</label><output for="wx-compare-time"></output></div>
+                        <input id="wx-compare-time" type="range" min="0" max="42" value="21" step="0.01">
+                        <div class="wx-presets">
+                            <button type="button" class="wx-play">Play</button>
+                            <button type="button" data-t="0" aria-label="Set time to 0">0</button>
+                            <button type="button" data-t="0.5" aria-label="Set time to 0.5">0.5</button>
+                            <button type="button" data-t="1.5" aria-label="Set time to 1.5">1.5</button>
+                            <button type="button" data-t="2" aria-label="Set time to 2">2</button>
+                            <button type="button" data-t="6" aria-label="Set time to 6">6</button>
+                            <button type="button" data-t="21" aria-label="Set time to 21">21</button>
+                            <button type="button" data-t="42" aria-label="Set time to 42">42</button>
+                        </div>
+                    </div>
+                    <div class="wx-readings">
+                        <span>Predicted centre<b id="wx-test-mid"></b></span>
+                        <span>Exact centre<b id="wx-test-exact"></b></span>
+                        <span>String RMSE<b id="wx-test-rmse"></b></span>
+                        <span>Max. end error<b id="wx-test-end"></b></span>
+                    </div>
+                    <figcaption>The second plot follows the middle of the string through six units of time. The vertical line marks the instant shown on the first plot. The scale adjusts when you change runs.</figcaption>
+                </figure>
+
+                <h2 id="wrong-period">How far into the future should I test it?</h2>
+
+                <p>At $t=21$ the model has gone around its circle exactly ten times. So it gives me the string it started with. The actual string has completed ten and a half oscillations. It’s upside down.</p>
+
+                <p>At $t=42$ the model has completed 20 oscillations and the string has completed 21. They’re back together again.</p>
+
+                <p>I checked the whole interval from 21 to 22. The median RMSE was <strong>0.99984</strong>. From 42 to 43 it was <strong>0.00172</strong>, the same as it was from 0 to 1. In fact, I could’ve written down the last number without running the experiment. Both functions repeat after 42 units of time, so every error in that first interval repeats as well.</p>
+
+                <p>If I’d tested it 42 units into the future and sent you a screenshot, you’d have had a very good reason to ask me for the video.</p>
+
+                <h2 id="cosine">Why did throwing away the sine help?</h2>
+
+                <p>Look at the last row of the table. I gave the network just $x$ and $\cos(\pi t)$ and fixed the two ends. The three errors agree to four decimal places. There’s a simple reason for this.</p>
+
+                <p>Pick any time in the future. Say 37.3. Subtract 36 and we’re at 1.3. Reflect that about 1 and we’re at 0.7.</p>
+
+                <div class="math-block">$$\cos(37.3\pi)=\cos(1.3\pi)=\cos(0.7\pi)$$</div>
+
+                <p>The network gets the same input at all three times and the correct answer is also the same. Whatever error the network makes at 0.7, it’ll make at 37.3. The slight differences between the three columns before rounding come from which endpoints I included in each grid.</p>
+
+                <p>In the original coordinates, I’m asking the model a question a long way outside the range I trained it on. In the coordinates the model actually sees, I’ve covered the entire range by the time I get to 1. I’ve also made the initial velocity zero automatically since the derivative of the cosine at 0 is zero.</p>
+
+                <h2 id="push">What if I give the string a push?</h2>
+
+                <p>I tried one more thing. I kept the initial shape exactly the same and changed the initial velocity from zero to $\pi\sin(\pi x)$. The middle of the string is already moving upwards when I let go. The two ends stay put. The solution now is</p>
+
+                <div class="math-block">$$u(x,t)=\sin(\pi x)\big(\cos(\pi t)+\sin(\pi t)\big).$$</div>
+
+                <p>I trained the two networks with fixed ends and period 2 again, with the same five seeds. One takes both the sine and the cosine. The other takes just the cosine.</p>
+
+                <p>Go back to the <a href="#wx-compare">last plot</a>, select <strong>Push + cosine</strong> and switch between 0.5 and 1.5. The actual middle of the string goes from $+1$ to $-1$. The network gives me the same answer twice. Now try <strong>Push + sine and cosine</strong>.</p>
+
+                <div class="table-scroll">
+                    <table class="wx-table" aria-label="Median displacement RMSE after changing the initial velocity, five seeds each">
+                        <thead><tr><th scope="col">With a push</th><th scope="col">0 to 1</th><th scope="col">1.01 to 2</th><th scope="col">2.01 to 6</th></tr></thead>
+                        <tbody>
+                            <tr><td>Sine and cosine</td><td>0.00494</td><td>0.00893</td><td>0.00721</td></tr>
+                            <tr><td>Cosine</td><td>0.49328</td><td>0.49930</td><td>0.49753</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>Even the first column has gone for a toss. I’m asking the cosine model to learn a nonzero initial velocity when the derivative with respect to time is guaranteed to be zero at $t=0$, for <em>every</em> choice of weights. That term in the loss can be quite large and still contribute nothing to the weight update.</p>
+
+                <p>So I went back to the two checkpoints for seed 0, one with the push and one without it. I compared all 1,185 weights and biases. How many had changed?</p>
+
+                <p><strong>Zero.</strong> I got exactly the same result for the other four seeds. I’d started each pair with the same weights and used the same random points at every step. The only thing I’d changed in the loss had a gradient of zero with respect to all the weights.</p>
+
+                <p>I was curious about the 0.49753. How close could I get to it with a pen and paper?</p>
+
+                <p>Suppose I have to give the same answer to two questions and the correct answers are $+1$ and $-1$. If I’m being scored on squared error, the best I can do is say 0 both times. In general, for $a+b$ and $a-b$, I should say $a$. I’ll be off by $b$ in either direction.</p>
+
+                <p>Pair up $t$ and $2-t$ anywhere in one oscillation. The cosine part of the answer stays the same and the sine part changes sign. The best I can do with the cosine input alone is to leave out $\sin(\pi x)\sin(\pi t)$. I can work out the size of that missing term on the very grid I used for the last column.</p>
+
+                <p>The average of $\sin^2(\pi x)$ over my 101 positions is $50/101$ (I included both ends). The average of $\sin^2(\pi t)$ over the 400 times in those two full oscillations is $1/2$. So the lowest possible RMSE for a predictor which sees only $x$ and $\cos(\pi t)$ on that grid is</p>
+
+                <div class="math-block">$$\sqrt{\frac{50}{101}\times\frac12}\approx 0.497519$$</div>
+
+                <p>The median across the five runs was <strong>0.497527</strong>. I’d got almost the best possible answer to a problem I’d made impossible to solve exactly.</p>
+
+                <h2 id="reproduce">Running the experiments yourself</h2>
+
+                <p>Download <a href="../../assets/wave-extrapolation/experiment.py" download>experiment.py</a>, <a href="../../assets/wave-extrapolation/models.js" download>models.js</a> and <a href="../../assets/wave-extrapolation/results.json" download>results.json</a> into the same folder. The JavaScript file contains the original weights and all 40 new checkpoints. It’s the same file the plots use. The JSON has the two error curves for the original model and the measurements for each run.</p>
+
+                <p>I ran this on CPU with Python 3.13 and PyTorch 2.8. With PyTorch installed, <code>python experiment.py</code> evaluates the saved weights and checks the numbers against the file. To train the 40 models again, run <code>python experiment.py --train --out rerun</code>. That keeps the original checkpoint for the first two plots. I’d compare the scores across seeds if I were running it on a different version of PyTorch.</p>
+
+                <details class="code-card">
+                    <summary>Calculate the limiting height from the saved weights <span class="badge-code">PyTorch</span></summary>
+                    <div class="code-body">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code class="language-python">from pathlib import Path
+
+import torch
+
+from experiment import read_js, restore
+
+weights = read_js(Path("models.js"))["original"]
+model = restore("raw", weights)
+time_weights = model.net[0].weight[:, 1]
+assert time_weights.ne(0).all()
+
+with torch.no_grad():
+    # The signs are the outputs of the first tanh in the limit.
+    height = model.net[2:](time_weights.sign())
+
+print(f"{height.item():.10f}")  # 2.2690710484</code></pre>
+                    </div>
+                </details>
+
+                <p>For each seed (0 to 4), I used the same sequence of random points across the eight variations. Each of the 1,500 Adam steps used 512 points inside the domain, 128 positions at $t=0$ and, where required, 128 times for checking both ends. I used a learning rate of 0.002. The loss was the mean squared residual plus ten times the sum of the mean squared errors on the initial height, initial velocity and the two ends. With fixed ends, I could drop the last two terms.</p>
+
+                <p>All 40 networks had two hidden layers of 32 neurons each with tanh activations. The sine and cosine pair adds one input, so those models had 1,217 parameters instead of 1,185. Within each input size the initial weights matched for a given seed. I trained in single precision and evaluated the saved weights in double precision.</p>
+
+                <p>I’d started off wondering how far I could move the time slider. The two positions I’d keep now are 0.5 and 1.5. All I had to do was give the string a push to find out what I’d assumed when I removed one input.</p>
+
+                <h2 id="references">References</h2>
+                <ul>
+                    <li>Maziar Raissi, Paris Perdikaris and George Em Karniadakis, <a href="https://arxiv.org/abs/1711.10561">Physics Informed Deep Learning (Part I)</a>.</li>
+                    <li>I. E. Lagaris, A. Likas and D. I. Fotiadis, <a href="https://arxiv.org/abs/physics/9705023">Artificial Neural Networks for Solving Ordinary and Partial Differential Equations</a>. The idea of building the boundary conditions into the solution.</li>
+                    <li>Matthew Tancik et al., <a href="https://arxiv.org/abs/2006.10739">Fourier Features Let Networks Learn High Frequency Functions in Low Dimensional Domains</a>. I used a single hand-picked frequency here.</li>
+                </ul>
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+
+</body>
+
+</html>

@@ -1,0 +1,112 @@
+.post h1 { text-wrap: balance; }
+.wx {
+  --truth: #00766e;
+  --estimate: #b54a12;
+  --equation: #6541bc;
+  background: var(--surface-hover);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-md);
+  padding: clamp(.9rem, 2.4vw, 1.4rem);
+  margin: 1.65rem auto;
+  font: .93rem/1.5 var(--font-main);
+  scroll-margin-top: 6rem;
+}
+html.dark .wx { --truth: #54ddd2; --estimate: #ffad6c; --equation: #bea4ff; }
+.wx, .wx-table { font-variant-numeric: tabular-nums; }
+.wx :is(input, select, button) {
+  font: inherit;
+  font-weight: 600;
+  min-height: 44px;
+  color: var(--text-color);
+  cursor: pointer;
+  max-width: 100%;
+}
+.wx :is(select, button) {
+  padding: .45rem .8rem;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-sm);
+}
+.wx button:hover, .wx select:hover { border-color: var(--accent); }
+.wx :is(input, select, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wx .wx-play { min-width: 5rem; color: var(--bg-primary); background: var(--accent); }
+.wx button[aria-pressed="true"] { background: var(--accent-surface); border-color: var(--accent); color: var(--accent); }
+.wx input { width: 100%; accent-color: var(--accent); margin: 0; display: block; }
+.wx-row, .wx-presets, .wx-key, .wx-readings {
+  display: flex;
+  gap: .6rem 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.wx-row label { font-weight: 600; }
+.wx-row output { color: var(--accent); font-size: 1.15rem; font-weight: 700; }
+.wx-presets { justify-content: flex-start; gap: .45rem; }
+.wx-presets button { min-width: 3rem; }
+.wx-panels { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.5rem; }
+.wx svg { width: 100%; display: block; overflow: visible; margin-block: .4rem; }
+.wx text { fill: var(--text-secondary); font: 14px var(--font-main); text-anchor: middle; }
+.wx .wx-ytick { text-anchor: end; }
+.wx .wx-grid { stroke: var(--text-secondary); opacity: .2; }
+.wx .wx-zero { stroke: var(--text-secondary); opacity: .5; }
+.wx .wx-cursor { stroke: var(--text-color); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.wx .wx-train { fill: var(--accent-surface); }
+.wx .wx-pred { color: var(--estimate); }
+.wx .wx-ref { color: var(--truth); }
+.wx .wx-res { color: var(--equation); }
+.wx path { stroke: currentColor; fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.wx path.wx-ref, .wx path.wx-res { stroke-width: 2.5; stroke-dasharray: 5 5; }
+.wx circle { fill: currentColor; stroke: var(--bg-primary); stroke-width: 2; }
+.wx-key { justify-content: center; gap: .35rem 1rem; font-size: .86rem; }
+.wx-key > span::before {
+  content: "";
+  display: inline-block;
+  margin-right: .4rem;
+  width: 1.25rem;
+  border-top: 3px solid currentColor;
+  vertical-align: middle;
+}
+.wx-key :is(.wx-ref, .wx-res)::before { border-top-style: dashed; }
+.wx-range, .wx-readings { border-top: 1px solid var(--border-color); padding-top: .85rem; margin-top: 1rem; }
+.wx-readings, .wx figcaption { font-size: .86rem; color: var(--text-secondary); }
+.wx-readings b { color: var(--text-color); font-size: 1.16rem; font-weight: 600; }
+.wx-readings > span { display: grid; }
+.wx figcaption { margin-top: .95rem; }
+.wx .wx-filter { padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); }
+.wx-filter label { display: flex; gap: .55rem; align-items: center; flex-wrap: wrap; max-width: 100%; }
+#wx-units { margin-block: 1rem 0; }
+#wx-units rect { fill: currentColor; opacity: .78; }
+#wx-units .wx-chosen { fill: var(--accent); opacity: 1; }
+#wx-units .wx-target { stroke: var(--text-color); stroke-width: 2; }
+.wx-table { margin: 1rem auto 1.35rem; }
+.wx-table :is(td, th):not(:first-child) { text-align: right; }
+@media (max-width: 750px) {
+  .wx { padding: .85rem; margin-inline: -.9rem; }
+  .wx-panels { grid-template-columns: minmax(0,1fr); gap: .85rem; }
+  .wx-panels svg { max-width: 23rem; margin: .2rem auto; }
+  .wx text { font-size: 16px; }
+  .wx-presets button { flex: 1 0 auto; padding: .4rem .5rem; min-width: 2.75rem; }
+  .wx-presets { gap: .3rem; }
+  .wx-key { font-size: .84rem; }
+  .wx-readings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .wx-table :is(th, td) { padding: .6rem .45rem; font-size: .84rem; }
+}
+@media (max-width: 550px) {
+  .post .table-scroll { margin-inline: -.9rem; max-width: none; }
+  .wx:not(#wx-limit) .wx-presets { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); }
+  #wx-first .wx-play { grid-column: span 2; }
+  .wx .wx-play { min-width: 0; }
+  .post .math-block { padding: .65rem .15rem; margin-inline: -.85rem; }
+  .post .math-block .katex { font-size: clamp(.8rem, 3.8vw, 1.05rem); }
+  .wx-filter { gap: .6rem; }
+  .wx-filter label { justify-content: space-between; width: 100%; }
+  .wx-filter select { font-size: .87rem; }
+  .wx-readings b { font-size: 1.05rem; }
+}
+@media (max-width: 370px) {
+  .wx text { font-size: 18px; }
+  .wx-key { gap: .25rem .55rem; }
+  .wx-row { gap: .25rem; }
+  .wx-presets button { min-width: 2.5rem; }
+  .wx-table :is(td, th) { font-size: .78rem; padding: .5rem .23rem; }
+}

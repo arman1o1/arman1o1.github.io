@@ -4,10 +4,24 @@
   <link href="https://arman1o1.github.io/" />
   <link href="https://arman1o1.github.io/feed.xml" rel="self" />
   <id>https://arman1o1.github.io/</id>
-  <updated>2026-12-30T00:00:00Z</updated>
+  <updated>2026-12-31T00:00:00Z</updated>
   <author>
     <name>arman1o1</name>
   </author>
+  <entry>
+    <title>What Happens If I Let My Neural Network Predict the Future?</title>
+    <id>https://arman1o1.github.io/posts/ai-ml/wave-extrapolation.html</id>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <summary>I trained a neural network on half an oscillation of a string. Three cycles later, its error was 120 times larger and its wave equation residual was 31 times smaller.</summary>
+    <link href="https://arman1o1.github.io/posts/ai-ml/wave-extrapolation.html" />
+  </entry>
+  <entry>
+    <title>What Happens If I Average a Neural Network With Itself?</title>
+    <id>https://arman1o1.github.io/posts/ai-ml/averaging-a-neural-network-with-itself.html</id>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <summary>I swapped the order of the hidden neurons in a copy of my wave model. Both copies gave the same answers. Averaging their weights made the error 75.5 times larger.</summary>
+    <link href="https://arman1o1.github.io/posts/ai-ml/averaging-a-neural-network-with-itself.html" />
+  </entry>
   <entry>
     <title>Part III: Understanding Generalisation</title>
     <id>https://arman1o1.github.io/posts/ai-ml/understanding-generalisation.html</id>

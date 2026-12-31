@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>What Happens If I Average a Neural Network With Itself? | arman1o1 blog</title>
+    <meta name="description" content="I swapped the order of the hidden neurons in a copy of my wave model. Both copies gave the same answers. Averaging their weights made the error 75.5 times larger." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/ai-ml/averaging-a-neural-network-with-itself.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="What Happens If I Average a Neural Network With Itself?">
+    <meta property="og:description" content="I swapped the order of the hidden neurons in a copy of my wave model. Both copies gave the same answers. Averaging their weights made the error 75.5 times larger.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/ai-ml/averaging-a-neural-network-with-itself.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_weight_averaging.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-12-31">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "What Happens If I Average a Neural Network With Itself?", "description": "I swapped the order of the hidden neurons in a copy of my wave model. Both copies gave the same answers. Averaging their weights made the error 75.5 times larger.", "image": "https://arman1o1.github.io/images/thumb_weight_averaging.webp", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/ai-ml/averaging-a-neural-network-with-itself.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/ai-ml/averaging-a-neural-network-with-itself.html"}}</script>
+
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
+    <link rel="stylesheet" href="../../assets/weight-averaging/lab.css">
+    <script defer src="../../assets/weight-averaging/wave.js"></script>
+    <script defer src="../../assets/weight-averaging/lab.js"></script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
+                <a href="../physics/index.html" class="nav-link">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">AI/ML</span>
+                    <span class="tag">Model merging</span>
+                    <span class="tag">Symmetry</span>
+                    <span class="tag">PINNs</span>
+                </div>
+                <h1>What Happens If I Average a Neural Network With Itself?</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2026-12-31">December 31, 2026</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 10 min read</span>
+                </div>
+
+                <hr>
+
+                <p>I took a neural network I’d trained to predict the motion of a string and made a copy of it.</p>
+
+                <p>At the start, the middle of the string is supposed to be at a height of $+1$. I asked both networks where they thought it was.</p>
+
+                <p>The first one said <strong>+0.987</strong>. The second one said <strong>+0.987</strong>.</p>
+
+                <p>I averaged their weights and asked again.</p>
+
+                <p><strong>−0.341.</strong></p>
+
+                <p>There’s one thing I left out. In the copy, I’d numbered the neurons in the first hidden layer backwards. I’d also rearranged the connections going into the next layer so that every neuron still sent its output to exactly the same places with exactly the same weights.</p>
+
+                <p>Call the original A and the copy B. Try dragging the slider all the way to A, then all the way to B. Come back to 50/50 and click <strong>Align neurons</strong>.</p>
+
+                <figure id="wa-lab" aria-label="Average the weights of two wave networks" hidden>
+                    <div class="wa-header">
+                        <div>
+                            <label for="wa-order">How to make B</label>
+                            <select id="wa-order">
+                                <option value="reverse">Reverse all 32 neurons</option>
+                                <option value="middle">Swap 16 and 17</option>
+                                <option value="quiet">Swap 9 and 27</option>
+                            </select>
+                        </div>
+                        <span id="wa-state"></span>
+                    </div>
+                    <div class="wa-graphs">
+                        <div>
+                            <strong>String at <i>t</i> = 0</strong>
+                            <div class="wa-value"><b id="wa-height"></b><span>Height at the centre</span></div>
+                            <svg viewBox="0 0 376 212" role="img" aria-label="Initial height against position. The exact string arches from zero up to one and back down to zero. The solid curve shows the model.">
+                                <path class="wa-grid" d="M54 20H354M54 176H354M54 20V176M204 20V176M354 20V176"/>
+                                <path class="wa-zero" d="M54 98H354"/>
+                                <g class="wa-y">
+                                    <text x="45" y="25">+1</text><text x="45" y="103">0</text><text x="45" y="181">−1</text>
+                                </g>
+                                <text x="54" y="201">0</text><text x="204" y="201">Position</text><text x="354" y="201">1</text>
+                                <path id="wa-string"/>
+                                <path id="wa-exact"/>
+                                <circle id="wa-centre" cx="204" r="6"/>
+                            </svg>
+                            <div class="wa-legend"><span class="wa-sample wa-ref">Exact</span><span class="wa-sample">Model</span></div>
+                        </div>
+                        <div>
+                            <strong>Error over the whole grid</strong>
+                            <div class="wa-value"><b id="wa-error"></b><span id="wa-scale"></span></div>
+                            <svg viewBox="0 0 376 212" role="img" aria-label="Root mean square error across position and time for every share of B. The dot follows the slider. After alignment the dashed line shows the earlier error.">
+                                <path class="wa-grid" d="M54 20H354M54 98H354M54 176H354M54 20V176M204 20V176M354 20V176"/>
+                                <g class="wa-y">
+                                    <text id="wa-high" x="45" y="25"></text><text id="wa-mid" x="45" y="103"></text><text id="wa-low" x="45" y="181"></text>
+                                </g>
+                                <text x="54" y="201">0%</text><text x="204" y="201">Share of B</text><text x="354" y="201">100%</text>
+                                <path id="wa-area"/>
+                                <path id="wa-trace"/>
+                                <path id="wa-curve"/>
+                                <path id="wa-guide"/>
+                                <circle id="wa-marker" r="6"/>
+                            </svg>
+                            <div class="wa-legend" id="wa-factor"></div>
+                        </div>
+                    </div>
+                    <div class="wa-controls">
+                        <div class="wa-label">
+                            <label for="wa-mix">Weight mix</label>
+                            <span id="wa-blend"></span>
+                        </div>
+                        <input id="wa-mix" type="range" min="0" max="100" value="50" step="1" aria-label="Share of B in the weight mix">
+                        <div class="wa-axis"><span>Only A</span><span>Only B</span></div>
+                        <div class="wa-actions">
+                            <button type="button" id="wa-half">50/50</button>
+                            <button type="button" id="wa-align">Align neurons</button>
+                        </div>
+                        <span id="wa-summary" class="wa-sr" role="status"></span>
+                    </div>
+                    <figcaption>The string shows one instant. The error uses 101 positions at each of 101 times. After alignment, the dashed error curve shows what you had before. Choosing a different swap starts it unaligned.</figcaption>
+                </figure>
+                <noscript><p>The slider needs JavaScript. You can still <a href="#reproduce">run the experiment in Python</a>.</p></noscript>
+
+                <p>The part I like is what happens if you leave the slider at 100% B and click the button. The string doesn’t move. Now try the same thing at 50%. We’ve changed how useful B is to A without changing a single answer B gives on its own.</p>
+
+                <h2 id="wave">How wrong is −0.341?</h2>
+
+                <p>I used the little physics-informed neural network (PINN) from my <a href="weight-space-programming-pinn.html">weight-space programming experiment</a>. It takes a position $x$ and a time $t$, both between 0 and 1, and predicts the displacement of a string fixed at both ends. There are two hidden layers with 32 neurons each, a tanh after each hidden layer and a single linear output. That comes to 1,185 parameters.</p>
+
+                <p>For this particular string we know the answer everywhere.</p>
+
+                <div class="math-block">$$u(x,t) = \sin(\pi x)\cos(\pi t)$$</div>
+
+                <p>At $t=0$ the string is an arch. At $t=0.5$ it’s flat. At $t=1$ we have the same arch upside down. The interesting thing about having the exact solution is that I can check the network at a point it never saw during training just as easily as I can check it at the centre.</p>
+
+                <p>I took 101 equally spaced values of $x$ and 101 of $t$, including both ends. For each of those 10,201 pairs, I subtracted the exact answer from the model’s prediction and squared the difference. The square root of the average of those squares is the root mean square error (RMSE) in the plot.</p>
+
+                <p>I tried averaging twice. First I ran both networks on each input and averaged the two numbers that came out. That’s an ensemble. Then I averaged the 1,185 pairs of parameters, including the biases, and ran the resulting network once per input.</p>
+
+                <div class="table-scroll">
+                    <table class="wa-results">
+                        <thead><tr><th scope="col">What I evaluated</th><th scope="col">RMSE</th></tr></thead>
+                        <tbody>
+                            <tr><td>Original network A</td><td>0.01259</td></tr>
+                            <tr><td>Reversed copy B</td><td>0.01259</td></tr>
+                            <tr><td>Average of their predictions</td><td>0.01259</td></tr>
+                            <tr><td>Average of their weights</td><td><strong>0.95082</strong></td></tr>
+                            <tr><td>Average of their weights after alignment</td><td>0.01259</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>That’s a <strong>75.5×</strong> increase in RMSE. I was curious if I’d picked a particularly bad point to open this post with. So I looked for the largest number the averaged network returned anywhere on that grid.</p>
+
+                <p>It was <strong>−0.3201</strong>. The network put the entire string below zero at every time I checked, even at the two ends that are supposed to be fixed.</p>
+
+                <h2 id="pair">What happened to neurons 1 and 32?</h2>
+
+                <p>Let’s follow just two neurons. In A, the first neuron computes</p>
+
+                <div class="math-block">$$h_1 = \tanh(0.9784x - 0.6487t - 0.5310).$$</div>
+
+                <p>The last one computes</p>
+
+                <div class="math-block">$$h_{32} = \tanh(0.7456x + 0.9476t - 0.5880).$$</div>
+
+                <p>These are the actual weights rounded to four decimal places. Keep $x$ fixed and move forward in time. The first activation decreases and the last one increases.</p>
+
+                <p>Now pick one neuron in the next layer. Say the weights it uses for these two inputs are $a$ and $b$. Here’s the contribution it gets from the pair in each network.</p>
+
+                <div class="math-block">$$\begin{aligned}
+\text{A} &amp;: \quad a h_1 + b h_{32} \\
+\text{B} &amp;: \quad b h_{32} + a h_1
+\end{aligned}$$</div>
+
+                <p>All I’ve done is change the order of addition. This works for every receiving neuron, for every input. The only discrepancy I saw between the two networks on the grid was in the last few digits of floating point arithmetic.</p>
+
+                <p>At 50/50, slot 1 gets half the incoming weights of neuron 1 and half of neuron 32. What does slot 32 get?</p>
+
+                <p>Exactly the same thing.</p>
+
+                <div class="math-block">$$\bar h_1 = \bar h_{32} \approx \tanh(0.8620x + 0.1495t - 0.5595)$$</div>
+
+                <p>We used to have two signals going in opposite directions with time. We now have two copies of a signal that increases with time. Both outgoing weights have also become $(a+b)/2$. Together the two copies contribute $(a+b)\bar h_1$. There’s no reason for that to equal $a h_1 + b h_{32}$.</p>
+
+                <p>The same thing has happened to 2 and 31, 3 and 30, all the way to 16 and 17. The first hidden layer still has space for 32 activations. At the midpoint it computes at most 16 distinct ones.</p>
+
+                <p>It’s tempting to blame the whole error on cutting the width in half. We can check that idea.</p>
+
+                <h2 id="one-swap">How much damage can one swap do?</h2>
+
+                <p>I went back to the original checkpoint. This time I swapped just two neurons in the copy and left the other 30 alone. I averaged the two networks and measured the error. I repeated this for every pair, starting with a fresh copy of A each time.</p>
+
+                <p>There are $32 \times 31 / 2 = 496$ ways to pick that pair. In every case we’ve lost one distinct activation at the midpoint. Here’s what I got, numbering the neurons from 1.</p>
+
+                <div class="table-scroll">
+                    <table class="wa-results">
+                        <thead><tr><th scope="col">Single swap</th><th scope="col">50/50 RMSE</th></tr></thead>
+                        <tbody>
+                            <tr><td>Lowest error (9 and 27)</td><td>0.01275</td></tr>
+                            <tr><td>Median across 496 pairs</td><td>0.13425</td></tr>
+                            <tr><td>Highest error (16 and 17)</td><td>1.36557</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>Swapping <strong>just 16 and 17</strong> made the average worse than reversing the entire layer. And 16 and 17 happen to be one of the pairs in the full reversal. Including the other 15 swaps brought the error <em>down</em> from 1.36557 to 0.95082.</p>
+
+                <p>So I can’t take the damage from each swap in isolation and add it up. Each pair changes what goes into the second layer. Those changes can partly cancel before the tanh, and we still have another weighted sum after it.</p>
+
+                <p>Try <a href="#wa-lab" id="wa-try-quiet">swapping 9 and 27</a>. I’ve enlarged the vertical scale on the error plot for this pair. Move the slider from 0% to 13% B. The RMSE actually drops a little, from 0.01259 to 0.01221. Keep going to 50% and it’s slightly worse than where we started.</p>
+
+                <p>I picked that pair after looking at all 496 results, and I picked 13% after looking at the curve. I wouldn’t use that small improvement as evidence that shuffling neurons is a good way to train a better wave model.</p>
+
+                <h2 id="symmetry">Why do the two halves of the plot match?</h2>
+
+                <p>Take 25% B. In the first slot we have 75% of neuron 1 and 25% of neuron 32. In the last slot we have 75% of neuron 32 and 25% of neuron 1.</p>
+
+                <p>Move to 75% B and we’ve simply exchanged those slots. We’ve exchanged their outgoing weights as well. The two networks at 25% and 75% have to give the same answer, even if it’s a terrible answer.</p>
+
+                <p>We can write the whole argument in two lines. Let $P$ be the operation that reverses the first layer and the matching connections in the next layer. Let $\theta$ contain all the parameters of A. The slider gives us</p>
+
+                <div class="math-block">$$\theta_\alpha = (1-\alpha)\theta + \alpha P\theta.$$</div>
+
+                <p>Reversing twice puts every parameter back where it started, so $P^2=I$. Apply $P$ to the network we just made.</p>
+
+                <div class="math-block">$$\begin{aligned}
+P\theta_\alpha &amp;= (1-\alpha)P\theta + \alpha\theta \\
+&amp;= \theta_{1-\alpha}.
+\end{aligned}$$</div>
+
+                <p>Since $P$ preserves the function, the two sides of the error plot are mirror images. A single swap also undoes itself, so this works for all three options in the demo. Try cycling three neurons, $1\to2\to3\to1$. Doing that twice doesn’t get you back to the start. The same proof won’t work.</p>
+
+                <h2 id="alignment">What does the button actually do?</h2>
+
+                <p>It undoes the rearrangement in B <em>before</em> taking the average. I know the exact permutation because I’m the one who applied it. After undoing it, the two sets of parameters are identical. Every position on the slider gives us A.</p>
+
+                <p>There’s a small but important detail here. Suppose I’d given you only the averaged checkpoint at 50/50. You could spend all day rearranging its neurons and the centre of the string would still be at −0.341. A consistent permutation preserves the function. That includes the function we’d like to get rid of.</p>
+
+                <p>We also can’t work backwards from the average to find the two original rows uniquely. Add any vector to one row and subtract it from the other. Their average stays the same. The button works because we kept both checkpoints.</p>
+
+                <p>With two independently trained networks, nobody hands us the permutation. And even the best pairing might leave us with two quite different sets of features. Ainsworth, Hayase and Srinivasa’s <a href="https://arxiv.org/abs/2209.04836">Git Re-Basin</a> looks at how to find useful alignments using weights or activations. Our little experiment is the particularly convenient case where we know an exact match exists.</p>
+
+                <p>There’s another way to ask the question. If the straight line between two checkpoints goes through a region of high error, could we take a different route? That’s the idea behind <em>mode connectivity</em>. <a href="https://arxiv.org/abs/1802.10026">Garipov et al.</a> found curved paths between trained networks along which accuracy stayed nearly constant. The slider here measures one straight line through parameter space and one particular error on it. It tells us nothing about the best route between the endpoints.</p>
+
+                <p>And there are cases where a straight average works quite well. In <a href="https://proceedings.mlr.press/v162/wortsman22a.html">Model Soups</a>, Wortsman et al. averaged models fine-tuned from the same pretrained checkpoint with different hyperparameters. Starting from a common set of weights gives the runs a shared ordering to begin with. Whether the final weights still average well is something we can measure on a validation set.</p>
+
+                <h2 id="reproduce">Running it yourself</h2>
+
+                <p>Save <a href="../../assets/weight-averaging/reproduce.py" download>reproduce.py</a> and <a href="../../assets/weight-averaging/wave.js" download>wave.js</a> in the same folder. The second file contains the 1,185 parameters from the wave network after 1,500 Adam steps. The Python script reads the numbers as JSON. You only need NumPy.</p>
+
+                <p>Run <code>python reproduce.py</code> for the first table. Add <code>--swaps</code> to check all 496 pairs or <code>--curves</code> to print the data for the three error plots. The browser evaluates the string at $t=0$ directly from the weights as you drag. For the full grid it looks up the RMSE at each percentage point, using the symmetry we just worked out.</p>
+
+                <p>If you already have a PyTorch model, these are the three tensors to change for two consecutive linear layers with a tanh between them. The indices in the code start at zero.</p>
+
+                <details class="code-card">
+                    <summary>Reorder the hidden neurons and undo it <span class="badge-code">PyTorch</span></summary>
+                    <div class="code-body">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code class="language-python">import torch
+from torch import nn
+
+
+def reorder(state, order):
+    return {
+        **state,
+        "0.weight": state["0.weight"][order],       # rows
+        "0.bias": state["0.bias"][order],
+        "2.weight": state["2.weight"][:, order],    # columns
+    }
+
+
+model = nn.Sequential(nn.Linear(2, 32), nn.Tanh(), nn.Linear(32, 32))
+x = torch.randn(100, 2)
+a = {k: v.clone() for k, v in model.state_dict().items()}
+order = torch.arange(31, -1, -1)
+b = reorder(a, order)
+
+with torch.no_grad():
+    before = model(x)
+    model.load_state_dict(b)
+    torch.testing.assert_close(model(x), before)
+
+aligned = reorder(b, order.argsort())
+for key in a:
+    torch.testing.assert_close(aligned[key], a[key], rtol=0, atol=0)</code></pre>
+                    </div>
+                </details>
+
+                <p>The next time I average two checkpoints, I’d like to keep the ensemble’s score alongside the score of the merged model. I’d also keep a few examples where they disagree.</p>
+
+                <p>For this one, I’d keep the middle of the string. If I average the two answers, I get +0.987. If I average the weights, I can get +0.987 or −0.341 just by changing how I number the neurons.</p>
+
+                <h2 id="references">References</h2>
+                <ul>
+                    <li>Samuel K. Ainsworth, Jonathan Hayase and Siddhartha Srinivasa, <a href="https://arxiv.org/abs/2209.04836">Git Re-Basin: Merging Models modulo Permutation Symmetries</a>.</li>
+                    <li>Timur Garipov et al., <a href="https://arxiv.org/abs/1802.10026">Loss Surfaces, Mode Connectivity, and Fast Ensembling of DNNs</a>.</li>
+                    <li>Mitchell Wortsman et al., <a href="https://proceedings.mlr.press/v162/wortsman22a.html">Model soups: averaging weights of multiple fine-tuned models improves accuracy without increasing inference time</a>.</li>
+                </ul>
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+
+</body>
+
+</html>
