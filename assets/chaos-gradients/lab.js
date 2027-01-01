@@ -55,14 +55,16 @@
   let trial, reference, extent, frame, instant, horizon;
   const velocity = () => T('v') / 100000;
   function paint() {
-    const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const radius = Math.min(w,h) / 2 - 19;
+    if (radius <= 0) return;
     const dpr = Math.min(3, window.devicePixelRatio || 1);
     if (canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)) {
       canvas.width = Math.round(w*dpr);
       canvas.height = Math.round(h*dpr);
     }
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    const k = (Math.min(w,h) / 2 - 19) / extent;
+    const k = radius / extent;
     const X = x => w/2 + x*k, Y = y => h/2 - y*k;
     const t = Math.round(instant * rate);
     const target = chaosResults[horizon].target;
