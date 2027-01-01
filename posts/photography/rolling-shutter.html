@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Can I Take a Photograph of Something That Never Existed? | arman1o1 blog</title>
+    <meta name="description" content="I put a red dot on one blade of a fan and got three in the photograph. The fan hadn’t even completed one rotation. So I tried scanning the same scene backwards." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/photography/rolling-shutter.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="Can I Take a Photograph of Something That Never Existed?">
+    <meta property="og:description" content="I put a red dot on one blade of a fan and got three in the photograph. The fan hadn’t even completed one rotation. So I tried scanning the same scene backwards.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/photography/rolling-shutter.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_rolling_shutter.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2027-01-01">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Can I Take a Photograph of Something That Never Existed?", "description": "I put a red dot on one blade of a fan and got three in the photograph. The fan hadn’t even completed one rotation. So I tried scanning the same scene backwards.", "image": "https://arman1o1.github.io/images/thumb_rolling_shutter.webp", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/photography/rolling-shutter.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/photography/rolling-shutter.html"}}</script>
+
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
+    <link rel="stylesheet" href="../../assets/rolling-shutter/lab.css">
+    <script defer src="../../assets/rolling-shutter/scenes.js"></script>
+    <script defer src="../../assets/rolling-shutter/train.js"></script>
+    <script defer src="../../assets/rolling-shutter/camera.js"></script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
+                <a href="../physics/index.html" class="nav-link">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="index.html" class="nav-link active" aria-current="location">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">Photography</span>
+                    <span class="tag">Physics</span>
+                    <span class="tag">Rolling shutter</span>
+                </div>
+                <h1>Can I Take a Photograph of Something That Never Existed?</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2027-01-01">January 1, 2027</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 7 min read</span>
+                </div>
+
+                <hr>
+
+                <p>I put a little red dot on one of the three blades of a fan in my simulation and took a photograph of it.</p>
+
+                <p>I got three red dots.</p>
+
+                <p>The fan hadn’t even completed one rotation.</p>
+
+                <p>Click on <strong>Replay scan</strong> and follow the red dot. I’ve slowed down 25 milliseconds to a little under 5 seconds.</p>
+
+                <noscript>
+                    <img class="post-image-centered" src="../../images/thumb_rolling_shutter.webp" width="800" height="800" alt="A simulated fan with one red dot recorded in three places by a rolling shutter">
+                    <p>Enable JavaScript to replay the scan, or <a href="../../assets/rolling-shutter/experiment.py">run the experiment in Python</a>.</p>
+                </noscript>
+                <figure class="rs" id="rs-lab" aria-label="Rolling shutter camera" hidden>
+                    <div class="rs-head">
+                        <div class="rs-group" role="group" aria-label="Subject">
+                            <button type="button" data-scene="fan" aria-pressed="true">Fan</button>
+                            <button type="button" data-scene="train" aria-pressed="false">Train</button>
+                            <button type="button" data-scene="ball" aria-pressed="false">Ball</button>
+                        </div>
+                        <button type="button" id="rs-reset">Reset</button>
+                    </div>
+                    <div class="rs-views">
+                        <div class="rs-pane">
+                            <span>One instant</span>
+                            <div class="rs-frame"><canvas id="rs-live" width="800" height="601" role="img" aria-label="The entire scene at the time the selected row was exposed"></canvas></div>
+                        </div>
+                        <div class="rs-pane">
+                            <span>Photograph</span>
+                            <div class="rs-frame"><canvas id="rs-photo" width="800" height="601" role="img" aria-label="Photograph assembled by exposing the rows in sequence"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="rs-timeline">
+                        <button type="button" id="rs-play">Replay scan</button>
+                        <input id="rs-cursor" type="range" min="0" max="600" step="1" value="300" aria-label="Progress through the scan">
+                        <datalist id="rs-stops"><option value="100"></option><option value="300"></option><option value="500"></option></datalist>
+                        <output id="rs-readout" for="rs-cursor"></output>
+                    </div>
+                    <div class="rs-settings">
+                        <div>
+                            <label for="rs-scan">Scan time <output for="rs-scan" id="rs-duration"></output></label>
+                            <input id="rs-scan" type="range" min="0" max="40" step="1" value="25">
+                        </div>
+                        <div>
+                            <label for="rs-speed"><span id="rs-speed-name">Fan speed</span> <output for="rs-speed" id="rs-velocity"></output></label>
+                            <input id="rs-speed" type="range" min="0" max="2400" step="60" value="1800">
+                        </div>
+                        <div class="rs-group" role="group" aria-label="Scan direction">
+                            <button type="button" data-direction="1" aria-pressed="true">↓ Top down</button>
+                            <button type="button" data-direction="-1" aria-pressed="false">↑ Bottom up</button>
+                        </div>
+                    </div>
+                    <output class="rs-info" id="rs-measure"></output>
+                    <figcaption>Drag the slider under the pictures to pick a row. The yellow line shows which row I’m copying. I’ve dimmed the part of the photograph I haven’t taken yet. The clock reads zero at the middle row.</figcaption>
+                </figure>
+
+                <p>Now select <strong>Bottom up</strong>. I’m still rotating the fan clockwise at 1,800 rpm. I’ve taken exactly the same amount of time to take the photograph.</p>
+
+                <p>Where did the other two dots go?</p>
+
+                <h2 id="one-row">How long did it take me to take this photograph?</h2>
+
+                <p>Suppose I set the shutter speed on my camera to 1/4000th of a second. How much can the fan rotate in that time?</p>
+
+                <p>At 1,800 rpm it completes 30 rotations in a second. So I’d get $360 \times 30 / 4000 = 2.7^\circ$. I could understand the red dot being a little blurred. How did it manage to go all the way from the top of the fan to the bottom?</p>
+
+                <p>There are two questions here. How long did I expose the first row of pixels for? And how much later did I start exposing the last row?</p>
+
+                <p>With a <a href="https://docs.baslerweb.com/electronic-shutter-types">rolling shutter</a> I could very well have 1/4000th of a second as the answer to the first question and 1/40th of a second as the answer to the second one. That gives the fan enough time to rotate by 270°.</p>
+
+                <p>In fact, for the simulation I’ve got rid of motion blur altogether. I just pick one instant for each row. You could make the exposure as short as you like and I’d still get the three dots with my original settings.</p>
+
+                <p>My photograph is 800 pixels wide and 601 pixels tall. I wanted a middle row, so I added the extra one. I’ve numbered the rows from 0 to 600 and set my clock to zero when I get to row 300.</p>
+
+                <p>For a scan time of $T$ seconds from top to bottom, the time at which I photograph row $y$ is</p>
+
+                <div class="math-block">$$t(y) = \frac{y-300}{600}T.$$</div>
+
+                <p>That’s pretty much the entire camera. I draw the fan at $t(0)$ and keep just the first row. I rotate it a little, draw it again and keep the second row. I do this till I run out of rows.</p>
+
+                <p>Set <strong>Scan time</strong> to 0 ms. All the rows now get the same time. That’s my simulation of a global shutter.</p>
+
+                <h2 id="three-dots">Why three?</h2>
+
+                <p>I cheated a little with the numbers. I placed the centre of the red dot exactly 200 pixels from the centre of the fan. I also made sure the blade with the dot was pointing to the right when I photographed the middle row.</p>
+
+                <p>How long does it take my camera to cover 200 rows?</p>
+
+                <div class="math-block">$$\frac{200}{600}\times 25 = 8.33\ldots\ \text{ms}$$</div>
+
+                <p>How long does it take the fan to make a quarter of a rotation?</p>
+
+                <div class="math-block">$$\frac{1}{4\times 30}\ \text{s} = 8.33\ldots\ \text{ms}$$</div>
+
+                <p>So when I was photographing row 100, the blade was pointing straight up. Where was the red dot? On row 100. By the time I got to row 500, the blade was pointing straight down and the dot was on row 500.</p>
+
+                <p>Go back to the <a href="#rs-lab" data-preset="fan">first photograph</a> and drag the slider under the pictures to rows 100, 300 and 500. On all three occasions the yellow line passes right through the centre of the same red dot.</p>
+
+                <p>Try doing this in reverse. When I photograph row 500, the dot is on row 100. By the time I get to row 100, it’s on row 500. I still get the one in the middle.</p>
+
+                <p>I plotted the two row numbers against time. Every time the two lines cross, the camera catches the centre of the dot. Have a look at what happens when you reduce the scan time from 25 ms to 16 ms.</p>
+
+                <figure class="rs" id="rs-timing" aria-label="When does the camera catch the red dot?" hidden>
+                    <div class="rs-chart">
+                        <div>
+                            <div class="rs-key"><span>Centre of dot</span><span>Camera row</span></div>
+                            <canvas id="rs-graph" width="800" height="496" role="img" aria-label="Row number against time. The red curve tracks the dot. The straight line tracks the scan." aria-describedby="rs-hits"></canvas>
+                        </div>
+                        <canvas id="rs-detail" width="800" height="601" role="img" aria-label="Photograph of the fan for the scan time selected below"></canvas>
+                    </div>
+                    <div class="rs-adjust">
+                        <div>
+                            <label for="rs-interval">Scan time <output id="rs-ms" for="rs-interval"></output></label>
+                            <input type="range" id="rs-interval" min="10" max="40" step="1" value="25">
+                        </div>
+                        <output id="rs-hits" for="rs-interval"></output>
+                    </div>
+                    <figcaption>The vertical axis is the row number, increasing downwards just like in the photograph. I’ve fixed the speed at 1,800 rpm and the scan direction from top to bottom. The little circles mark the crossings, rounded to the nearest row in the readout.</figcaption>
+                </figure>
+
+                <p>I got three crossings and <em>one</em> long red mark.</p>
+
+                <p>The dot has a radius of 14 pixels. I only have to get within 14 rows of its centre to photograph some part of it. At 16 ms, once I’d caught up with the dot, I kept getting a bit of red in every single row from 147 to 453 in my <a href="../../assets/rolling-shutter/experiment.py">Python experiment</a>.</p>
+
+                <p>Increase it to 20 ms. I now have two gaps. At 25 ms, the three patches of red occupy rows 88 to 115, 276 to 324 and 485 to 512. I’ve counted a pixel if its centre falls inside or on the edge of the red disc. Your browser smooths the edges a little.</p>
+
+                <p>There’s something else you can get from the plot. At 15 ms there’s only one crossing. At 16 ms there are three. What’s special about the value somewhere in between?</p>
+
+                <p>When the blade points to the right, the dot is moving straight down. That’s the fastest it’ll ever move <em>downwards</em>. It covers $2\pi \times 200 \times 30$ pixels per second at that instant. If the camera can scan faster than that, the dot can never overtake it.</p>
+
+                <p>Equating the two speeds, I get</p>
+
+                <div class="math-block">$$T = \frac{600}{2\pi \times 200 \times 30} \approx 15.92\ \text{ms}.$$</div>
+
+                <p>Just above this value, the dot overtakes the camera in the middle. Which means the camera had to catch up with it once before that and has to catch up with it again afterwards. You can see all three crossings quite clearly at 25 ms.</p>
+
+                <h2 id="door">Can I measure the scan time from a photograph?</h2>
+
+                <p>I found a much easier way of doing this with a <a href="#rs-lab" data-preset="train">train</a>. Look at the left edge of the orange door.</p>
+
+                <p>In my simulation, the train moves to the right by 8,000 pixels every second. I picked two points on the edge of the door, one on row 120 and the other on row 480. In the middle of the scan, both were at $x=320$.</p>
+
+                <p>In the photograph, I got 260 and 380 respectively. So the train had moved 120 pixels in the time it took me to photograph those 360 rows. At 8,000 pixels per second, that’s 15 ms.</p>
+
+                <p>For all 600 intervals I get $15 \times 600/360 = 25$ ms. Try changing the train speed to 4,000 px/s and working it out again.</p>
+
+                <p>There’s a small problem if I try doing this with an actual photograph of a train. I need to know how fast the image of the train is moving across my sensor. Knowing that the train is travelling at 80 km/h won’t do. I could be sitting in another train travelling alongside it at 80 km/h as well.</p>
+
+                <h2 id="ball">What if the train was moving downwards?</h2>
+
+                <p>I replaced the train with a <a href="#rs-lab" data-preset="ball">basketball</a>.</p>
+
+                <p>It’s 240 pixels across. In the first photograph it was 360 pixels tall. I changed the direction of the scan and got 180 pixels. The ball was falling in both cases.</p>
+
+                <p>At 25 ms, I’m scanning 24,000 rows per second. The ball is moving downwards at 8,000 pixels per second when I photograph the middle row. Let’s ignore gravity for a second and keep that speed constant.</p>
+
+                <p>By the time I’ve scanned 240 rows starting from the top of the ball, the bottom of the ball has moved another 80 pixels away. By the time I cover those 80, it’s moved another $80/3$ pixels. I found it easier to just use the relative speed.</p>
+
+                <div class="math-block">$$240\times\frac{24{,}000}{24{,}000-8{,}000}=360$$</div>
+
+                <p>Scan upwards and the scan and the falling ball are now moving towards one another. Replace the minus sign with a plus and you get 180.</p>
+
+                <p>I did include gravity in the simulation. I used 1,000 pixels per metre, an acceleration of $9.81\ \text{m/s}^2$ and a fixed distance from the camera. I counted the pixels down the middle of the ball in Python. I got rows 121 to 480 in one direction and 211 to 390 in the other. I could’ve got away with ignoring gravity for this calculation.</p>
+
+                <p>If you’d like to play around with the numbers, download <a href="../../assets/rolling-shutter/experiment.py" download>experiment.py</a> and run <code>python experiment.py</code>. You don’t need to install any libraries. Here’s the <a href="../../assets/rolling-shutter/camera.js">camera I used in the browser</a>.</p>
+
+                <p>Back in February, I wrote about <a href="the-human-element.html">why I still like taking photographs</a>. I went back and read it again. There’s a line in there about deciding to press the shutter “now (and not a millisecond later)”.</p>
+
+                <p>Go back to the <a href="#rs-lab" data-preset="fan">fan</a> and pause the scan anywhere you like. You can go through all 601 rows and you’ll never find the instant at which I took that photograph.</p>
+
+                <p>Pick any one row of the photograph and I can tell you exactly when I took it.</p>
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+
+</body>
+
+</html>

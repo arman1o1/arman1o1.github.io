@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Can a Piece of Glass Project a Photograph? | arman1o1 blog</title>
+    <meta name="description" content="I tried to project a photograph of a bird using a piece of clear glass. On my first attempt, the bird was brighter than the sky." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/physics/glass-caustics.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="Can a Piece of Glass Project a Photograph?">
+    <meta property="og:description" content="I tried to project a photograph of a bird using a piece of clear glass. On my first attempt, the bird was brighter than the sky.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/physics/glass-caustics.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_glass_caustics.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2027-01-01">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Can a Piece of Glass Project a Photograph?", "description": "I tried to project a photograph of a bird using a piece of clear glass. On my first attempt, the bird was brighter than the sky.", "image": "https://arman1o1.github.io/images/thumb_glass_caustics.webp", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/physics/glass-caustics.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/physics/glass-caustics.html"}}</script>
+
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
+    <link rel="stylesheet" href="../../assets/glass-caustics/lab.css">
+    <script defer src="../../assets/glass-caustics/bird.js"></script>
+    <script defer src="../../assets/glass-caustics/optics.js"></script>
+    <script defer src="../../assets/glass-caustics/bench.js"></script>
+    <script defer src="../../assets/glass-caustics/lab.js"></script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
+                <a href="index.html" class="nav-link active" aria-current="location">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">Physics</span>
+                    <span class="tag">Photography</span>
+                    <span class="tag">Optics</span>
+                </div>
+                <h1>Can a Piece of Glass Project a Photograph?</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2027-01-01">January 1, 2027</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 8 min read</span>
+                </div>
+
+                <hr>
+
+                <p>A few months back, I gave Gemini Omni <a href="../ai-ml/testing-gemini-omni.html">a photograph of a bird</a> and asked it to make the bird fly.</p>
+
+                <p>This time I wanted to put the same bird on my wall. Could I do it with sunlight and a piece of clear glass?</p>
+
+                <p>I tried the most obvious thing I could think of. Wherever the photograph was bright, I made the glass a little thicker. I left it thin where the bird was.</p>
+
+                <p>The bit of the bird I measured came out brighter than the sky.</p>
+
+                <p>I’ve kept my first attempt in the simulation below. Select <strong>Copy the photo</strong> and then <strong>Flat</strong>. Surprisingly, I was closer to the photograph with a plain piece of glass. Select <strong>Calculated</strong> to see what finally worked.</p>
+
+                <p id="gc-loading" hidden>Calculating the glass surface…</p>
+                <noscript>
+                    <img class="post-image-centered" src="../../images/thumb_glass_caustics.webp" width="800" height="800" alt="Light passing through a curved glass surface projects a bird perched on two rods">
+                    <p>Enable JavaScript to run the two experiments. You can also see the <a href="../../images/bird.webp">original photograph</a>.</p>
+                </noscript>
+                <figure class="gc" id="gc-controls" aria-label="Project a photograph using a clear glass plate" hidden>
+                    <div class="gc-bar" role="group" aria-label="View">
+                        <button type="button" data-view="bench" aria-pressed="true">Light paths</button>
+                        <button type="button" data-view="photo" aria-pressed="false">Photo &amp; wall</button>
+                        <button type="button" data-view="height" aria-pressed="false">Glass &amp; wall</button>
+                    </div>
+                    <canvas width="1800" height="720" id="gc-scene" role="img" aria-label="An illuminated glass plate and its simulated projection on a wall"></canvas>
+                    <div id="gc-pair" hidden>
+                        <div><span id="gc-left-label"></span><canvas id="gc-left" width="256" height="160" role="img" aria-labelledby="gc-left-label"></canvas></div>
+                        <div><span>Light on the wall</span><canvas id="gc-right" width="256" height="160" role="img" aria-label="Simulated irradiance"></canvas></div>
+                        <label id="gc-mark-label"><input type="checkbox" id="gc-marks"> Show the two measured squares</label>
+                    </div>
+                    <div class="gc-inner">
+                        <div class="gc-sets">
+                            <div>
+                                <span class="gc-label">Glass surface</span>
+                                <div class="gc-buttons" role="group" aria-label="Glass surface">
+                                    <button type="button" data-shape="flat" aria-pressed="false">Flat</button>
+                                    <button type="button" data-shape="copy" aria-pressed="false">Copy the photo</button>
+                                    <button type="button" data-shape="designed" aria-pressed="true">Calculated</button>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="gc-label">Light source</span>
+                                <div class="gc-buttons" role="group" aria-label="Light source">
+                                    <button type="button" data-light="beam" aria-pressed="true">Parallel rays</button>
+                                    <button type="button" data-light="sun" aria-pressed="false">Sunlight</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="gc-sliders">
+                            <div>
+                                <label for="gc-distance">Wall distance <output for="gc-distance" id="gc-length">50 cm</output></label>
+                                <input id="gc-distance" type="range" min="10" max="100" step="1" value="50">
+                            </div>
+                            <div>
+                                <label for="gc-tilt">Glass tilt <output for="gc-tilt" id="gc-degrees">0°</output></label>
+                                <input id="gc-tilt" type="range" min="-30" max="30" step="1" value="0">
+                            </div>
+                        </div>
+                        <div class="gc-meters">
+                            <span>Surface relief<b id="gc-depth"></b></span>
+                            <span>Blur diameter<b id="gc-blur"></b></span>
+                            <span>Image RMSE<b id="gc-error"></b></span>
+                            <div id="gc-bird-values">
+                                <span>Bird<b id="gc-body"></b></span>
+                                <span>Sky<b id="gc-sky"></b></span>
+                            </div>
+                        </div>
+                        <div class="gc-actions">
+                            <button type="button" id="gc-open">Try your own photo</button>
+                            <input type="file" id="gc-file" accept="image/jpeg,image/png,image/webp" hidden>
+                            <button type="button" id="gc-reset">Reset</button>
+                        </div>
+                        <div role="status" id="gc-status"></div>
+                    </div>
+                    <figcaption>The drawing exaggerates the shape of the glass and shortens the light paths. The picture on the wall comes from tracing the rays. Your photo stays in your browser. I use a 16:10 crop from the centre.</figcaption>
+                </figure>
+
+                <p>If you’re trying this with your own photograph, use one with a reasonably large subject. I had to <a href="../../images/bird.webp">crop mine</a> quite a bit. I’ve also got rid of the colours.</p>
+
+                <h2 id="bird">How bright is the bird?</h2>
+
+                <p>I picked a little square of $9 \times 9$ pixels on the bird’s body and another one in the sky, 48 pixels to its right. You can see both if you select <strong>Photo &amp; wall</strong> and tick <strong>Show the two measured squares</strong>. I called the amount of light each pixel received through the flat glass 1.</p>
+
+                <p>With the first piece of glass, I got <strong>1.10 on the bird and 1.00 in the sky</strong>. With the calculated one, I got <strong>0.15 and 1.09</strong> respectively. These are averages over the two squares, with the wall 50 cm away, the glass upright and the incoming rays parallel.</p>
+
+                <p>I also compared all $256 \times 160$ pixels with the greyscale image I was trying to get on the wall. The root mean squared error (RMSE) was 0.386 when I copied the photo, 0.287 with flat glass and 0.075 with the calculated surface.</p>
+
+                <p>My first attempt does have one thing going for it. You can see the outline of the bird. How did I manage to get the outline right and the entire inside of the bird wrong?</p>
+
+                <h2 id="thickness">What if I make half the glass thicker?</h2>
+
+                <p>Imagine looking at the glass from the side. The left half is 5 mm thick and the right half is 6 mm thick. I’ve joined the two with a little ramp in the middle.</p>
+
+                <p>Send a ray straight through the 5 mm portion. Where does it land? Directly in front of it. Do the same thing with the 6 mm portion. Again, directly in front of it.</p>
+
+                <p>The extra millimetre did absolutely nothing for the brightness of either half, away from the join. The interesting bit is the ramp. A ray coming out of it bends towards the thicker side. I’ve taken some light away from one place and given it to another.</p>
+
+                <p>Go back to <strong>Copy the photo</strong>. The inside of the bird is more or less flat. So is most of the sky. Guess where I’ve made all the little ramps.</p>
+
+                <p>There’s a small catch here. If I make one long ramp, all the rays can bend by the same amount and still be equally far apart. I’ve moved the patch of light. I haven’t made it any brighter. To do that, I need the rays to get closer to one another.</p>
+
+                <h2 id="where">Where did the light from the bird go?</h2>
+
+                <p>I went back to the square on the bird’s body. I picked one ray from the centre of each of the 81 cells on the glass directly in front of that square.</p>
+
+                <p>With flat glass, all 81 would’ve landed inside it. I replaced the flat glass with the calculated one. How many do you think still landed inside?</p>
+
+                <figure class="gc" id="gc-follow" aria-label="Follow two groups of rays around the bird’s body" hidden>
+                    <div class="gc-bar" role="group" aria-label="Which rays to follow">
+                        <button type="button" data-group="out" aria-pressed="true">Start in the square</button>
+                        <button type="button" data-group="in" aria-pressed="false">Land in the square</button>
+                    </div>
+                    <div class="gc-trace">
+                        <canvas id="gc-patch" width="1024" height="640" role="img" aria-label="Magnified projection with cyan rays and a white square on the bird"></canvas>
+                        <div>
+                            <strong id="gc-count"></strong>
+                            <div class="gc-ends"><span>Glass</span><span>Wall</span></div>
+                            <input type="range" id="gc-progress" min="0" max="100" value="0" aria-label="Percentage of each light path travelled">
+                            <button type="button" id="gc-play">Replay</button>
+                        </div>
+                    </div>
+                    <figcaption>Drag the slider from the glass to the wall. The projection stays put so you can see where the rays are headed. This experiment always uses the bird at 50 cm with parallel light and zero tilt.</figcaption>
+                </figure>
+
+                <p><strong>Zero.</strong> So how did I get 0.15? Select <strong>Land in the square</strong> and drag the slider all the way back to the glass.</p>
+
+                <p>I got 13 rays from a little to the left and below the square. I’d been following the wrong set of rays.</p>
+
+                <p>If you divided 13 by 81 and got 0.16, that’s what I got as well. For the picture above I sampled each cell $4 \times 4$ times and shared each sample’s light between the four nearest pixels. The dots here are a separate count using just the centres.</p>
+
+                <h2 id="shape">How do I get the shape of the glass?</h2>
+
+                <p>Usually, when I’m <a href="ray-tracing-camera-lenses-swirly-bokeh-webgl.html">tracing rays through a lens</a>, I know the shape of the lens and I’m trying to find out where the rays will go. Here I’ve got the photograph and I’d like to know what the lens should look like.</p>
+
+                <p>I found it easier to start at the wall, for pretty much the same reason I had to change the set of rays I was following.</p>
+
+                <p>Say I want twice as much light on a square centimetre of the wall. How much glass do I need to collect that light from? Two square centimetres, assuming uniform illumination and no losses. For the bird I’d need roughly 0.15 square centimetres.</p>
+
+                <p>There’s a fairly obvious problem if I ask for twice as much light <em>everywhere</em>. I’ll run out of glass halfway through the photograph.</p>
+
+                <p>I converted the crop to linear luminance $L$ between 0 and 1, added 0.09 to each value and divided by the new average.</p>
+
+                <div class="math-block">$$T = \frac{L+0.09}{\operatorname{mean}(L)+0.09}$$</div>
+
+                <p>That gives me an average brightness of 1. The 0.09 is a choice I made to keep the darkest parts from asking for a patch of glass with practically zero area. I’ve paid for it in contrast. The RMSE in the experiment is against this target $T$.</p>
+
+                <p>Suppose $q$ is a point on the wall and $G(q)$ tells me where on the glass its light came from. The determinant of the Jacobian of $G$ tells me how much a tiny area changes when I go from the wall back to the glass. So, for a smooth map which doesn’t fold over itself, I want</p>
+
+                <div class="math-block">$$\det DG(q) = T(q).$$</div>
+
+                <p>Here’s the part I found interesting. I can’t sit and decide where every ray should go independently. I have to make <em>one piece of glass</em>. If I follow the slopes around a little square and come back to the point I started from, I’d better end up at the same height.</p>
+
+                <p>For small slopes, if $p$ is a point on the glass, $h$ is the height of its exit surface, $n$ is the refractive index and $D$ is the distance to the wall, Snell’s law gives me approximately</p>
+
+                <div class="math-block">$$q \approx p + D(n-1)\nabla h(p).$$</div>
+
+                <p>With $n=1.5$ and $D=500$ mm, a slope of 0.01 moves a ray by about 2.5 mm. That’s four pixels in this simulation.</p>
+
+                <p>I used a gradient for the reverse map as well, $G(q)=q+\nabla u(q)$. Substituting that in the area equation gives me a Monge–Ampère equation.</p>
+
+                <div class="math-block">$$(1+u_{xx})(1+u_{yy})-u_{xy}^2=T.$$</div>
+
+                <p>In case you’re wondering where the Poisson solver in the <a href="../../assets/glass-caustics/optics.js">JavaScript</a> came from, add 2 to both sides of the following equation and square them. You’ll get the equation above. I’ve picked the positive square root to stay on the convex branch.</p>
+
+                <div class="math-block">$$\nabla^2 u=2\left(\sqrt{T+\left(\frac{u_{xx}-u_{yy}}{2}\right)^2+u_{xy}^2}-1\right)$$</div>
+
+                <p>I start with $u=0$, calculate the right hand side, subtract its mean and do one multigrid cycle to update $u$. I repeat this 16 times. I keep the normal derivative at zero along the edges so the left edge can slide up and down but can’t wander off to the right.</p>
+
+                <p>That still gives me the map in the wrong direction. For each point $p$ on the glass I look for the $q$ which minimises</p>
+
+                <div class="math-block">$$u(q)+\tfrac12\lVert p-q\rVert^2.$$</div>
+
+                <p>Differentiate it with respect to $q$ and set it to zero. You get $p=q+\nabla u(q)$, which is exactly the reverse map I started with. The neat bit is that I can use the minimum value itself. Its gradient with respect to $p$ is $p-q$. So I take the negative of that value and divide by $D(n-1)$ to get the height, up to an additive constant. I’ve written this in physical units. The code converts the squared grid distances to square millimetres.</p>
+
+                <p>For the bird, the difference between the highest and lowest points came to <strong>2.62 mm</strong> on a piece of glass 16 cm wide and 10 cm tall. Select <a href="#gc-controls"><strong>Glass &amp; wall</strong></a>. I don’t think I’d have guessed what the photograph was from looking at the thickness of the glass.</p>
+
+                <h2 id="sunlight">What happens if I take it outside?</h2>
+
+                <p>Reset the experiment, select <strong>Photo &amp; wall</strong> and look at the two rods the bird is sitting on. There’s a thin strip of sky between them. Switch to <strong>Sunlight</strong>.</p>
+
+                <p>I’d assumed that since the Sun is so far away I could get away with sending in parallel rays. The Sun does look small. It still takes up <a href="https://science.gsfc.nasa.gov/attic/sunearthday.nasa.gov/2012/getinvolved/parallax_method_1.php">about half a degree</a> of the sky.</p>
+
+                <p>I used a disc 0.53° across. If I approximate the contribution from each direction as a slightly shifted copy of the projection, the diameter of the blur at 50 cm is</p>
+
+                <div class="math-block">$$2(500)\tan(0.265^\circ) \approx 4.63\ \text{mm}.$$</div>
+
+                <p>That’s more than seven pixels. At one particular pixel between the rods (column 68, row 107, counting from zero), the brightness went from 0.79 to 0.54. On the bird’s body I still got 0.15 to two decimal places.</p>
+
+                <p>Try moving the wall closer. The blur gets smaller. Unfortunately, I’d calculated the shape of the glass for a wall 50 cm away. The rays now have less distance to travel sideways as well. At 20 cm, even with parallel rays, the reading on the bird’s body is back up to 0.40.</p>
+
+                <p>Go back to 50 cm and tilt the glass. The squares stay put on the wall while the image moves underneath them. At this point the number labelled <strong>Bird</strong> tells me how much light fell where the bird <em>used to be</em>.</p>
+
+                <h2 id="real-glass">Could I actually make this?</h2>
+
+                <p>People have. Have a look at the fabricated examples in <a href="https://theialab.ca/pubs/schwartzburg2014caustics.pdf">High-contrast Computational Caustic Design</a>. The patterns of light you see at the bottom of a swimming pool are called caustics. This is the same idea, except here I get to choose the pattern.</p>
+
+                <p>I’ve only simulated mine. I used the small-slope approximation to design the surface. To check it, I calculated the local normals and refracted the rays at the flat entrance and the shaped exit using Snell’s law. Tilting the plate changes both the angles and the area it presents to the light.</p>
+
+                <p>I’ve ignored reflections, dispersion, diffraction and the sides of the glass. I’ve also treated the Sun as a uniformly bright disc. The sunlight approximation gets less reliable at large tilts. Very fine details and photographs with large dark areas can give this little solver a tough time.</p>
+
+                <p>If you’d like to play around with the numbers, here’s the <a href="../../assets/glass-caustics/bird.js">input I used</a>, the <a href="../../assets/glass-caustics/optics.js">surface solver and ray tracer</a> and the <a href="../../assets/glass-caustics/lab.js">experiment</a>. For <strong>Copy the photo</strong> I simply used $h=0.1L$ mm.</p>
+
+                <p>I’d love to make a small one of these for my window. I’d probably have to move the furniture around a little to get the distance right. And after all this effort to get a stationary bird on the wall, the Sun would move it for me.</p>
+
+                <h2 id="references">References</h2>
+                <ul>
+                    <li>Yuliy Schwartzburg, Romain Testuz, Andrea Tagliasacchi and Mark Pauly, <a href="https://infoscience.epfl.ch/entities/publication/d13e8a01-c1e9-4e8e-ae52-f5cad3ada804">High-contrast Computational Caustic Design</a> (2014).</li>
+                    <li>Brittany Froese, <a href="https://arxiv.org/abs/1101.4981">A numerical method for the elliptic Monge–Ampère equation with transport boundary conditions</a> (2012). The paper uses a Newton solver. The iteration on this page is a simpler approximation.</li>
+                    <li>Matt Ferraro, <a href="https://mattferraro.dev/posts/caustics-engineering">Hiding Images in Plain Sight: The Physics Of Magic Windows</a> (2021). From a photograph to a piece of transparent acrylic.</li>
+                </ul>
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+
+</body>
+
+</html>

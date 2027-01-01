@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>I Fired a Flash Near Gargantua and Saw It Three Times | arman1o1 blog</title>
+    <meta name="description" content="I added a single flash to my Kerr black hole renderer. The last image arrived nearly four hours after the first. Trace the photon echoes in WebGL." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/physics/photon-echoes.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="I Fired a Flash Near Gargantua and Saw It Three Times">
+    <meta property="og:description" content="I added a single flash to my Kerr black hole renderer. The last image arrived nearly four hours after the first. Trace the photon echoes in WebGL.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/physics/photon-echoes.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_photon_echoes.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2027-01-01">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "I Fired a Flash Near Gargantua and Saw It Three Times", "description": "I added a single flash to my Kerr black hole renderer. The last image arrived nearly four hours after the first. Trace the photon echoes in WebGL.", "image": "https://arman1o1.github.io/images/thumb_photon_echoes.webp", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/physics/photon-echoes.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/physics/photon-echoes.html"}}</script>
+
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
+    <link rel="stylesheet" href="../../assets/photon-echoes/lab.css">
+    <script defer src="../../assets/photon-echoes/kerr.js"></script>
+    <script defer src="../../assets/photon-echoes/rays.js"></script>
+    <script defer src="../../assets/photon-echoes/camera.js"></script>
+    <script defer src="../../assets/photon-echoes/paths.js"></script>
+    <script defer src="../../assets/photon-echoes/lab.js"></script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="../ai-ml/index.html" class="nav-link">AI/ML</a>
+                <a href="index.html" class="nav-link active" aria-current="location">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">Physics</span>
+                    <span class="tag">Black Holes</span>
+                    <span class="tag">WebGL</span>
+                </div>
+                <h1>I Fired a Flash Near Gargantua and Saw It Three Times</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2027-01-01">January 1, 2027</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 6 min read</span>
+                </div>
+
+                <hr>
+
+                <p>I put a camera on one side of a black hole and fired a flash from a spacecraft on the other side. I got three images of the flash in the same photograph.</p>
+
+                <p>I’d got the positions right. I was early by nearly four hours for the third one.</p>
+
+                <p>Click <strong>Fire flash</strong>. Keep an eye on the right edge of the black hole after the first flash dies out. Then look just below the black hole, a little to the left.</p>
+
+                <noscript>
+                    <img class="post-image-centered" src="../../images/thumb_photon_echoes.webp" width="800" height="800" alt="Three images of a single flash around the glowing disc of a spinning black hole">
+                    <p>Enable JavaScript to play the flash and trace its three paths.</p>
+                </noscript>
+                <figure class="echo" id="echo" aria-label="Photon echoes around a Kerr black hole" hidden>
+                    <div class="echo-view">
+                        <canvas id="echo-camera" aria-label="A flash seen along three lines of sight around a spinning black hole" role="img"></canvas>
+                        <canvas id="echo-map" aria-label="Three light paths from the same spacecraft to the same camera, viewed from above" role="img" hidden></canvas>
+                        <div class="echo-switch" role="group" aria-label="View">
+                            <button type="button" id="echo-sky" aria-pressed="true">Camera</button>
+                            <button type="button" id="echo-paths" aria-pressed="false">Light paths</button>
+                        </div>
+                        <span id="echo-note"></span>
+                    </div>
+                    <div class="echo-controls">
+                        <div class="echo-readout">
+                            <span>Brightness <small>· log scale</small></span>
+                            <output for="echo-time" id="echo-clock" aria-live="off"></output>
+                        </div>
+                        <div class="echo-plot">
+                            <canvas id="echo-curve" role="img" aria-label="Relative brightness against time since the direct arrival"></canvas>
+                            <input type="range" id="echo-time" aria-label="Time since direct arrival" step="any">
+                        </div>
+                        <div class="echo-events">
+                            <button type="button" id="echo-play">Fire flash</button>
+                            <button type="button" data-ray="0">Direct<span></span></button>
+                            <button type="button" data-ray="1">Echo 1<span></span></button>
+                            <button type="button" data-ray="2">Echo 2<span></span></button>
+                        </div>
+                        <div class="echo-settings">
+                            <label>Mass in Suns
+                                <select id="echo-mass">
+                                    <option value="10">10</option>
+                                    <option value="4000000">4 million</option>
+                                    <option value="100000000" selected>100 million</option>
+                                </select>
+                            </label>
+                            <label>Spin
+                                <select id="echo-spin">
+                                    <option value="0">0</option>
+                                    <option value="0.5">0.5</option>
+                                    <option value="0.9" selected>0.9</option>
+                                </select>
+                            </label>
+                            <label>Flash position
+                                <select id="echo-phase">
+                                    <option value="225">Far side</option>
+                                    <option value="45">Near side</option>
+                                </select>
+                            </label>
+                            <label class="echo-check"><input type="checkbox" id="echo-fast"> Ignore travel time</label>
+                        </div>
+                        <div id="echo-status" role="status"></div>
+                    </div>
+                    <figcaption>Drag across the graph or select an arrival to pause there. The clock reads zero at the direct image. Colours identify paths. I’ve brightened the faint images and widened the pulses so you can see them.</figcaption>
+                </figure>
+
+                <p>Now tick <strong>Ignore travel time</strong>. That’s the photograph I was talking about.</p>
+
+                <h2 id="flash">What’s wrong with that photograph?</h2>
+
+                <p>When I <a href="spinning-up-gargantua-kerr-black-hole.html">rendered Gargantua</a>, I traced light backwards from the camera. For each pixel, I figured out which bit of the accretion disc I was looking at and what colour it should be.</p>
+
+                <p>There’s a line in <a href="../../assets/kerr-black-hole.html">that renderer</a> where I rotate the gas in the disc. I pass the same <code>uTime</code> to every pixel. So if you pause the simulation at, say, 5 seconds, every bit of gas you see is 5 seconds into the simulation.</p>
+
+                <p>This is called the <em>fast-light approximation</em>. I could’ve left the disc completely stationary and you’d have had a hard time figuring out that I’d taken a shortcut. A flash gives it away immediately.</p>
+
+                <p>Light from the flash went off in all directions. Some of it took a fairly direct route to my camera. Some went around the other side of the black hole. And some got close enough to an unstable photon orbit to go around once more before escaping towards me.</p>
+
+                <p>Those delayed copies are <strong>photon echoes</strong>. The word <em>echo</em> is a little misleading. What did the light bounce off? Nothing. Gravity bent several paths from the same spot towards my camera.</p>
+
+                <p>So how long do I actually have to keep the shutter open to get all three in the same photograph?</p>
+
+                <p>Suppose I open the shutter the moment the first image arrives. By the time I get the third, <strong>3 hours, 49 minutes and 47 seconds</strong> have passed on a clock very far from the black hole. That’s the clock I’ve used on the graph.</p>
+
+                <p>What would I set on the camera itself? <strong>3 hours, 46 minutes and 53 seconds.</strong> Even at the distance I’ve placed it, the camera’s clock runs a little slower.</p>
+
+                <h2 id="paths">Which way did the light go?</h2>
+
+                <p>Select <strong>Light paths</strong> and click <strong>Fire flash</strong>. The little triangle is the spacecraft. The orange dot is where it was when the flash went off. Drag the graph back to the extreme left if you want to go through it slowly.</p>
+
+                <p>The spacecraft moves on. All three paths still start at the orange dot. Pause at <strong>Echo 2</strong>. By the time I get that image, the spacecraft has already covered 81% of an orbit.</p>
+
+                <p>I’m looking down the spin axis in this view. I’ve compressed the radial distances to fit the camera in the picture. Two lines crossing on your screen needn’t pass through the same point in space.</p>
+
+                <p>I placed the spacecraft in a circular orbit at $r=8M$ and the camera at $r=80M$, $68^\circ$ from the spin axis. Here $M$ is a length, $GM/c^2$. The flash goes off at an azimuth of $225^\circ$ on the far side or $45^\circ$ on the near side. The default spin is 0.9. I picked these numbers so you can see the three images quite clearly. I haven’t tried to match the spin of Gargantua in <em>Interstellar</em>.</p>
+
+                <p>Here’s the bit that took some doing. If I trace a ray backwards through an arbitrary pixel, what are the chances of hitting that one spot on the spacecraft?</p>
+
+                <p>Practically zero. And for the last image, moving a fraction of a pixel can send my ray somewhere else altogether.</p>
+
+                <p>So I let the position on the image be two real numbers, $\alpha$ and $\beta$. I follow a ray till it crosses the plane of the disc and ask two questions. Did I get the radius right? Did I get the angle right?</p>
+
+                <p>I nudge $\alpha$ and $\beta$ separately, measure how much each answer changes and use a Newton step to correct both. For the second image, I let the ray cross the plane once and check where it lands on the <em>next</em> crossing. For the third, I check the one after that.</p>
+
+                <p>There are more images. I’ve stopped at three. The <a href="../../assets/photon-echoes/rays.js">solver</a> starts with a rough guess for each of them and refines it in your browser. The <a href="../../assets/photon-echoes/kerr.js">WebGL shader</a> draws the disc separately. This also means I can drag the graph back and forth without tracing the entire image again.</p>
+
+                <h2 id="time">I already had a time variable</h2>
+
+                <p>In the previous post I used something called <em>Mino time</em> to integrate the equations of motion. I could count how many steps each ray took to get to the spacecraft. Unfortunately, I’d be timing my integrator.</p>
+
+                <p>What I needed was the elapsed Boyer–Lindquist coordinate time $T$ along the ray. With $G=c=M=1$, here’s the extra equation I integrated as I worked backwards from the camera.</p>
+
+                <div class="math-block">$$\frac{dT}{d\tau} = r^2 + a^2\mu^2 +
+                    \frac{2r(r^2+a^2-a\xi)}{r^2-2r+a^2}$$</div>
+
+                <p>Here $\tau$ increases as I trace backwards, $\mu=\cos\theta$, $a$ is the spin parameter and $\xi=L_z/E$ is the photon’s angular momentum about the spin axis divided by its energy. I’m accumulating a positive travel time. All three rays start at the camera with $T=0$.</p>
+
+                <p>I got <strong>92.1155</strong>, <strong>106.6881</strong> and <strong>120.1064</strong>. Subtract the first number from all three and you’ve got the positions of the peaks on the graph.</p>
+
+                <details class="code-card">
+                    <summary><span>Calculate the delays on both clocks</span><span class="badge-code">Python</span></summary>
+                    <div class="code-body">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code class="language-python">from datetime import timedelta
+from math import cos, radians, sqrt
+
+mass_in_suns = 100_000_000
+seconds_per_M = 4.925490947e-6 * mass_in_suns
+times = [92.115458, 106.688102, 120.106418]
+
+# A camera held at fixed Boyer–Lindquist coordinates
+r, a, theta = 80, 0.9, radians(68)
+sigma = r**2 + a**2 * cos(theta)**2
+camera_rate = sqrt(1 - 2 * r / sigma)
+
+print("Distant clock    Camera")
+for t in times:
+    seconds = (t - times[0]) * seconds_per_M
+    distant = timedelta(seconds=round(seconds))
+    camera = timedelta(seconds=round(seconds * camera_rate))
+    print(distant, camera, sep="          ")</code></pre>
+                    </div>
+                </details>
+
+                <p>One unit of time here is $GM/c^3$. For a black hole a hundred million times the mass of the Sun, that’s about 493 seconds. Change the mass to <strong>10</strong>. You’ll have to get all three within 1.38 milliseconds. The picture hasn’t changed one bit because I’ve scaled every distance, including the radius of the spacecraft’s orbit, along with the mass.</p>
+
+                <p>Now change the spin to <strong>0</strong> with the flash still on the far side. The first echo comes <em>earlier</em> and the second one comes <em>later</em>. Look at the blue and purple paths from above. They go around the black hole in opposite directions. With the black hole spinning, one goes with the frame dragging and the other goes against it. I’d have missed this completely had I just repeated the first flash at regular intervals and reduced the brightness each time.</p>
+
+                <h2 id="brightness">How faint is the last one?</h2>
+
+                <p>Imagine painting a tiny square on the disc where the flash went off. How much space does each image of that square take up in my photograph?</p>
+
+                <p>I’d already measured how much the point on the disc moves when I nudge a pixel. The determinant of that little $2\times2$ matrix tells me how much area on the disc corresponds to a unit of area in the image, up to a common factor. I want the inverse.</p>
+
+                <div class="math-block">$$w_i \propto \frac{1}{\left|\det\frac{\partial(1/r,\phi)}{\partial(\alpha,\beta)}\right|_i}$$</div>
+
+                <p>With the original settings, if the direct image takes up 10,000 pixels, the other two would take up roughly 723 and 26 pixels respectively, in the limit of a small patch. I’ve used these ratios as weights for the three peaks.</p>
+
+                <p>That’s as far as I’d trust the brightness in this simulation. I’ve ignored absorption by the disc and the change in the flash’s intensity due to redshift and the motion of the spacecraft. I’ve given each arrival the same Gaussian response, with a width of $\sigma=0.55M$, and plotted $\log(1+10^4 I)$ so you can actually see the last one. The coloured glow is mine.</p>
+
+                <p>One thing I’d love to try next is to put a stopwatch on the spacecraft and leave the light on. I could then take a single short exposure and read three different times off the same watch.</p>
+
+                <h2 id="references">References</h2>
+                <ul>
+                    <li>George N. Wong, <a href="https://arxiv.org/abs/2009.06641">Black Hole Glimmer Signatures of Mass, Spin, and Inclination</a> (2021). The arrival times and positions of the echoes from a single event.</li>
+                    <li>Samuel E. Gralla and Alexandru Lupsasca, <a href="https://arxiv.org/pdf/1910.12881#page=2">The Null Geodesics of the Kerr Exterior</a> (2020). Equations 6 to 8 give the time and azimuth along a ray.</li>
+                    <li>James M. Bardeen, William H. Press and Saul A. Teukolsky, <a href="https://articles.adsabs.harvard.edu/pdf/1972ApJ...178..347B">Rotating Black Holes</a> (1972). I used their circular orbit frequency to move the spacecraft.</li>
+                    <li><a href="https://arxiv.org/abs/1510.07674">IAU 2015 Resolution B3</a>. The nominal solar mass parameter I used to convert the delays to seconds.</li>
+                </ul>
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+
+</body>
+
+</html>

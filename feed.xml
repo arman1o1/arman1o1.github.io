@@ -4,10 +4,38 @@
   <link href="https://arman1o1.github.io/" />
   <link href="https://arman1o1.github.io/feed.xml" rel="self" />
   <id>https://arman1o1.github.io/</id>
-  <updated>2026-12-31T00:00:00Z</updated>
+  <updated>2027-01-01T00:00:00Z</updated>
   <author>
     <name>arman1o1</name>
   </author>
+  <entry>
+    <title>I Fired a Flash Near Gargantua and Saw It Three Times</title>
+    <id>https://arman1o1.github.io/posts/physics/photon-echoes.html</id>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary>I added a single flash to my Kerr black hole renderer. The last image arrived nearly four hours after the first. Trace the photon echoes in WebGL.</summary>
+    <link href="https://arman1o1.github.io/posts/physics/photon-echoes.html" />
+  </entry>
+  <entry>
+    <title>Can I Take a Photograph of Something That Never Existed?</title>
+    <id>https://arman1o1.github.io/posts/photography/rolling-shutter.html</id>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary>I put a red dot on one blade of a fan and got three in the photograph. The fan hadn’t even completed one rotation. So I tried scanning the same scene backwards.</summary>
+    <link href="https://arman1o1.github.io/posts/photography/rolling-shutter.html" />
+  </entry>
+  <entry>
+    <title>Can a Piece of Glass Project a Photograph?</title>
+    <id>https://arman1o1.github.io/posts/physics/glass-caustics.html</id>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary>I tried to project a photograph of a bird using a piece of clear glass. On my first attempt, the bird was brighter than the sky.</summary>
+    <link href="https://arman1o1.github.io/posts/physics/glass-caustics.html" />
+  </entry>
+  <entry>
+    <title>Can You Backpropagate Through Chaos?</title>
+    <id>https://arman1o1.github.io/posts/ai-ml/backpropagating-through-chaos.html</id>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary>I ran a probe past two orbiting stars and asked PyTorch how to hit a target. A change of 0.0001 helped. A change of 0.001 made the miss worse.</summary>
+    <link href="https://arman1o1.github.io/posts/ai-ml/backpropagating-through-chaos.html" />
+  </entry>
   <entry>
     <title>What Happens If I Let My Neural Network Predict the Future?</title>
     <id>https://arman1o1.github.io/posts/ai-ml/wave-extrapolation.html</id>

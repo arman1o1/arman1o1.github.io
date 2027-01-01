@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Can You Backpropagate Through Chaos? | arman1o1 blog</title>
+    <meta name="description" content="I ran a probe past two orbiting stars and asked PyTorch how to hit a target. A change of 0.0001 helped. A change of 0.001 made the miss worse." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/ai-ml/backpropagating-through-chaos.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="Can You Backpropagate Through Chaos?">
+    <meta property="og:description" content="I ran a probe past two orbiting stars and asked PyTorch how to hit a target. A change of 0.0001 helped. A change of 0.001 made the miss worse.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/ai-ml/backpropagating-through-chaos.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_chaos_gradients.webp">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2027-01-01">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Can You Backpropagate Through Chaos?", "description": "I ran a probe past two orbiting stars and asked PyTorch how to hit a target. A change of 0.0001 helped. A change of 0.001 made the miss worse.", "image": "https://arman1o1.github.io/images/thumb_chaos_gradients.webp", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/ai-ml/backpropagating-through-chaos.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/ai-ml/backpropagating-through-chaos.html"}}</script>
+
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
+    <link rel="stylesheet" href="../../assets/chaos-gradients/lab.css">
+    <script defer src="../../assets/chaos-gradients/results.js"></script>
+    <script defer src="../../assets/chaos-gradients/lab.js"></script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
+                <a href="../physics/index.html" class="nav-link">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">AI/ML</span>
+                    <span class="tag">Autograd</span>
+                    <span class="tag">Three-body problem</span>
+                    <span class="tag">Optimisation</span>
+                </div>
+                <h1>Can You Backpropagate Through Chaos?</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2027-01-01">January 1, 2027</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 13 min read</span>
+                </div>
+
+                <hr>
+
+                <p>I sent a little probe past two stars in my simulation, missed my target and asked PyTorch which way I should change the initial velocity.</p>
+
+                <p>It gave me a gradient of $-325.4279$. So I increased the horizontal component of the velocity from $-0.42$ to $-0.4199$. The probe ended up a little closer to the target.</p>
+
+                <p>I went back to $-0.42$ and tried ten times that change. This time I missed by more than I had before touching anything.</p>
+
+                <p>I tried 200 times the original change.</p>
+
+                <p><strong>Bang on target.</strong></p>
+
+                <p>Try the four buttons below in order. Leave the target time at 10. If you’d like to see where the two paths go their separate ways, select <strong>Show the target’s path</strong> and click <strong>Replay</strong>.</p>
+
+                <figure class="cg" id="cg-launch" aria-label="Aim a probe at a reference position near two orbiting stars" hidden>
+                    <div class="cg-orbits">
+                        <div>
+                            <div class="cg-stage">
+                                <canvas id="cg-orbit" role="img" aria-label="Probe trajectory around two stars">Simulated orbit and target</canvas>
+                                <div class="cg-legend"><span>Probe</span><span>Target</span></div>
+                            </div>
+                            <div class="cg-scrub">
+                                <button type="button" id="cg-play" class="cg-action">Replay</button>
+                                <input type="range" id="cg-clock-range" min="0" max="2560" value="2560" step="1" aria-label="Playback time">
+                            </div>
+                        </div>
+                        <div>
+                            <div class="cg-controls">
+                                <label>Target time <select id="cg-time"></select></label>
+                                <output id="cg-clock" for="cg-clock-range"></output>
+                            </div>
+                            <div class="cg-row"><label for="cg-v">Initial velocity</label><output id="cg-speed" for="cg-v"></output></div>
+                            <input id="cg-v" type="range" min="-44000" max="-36000" step="1" value="-42000">
+                            <div class="cg-buttons">
+                                <button type="button" data-launch="-42000">−0.4200</button>
+                                <button type="button" data-launch="-41990">−0.4199</button>
+                                <button type="button" data-launch="-41900">−0.4190</button>
+                                <button type="button" data-launch="-40000">−0.4000</button>
+                            </div>
+                            <div class="cg-controls">
+                                <label class="cg-check"><input id="cg-reveal" type="checkbox"> Show the target’s path</label>
+                            </div>
+                            <div class="cg-numbers">
+                                <span>Miss distance<b id="cg-miss"></b></span>
+                                <span>Loss<b id="cg-loss"></b></span>
+                                <span>Loss gradient<b id="cg-gradient"></b></span>
+                                <span>At target time<b id="cg-outcome"></b></span>
+                            </div>
+                        </div>
+                    </div>
+                    <figcaption>The white dot is the launch point. Replay the flight or drag the clock below it. The crosshair and the numbers always refer to the chosen finish time. A miss smaller than 0.01 counts as a hit. The view widens for longer paths.</figcaption>
+                </figure>
+
+                <p>There’s a fairly good reason why I knew what to try the third time. I’d made the target myself by launching the probe at $-0.4$.</p>
+
+                <p>What I didn’t know was whether I could get back to that number using the gradient. I had one parameter to train, I knew an answer which gave me zero loss and I could afford to plot the loss against the parameter. I don’t usually get to do all three when I’m training a neural network.</p>
+
+                <h2 id="setup">What exactly am I differentiating?</h2>
+
+                <p>In my <a href="../physics/symplectic-integrators-three-body-lyapunov-chaos-webgl.html">post on the three-body problem</a> there’s a map where each pixel starts a particle at a slightly different place. I took the two stars from that map and kept the starting position of the particle fixed.</p>
+
+                <p>The stars go around the origin on a circle of radius 0.72, always on opposite sides of it. I’ve prescribed their motion. The probe feels the gravitational pull of both stars and has no effect on either of them. It’s the restricted version of the problem I used for the map. The other simulation in that post lets all three bodies pull on one another.</p>
+
+                <p>The probe starts at $(0,1.2)$ with velocity $(v,0)$. A negative $v$ sends it to the left. So when I say I increased $v$ from $-0.42$ to $-0.4199$, I actually launched it a little slower.</p>
+
+                <p>I’ll write $q_T(v)$ for the position of the probe at time $T$ if I launched it with velocity $v$. At $T=10$ I got the following positions.</p>
+
+                <div class="table-scroll">
+                    <table class="cg-table" aria-label="Two launches at time ten">
+                        <thead><tr><th scope="col">Launch</th><th scope="col">x</th><th scope="col">y</th></tr></thead>
+                        <tbody>
+                            <tr><td>My guess, −0.42</td><td>−0.17445</td><td>0.23913</td></tr>
+                            <tr><td>Target, −0.40</td><td>−0.71825</td><td>−0.81123</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>I measured the distance between the two points, squared it and divided by 2 (so the 2 goes away when I differentiate). That’s the loss.</p>
+
+                <div class="math-block">$$L_T(v)=\tfrac12\|q_T(v)-q_T(-0.4)\|^2$$</div>
+
+                <p>The distance was 1.18279. The loss was 0.69949. I saved the target and detached it from the computation graph. It stays where it is while I change my guess.</p>
+
+                <p>In the <a href="wave-extrapolation.html">last post</a>, if I wanted to know where the string was at $t=6$, I passed 6 to a neural network. Here I have to actually get to 6.</p>
+
+                <h2 id="backward">There are 2,560 steps between my input and the loss</h2>
+
+                <p>I split each unit of time into 256 equal parts. In one step of velocity Verlet, I use the acceleration at the start to update the velocity for half a step, use that velocity to move the probe for a full step and then use the new acceleration for the remaining half.</p>
+
+                <div class="math-block">$$\begin{aligned}
+                    p_{i+1/2}&=p_i+\tfrac{h}{2}a(q_i,t_i)\\
+                    q_{i+1}&=q_i+h\,p_{i+1/2}\\
+                    p_{i+1}&=p_{i+1/2}+\tfrac{h}{2}a(q_{i+1},t_{i+1})
+                \end{aligned}$$</div>
+
+                <p>Here $p$ is the velocity vector and $h=1/256$. The last half of one velocity update and the first half of the next use exactly the same acceleration. I added them together. I also left out the very last velocity update since I’d already got the position I needed.</p>
+
+                <p>There’s one other detail which matters quite a bit when the probe passes close to a star. If $d$ is the vector pointing from the probe to the star, I used the same softened pull as in the map.</p>
+
+                <div class="math-block">$$a(q,t)=\sum_{\text{two stars}}\frac{d}{(\|d\|^2+0.035)^{3/2}}$$</div>
+
+                <p>The 0.035 keeps the acceleration finite even if the probe goes right through the centre of a star. All the numbers here are in simulation units. You can run the whole example below with just PyTorch.</p>
+
+                <details class="code-card">
+                    <summary>Backpropagate through the flight <span class="badge-code">PyTorch</span></summary>
+                    <div class="code-body">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code class="language-python">import torch
+
+v = torch.tensor([-0.42, -0.4], dtype=torch.float64, requires_grad=True)
+q = v.new_tensor([[0., 1.2], [0., 1.2]])
+p = torch.stack((v, torch.zeros_like(v)), dim=1)
+t = torch.arange(10 * 256, dtype=v.dtype) / 256
+angle = 0.8184 * t
+binary = 0.72 * torch.stack((angle.cos(), angle.sin()), dim=1)
+
+for i, b in enumerate(binary):
+    # Two launches, two stars, two coordinates.
+    d = torch.stack((b - q, -b - q), dim=1)
+    r2 = d.square().sum(dim=-1, keepdim=True) + 0.035
+    a = (d / r2.pow(1.5)).sum(dim=1)
+    p = p + a * ((0.5 if i == 0 else 1) / 256)
+    q = q + p / 256
+
+loss = 0.5 * (q[0] - q[1].detach()).square().sum()
+gradient, = torch.autograd.grad(loss, v)
+print(loss.item(), gradient[0].item())  # approximately 0.69949, -325.4279</code></pre>
+                    </div>
+                </details>
+
+                <p>When I call <code>torch.autograd.grad</code>, PyTorch works its way back through those 2,560 steps. You could replace the position and velocity by the hidden state of a recurrent neural network and you’d recognise backpropagation through time. In this case the only thing I’m trying to learn is part of the initial state.</p>
+
+                <p>At each step I have four numbers, two for position and two for velocity. Call them $z_i$. The derivative of one step with respect to those four numbers is a $4\times4$ matrix $A_i$. If I know the gradient of the loss at the end of this step, the chain rule gives me the gradient at the beginning.</p>
+
+                <div class="math-block">$$\nabla_{z_i}L=A_i^\top\nabla_{z_{i+1}}L$$</div>
+
+                <p>Repeat this all the way back to the launch. Even if each multiplication changes the length of the gradient by just a little, I’m doing 2,560 of them. The order matters too. One step can turn a vector towards a direction which the next step stretches. PyTorch can apply each of these products without writing out all 16 entries of the matrix.</p>
+
+                <p>I wanted to check the answer going in the other direction as well.</p>
+
+                <h2 id="two-directions">What if I move the launch velocity by a tiny amount?</h2>
+
+                <p>Imagine sending a second probe alongside the first. Give it an extra horizontal velocity of $\delta$. At the start, their positions are identical and the difference in their velocities is $(\delta,0)$. At the end, how far apart are they?</p>
+
+                <p>I can keep track of how the position changes per unit change in $v$ as I go along. Call this two-component derivative $J_T=\partial q_T/\partial v$. It starts at $(0,0)$. The corresponding derivative of the velocity starts at $(1,0)$. Every time I update the position and velocity I update these two derivatives as well.</p>
+
+                <p>At the end I take a dot product.</p>
+
+                <div class="math-block">$$\frac{dL_T}{dv}=\big(q_T(v)-q_T(-0.4)\big)\cdot J_T$$</div>
+
+                <p>For the first launch at 10, the two components of $J_T$ were about 403.62 and $-518.79$. Increasing $v$ a little moves the endpoint to the right and down. Look at the two positions in the first table. I need to go <em>left</em> and down. The horizontal error contributes $+219.49$ to the gradient and the vertical error contributes $-544.92$. One coordinate gets worse even as the total loss comes down.</p>
+
+                <p>The length of $J_T$ tells me how sensitive the final position is to the launch. The dot product tells me how much of that motion is along the line joining the probe and the target. I could move the probe quite a bit perpendicular to that line and barely change the loss to first order.</p>
+
+                <p>I wrote this second calculation in NumPy. I checked it against PyTorch at 41 launch velocities for seven different finish times. All 287 comparisons passed with absolute and relative tolerances of $2\times10^{-6}$.</p>
+
+                <p>There’s an even easier check. Run the simulation once with a slightly larger $v$ and once with a slightly smaller one. Join the two points on the loss curve and find the slope of that line. I’ll call the change on either side $s$, to keep it separate from the time step $h$.</p>
+
+                <div class="math-block">$$g_s=\frac{L_T(v+s)-L_T(v-s)}{2s}$$</div>
+
+                <p>Try <strong>0.02</strong> first. Then come down to <strong>0.001</strong> and finally <strong>0.000001</strong>. Look at how much of the blue curve I can replace with the orange line before the two start disagreeing.</p>
+
+                <figure class="cg" id="cg-local" aria-label="Compare the loss curve, its tangent and a finite difference" hidden>
+                    <div class="cg-controls">
+                        <b>Change in loss</b>
+                        <label>Target time <select id="cg-local-time"></select></label>
+                    </div>
+                    <svg id="cg-slope" class="cg-chart" role="img" aria-label="Loss changes near the starting launch"></svg>
+                    <div class="cg-axis">Change in initial velocity from −0.42</div>
+                    <div class="cg-legend">
+                        <span class="cg-blue">Simulation</span>
+                        <span class="cg-amber cg-dash">Tangent</span>
+                        <span class="cg-purple cg-dash">Secant</span>
+                    </div>
+                    <div class="cg-range">
+                        <div class="cg-row"><label for="cg-zoom">Velocity offset</label><output id="cg-span" for="cg-zoom"></output></div>
+                        <input type="range" id="cg-zoom" min="0" max="6" step="1" value="2">
+                        <div class="cg-buttons">
+                            <button type="button" data-zoom="0">0.02</button>
+                            <button type="button" data-zoom="2">0.001</button>
+                            <button type="button" data-zoom="3">0.0001</button>
+                            <button type="button" data-zoom="5">0.000001</button>
+                        </div>
+                    </div>
+                    <div class="cg-numbers">
+                        <span>PyTorch gradient<b id="cg-auto"></b></span>
+                        <span>Secant slope<b id="cg-fd"></b></span>
+                        <span>Signs<b id="cg-sign"></b></span>
+                    </div>
+                    <figcaption>The centre dot stays at the original launch. The purple line joins two actual runs. Move the slider to the right to zoom in. Both axes rescale. The curve samples 481 velocities, so it can miss narrow features in the widest view.</figcaption>
+                </figure>
+
+                <p>With $s=0.001$ I got $-466.37$. With $s=0.000001$ I got $-325.4283$. PyTorch gave me $-325.4279$.</p>
+
+                <p>Now go back to 0.001. The purple line still slopes downwards. But the point on its right is <em>above</em> the centre dot. The loss on the left went up even more than the loss on the right. That’s how I managed to get a negative slope with <strong>both launches worse than the one I started with</strong>.</p>
+
+                <p>Here’s what the tangent predicted for the three changes I tried at the beginning. I used $L(v)+L'(v)\delta$ for the middle column.</p>
+
+                <div class="table-scroll">
+                    <table class="cg-table" aria-label="First order loss predictions and measured losses at time ten">
+                        <thead><tr><th scope="col">Added to v</th><th scope="col">Tangent</th><th scope="col">Actual loss</th></tr></thead>
+                        <tbody>
+                            <tr><td>0</td><td>0.69949</td><td>0.69949</td></tr>
+                            <tr><td>0.0001</td><td>0.66695</td><td>0.67274</td></tr>
+                            <tr><td>0.001</td><td>0.37406</td><td>0.76935</td></tr>
+                            <tr><td>0.02</td><td>−5.80907</td><td>0</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>I quite like the last row. The one time I got exactly what I wanted was also the time my approximation gave me a negative squared distance.</p>
+
+                <h2 id="chaos">Wouldn’t this happen with any curved loss?</h2>
+
+                <p>Yes. I could’ve overshot the minimum of a parabola and written the first few lines of this post. What made me try this with the three-body problem was how much the answer changed when I let the simulation run for a little longer.</p>
+
+                <p>I kept the launch at $-0.42$ and measured the length of $J_T$. I also tried putting both stars at the origin and leaving them there. The probe still feels the pull of both masses and I still differentiate through exactly the same number of steps.</p>
+
+                <div class="table-scroll">
+                    <table class="cg-table" aria-label="Length of the position derivative with respect to the launch velocity">
+                        <thead><tr><th scope="col">Time</th><th scope="col">At the origin</th><th scope="col">Orbiting</th></tr></thead>
+                        <tbody>
+                            <tr><td>2</td><td>2.82</td><td>4.18</td></tr>
+                            <tr><td>6</td><td>4.36</td><td>64.42</td></tr>
+                            <tr><td>8</td><td>5.93</td><td>170.99</td></tr>
+                            <tr><td>10</td><td>10.53</td><td>657.30</td></tr>
+                            <tr><td>12</td><td>16.02</td><td>548.05</td></tr>
+                            <tr><td>18</td><td>19.35</td><td>1,542.94</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>At 10, a change of a millionth in the launch velocity corresponds to about 0.000657 in the final position for the orbiting pair, going by the derivative. At 12 the sensitivity actually comes down. Two nearby paths can get closer again in position even when their velocities are quite different.</p>
+
+                <p>Moving both stars to the origin changes the gravitational field. I used it to see what else could happen with a computation graph just as long. And I’ve only perturbed one component of the starting velocity and measured the position at a few finite times. I wouldn’t call these numbers Lyapunov exponents or use them to prove that an orbit is chaotic.</p>
+
+                <p>There was one more thing I wanted to check. What if I’d just got unlucky with $-0.42$?</p>
+
+                <h2 id="forty">Which way would you move?</h2>
+
+                <p>I took 40 starting velocities from $-0.439$ to $-0.361$ in steps of 0.002. Half are on either side of the answer. I left out both the answer and my original guess. For each one I took a single step of a fixed length in the direction opposite to the gradient. I used the sign alone so a large gradient couldn’t give itself a bigger step.</p>
+
+                <p>For each finish time I used the position of the reference probe at that same time as the target. I counted how many of the 40 losses came down.</p>
+
+                <div class="table-scroll">
+                    <table class="cg-table" aria-label="Number of improvements out of 40 for four changes in launch velocity">
+                        <thead><tr><th scope="col">Time</th><th scope="col">0.01</th><th scope="col">0.001</th><th scope="col">0.0001</th><th scope="col">0.00001</th></tr></thead>
+                        <tbody>
+                            <tr><td>2</td><td>35</td><td>40</td><td>40</td><td>40</td></tr>
+                            <tr><td>4</td><td>35</td><td>40</td><td>40</td><td>40</td></tr>
+                            <tr><td>6</td><td>35</td><td>40</td><td>40</td><td>40</td></tr>
+                            <tr><td>8</td><td>25</td><td>38</td><td>40</td><td>40</td></tr>
+                            <tr><td>10</td><td>25</td><td>35</td><td>40</td><td>40</td></tr>
+                            <tr><td>12</td><td>20</td><td>34</td><td>40</td><td>40</td></tr>
+                            <tr><td>18</td><td>22</td><td>19</td><td>33</td><td>36</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>At 18, decreasing the step from 0.01 to 0.001 actually made the count worse. Go down another two orders of magnitude and 36 of the 40 improve. There’s no reason the first and the fourth columns have to agree. A large step can jump over several bends in the curve and happen to land somewhere better.</p>
+
+                <p>But take the row for 10. With a change of 0.0001, every single one of my guesses got better. How many of them could I get to the target?</p>
+
+                <h2 id="fitting">Six chances to hit the target</h2>
+
+                <p>I could keep taking very small steps. But if I start at $-0.42$ and move by 0.0001 each time, I’ll need at least 200 updates to get to $-0.4$. And that’s assuming I keep going in the same direction.</p>
+
+                <p>I tried a different way of choosing the step. I already know how the two coordinates of the final position change with $v$. Suppose I replace a small piece of the path traced by the endpoints with a straight line. Which point on that line is closest to the target?</p>
+
+                <div class="math-block">$$q_T(v+\delta)\approx q_T(v)+J_T\delta$$</div>
+
+                <p>Subtract the target, square the distance and minimise it with respect to $\delta$. That gives me a Gauss–Newton step.</p>
+
+                <div class="math-block">$$\delta=-\frac{J_T\cdot(q_T(v)-q_T(-0.4))}{J_T\cdot J_T}=-\frac{L_T'(v)}{\|J_T\|^2}$$</div>
+
+                <p>Earlier I’d approximated the loss by a straight line and ended up with a negative number. Here I’m approximating the <em>position</em> by a straight line. The squared distance to the target is now a quadratic in the step I take.</p>
+
+                <p>At $T=10$, the first step works out to about $+0.0007532$. I ran the simulation again and the distance went from 1.18279 to 1.18312. Even this was a little too much. I halved the step and tried again. This time the distance came down to 1.13900.</p>
+
+                <p>I capped each proposed change at 0.01 in either direction and allowed up to eight halvings. I kept the first change that reduced the loss. If nothing helped, I stayed where I was. I allowed six updates per launch (each update can take several simulations).</p>
+
+                <p>Click <strong>Restart</strong> below and go forward one step at a time. The blue line is my original guess. Keep the finish time at 10 for now.</p>
+
+                <figure class="cg" id="cg-optim" aria-label="Replay six updates from 40 different launch velocities" hidden>
+                    <div class="cg-controls">
+                        <label>Fit the position at <select id="cg-fit-time"></select></label>
+                        <label>Highlight <select id="cg-start"></select></label>
+                    </div>
+                    <b>Initial velocity after each update</b>
+                    <svg id="cg-paths" class="cg-chart" role="img" aria-label="Fitted velocities for each launch over six updates"></svg>
+                    <div class="cg-axis">Number of updates</div>
+                    <div class="cg-legend">
+                        <span class="cg-teal">Hit at 10</span>
+                        <span class="cg-amber">Miss at 10</span>
+                        <span class="cg-blue">Selected run</span>
+                    </div>
+                    <div class="cg-range">
+                        <div class="cg-row"><label for="cg-iteration">Update</label><output id="cg-progress" for="cg-iteration"></output></div>
+                        <div class="cg-update">
+                            <input type="range" id="cg-iteration" min="0" max="6" value="6" step="1">
+                            <button type="button" class="cg-action" id="cg-next">Restart</button>
+                        </div>
+                    </div>
+                    <div class="cg-numbers cg-four">
+                        <span>Selected velocity<b id="cg-fitted"></b></span>
+                        <span>Miss at fit time<b id="cg-fit-error"></b></span>
+                        <span>Miss at 10<b id="cg-final-error"></b></span>
+                        <span>Hits at 10<b id="cg-hits"></b></span>
+                    </div>
+                    <figcaption>The dashed horizontal line is the launch that generated the targets. The blue line starts at −0.42 by default. That example is separate from the 40 runs counted here. Colours show who hits at time 10 using the current update.</figcaption>
+                </figure>
+
+                <p>After six updates, I was at $-0.41965560$. My probe was still 1.13867 units away. I’d got stuck near the bottom of a little dip, about 0.000344 to the right of my starting point. You can see it in the <a href="#cg-local">loss plot</a> with the offset control set to 0.001. Of the other 40 launches, <strong>7 hit the target</strong>. I counted a hit if the final distance was less than 0.01.</p>
+
+                <p>At $T=8$ something even more interesting happens. At $-0.42$ the gradient is <em>positive</em>, about $+206.12$. My first update takes me to $-0.42705$. I’m getting further away from the velocity I used to make the target and closer to the target itself.</p>
+
+                <h2 id="photo">Could I have one more photograph?</h2>
+
+                <p>Suppose you’d given me a photograph of the probe at 10 and asked me how fast you’d launched it. I’d like to ask you for a photograph taken a little earlier.</p>
+
+                <p>Go back to the <a href="#cg-optim">six updates</a> and change the time I’m fitting to 2. I’ve given the optimiser the position of the reference probe at 2. I’ve kept the test exactly the same. Launch the probe with whatever velocity the optimiser comes up with, let it fly till 10 and measure how far it is from the original target.</p>
+
+                <p><strong>40 out of 40.</strong></p>
+
+                <p>My own example is a little too convenient here. The distance from $-0.42$ to $-0.4$ is exactly twice my cap of 0.01. I got there in two steps. None of the 40 other guesses was a whole number of steps of 0.01 away.</p>
+
+                <p>There’s a rather important catch. If all you’ve given me is the target at 10, I can’t just stop the simulation at 2 and calculate this loss. I need to know where the probe was supposed to be at 2. I used extra information and I gave it to the optimiser at full precision.</p>
+
+                <p>How many decimal places would I actually need in that photograph?</p>
+
+                <p>At 2, the probe was at $x\approx0.46692365$ and $y\approx-0.09726088$. I went back to my original guess of $-0.42$, rounded both coordinates before fitting and repeated the six updates. I left the target at 10 alone.</p>
+
+                <div class="table-scroll">
+                    <table class="cg-table" aria-label="Effect of rounding both coordinates at time two">
+                        <thead><tr><th scope="col">Places</th><th scope="col">Fitted velocity</th><th scope="col">Miss at 10</th></tr></thead>
+                        <tbody>
+                            <tr><td>1</td><td>−0.39517166</td><td>1.694890</td></tr>
+                            <tr><td>2</td><td>−0.39994709</td><td>0.039116</td></tr>
+                            <tr><td>3</td><td>−0.39994530</td><td>0.040426</td></tr>
+                            <tr><td>4</td><td>−0.40001018</td><td>0.007601</td></tr>
+                            <tr><td>5</td><td>−0.40000045</td><td>0.000335</td></tr>
+                            <tr><td>6</td><td>−0.39999996</td><td>0.000027</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>Four decimal places were enough for this launch and this definition of a hit. Three were slightly worse than two. Rounding changes both coordinates and the probe has only one adjustable velocity. Getting closer to the observed point and recovering the original velocity are two different things.</p>
+
+                <h2 id="timestep">Did I differentiate the right simulation?</h2>
+
+                <p>There’s one check I’d missed when I compared PyTorch with NumPy. I’d written the derivatives in two different ways, but I’d used the same time step in both programs.</p>
+
+                <p>I changed the number of steps per unit of time. For each row I flew both the reference probe and my guess again. Here are the gradients at $v=-0.42$.</p>
+
+                <div class="table-scroll">
+                    <table class="cg-table" aria-label="Gradient versus Verlet integration resolution">
+                        <thead><tr><th scope="col">Steps per unit</th><th scope="col">T = 10</th><th scope="col">T = 18</th></tr></thead>
+                        <tbody>
+                            <tr><td>64</td><td>−357.67</td><td>−438.52</td></tr>
+                            <tr><td>128</td><td>−331.70</td><td>4.22</td></tr>
+                            <tr><td>256</td><td>−325.43</td><td>72.88</td></tr>
+                            <tr><td>512</td><td>−323.87</td><td>88.08</td></tr>
+                            <tr><td>1,024</td><td>−323.49</td><td>91.77</td></tr>
+                            <tr><td>2,048</td><td>−323.39</td><td>92.68</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>At 10 I’d still have increased $v$ whichever row I picked. At 18 the first two rows disagree even on the direction. And the 72.88 I got with my original time step is still quite a bit away from 92.68.</p>
+
+                <p>I’m happy to use 72.88 to check whether I’ve backpropagated correctly through <em>my 4,608 steps</em>. I wouldn’t quote it to two decimal places as the loss gradient of the underlying continuous system. The counts at 18 in this post are for that particular simulation as well.</p>
+
+                <h2 id="reproduce">Running it yourself</h2>
+
+                <p>Download <a href="../../assets/chaos-gradients/experiment.py" download>experiment.py</a> and run <code>python experiment.py</code> with NumPy and PyTorch installed. I used Python 3.13, NumPy 2.2.6 and PyTorch 2.8 on CPU, in double precision. One star starts at $(0.72,0)$, the other at $(-0.72,0)$. They turn anticlockwise at 0.8184 radians per unit of time.</p>
+
+                <p>The script writes <a href="../../assets/chaos-gradients/results.js" download>results.js</a>. Each entry in <code>paths</code> contains the velocity, the miss at the time I fitted and the miss at 10 for each update, including the initial guess. Entry 0 is my example. Entries 1 to 40 are the runs in the tables. The first two plots run the simulation in your browser. The orange tangent uses the PyTorch gradient. The last plot replays the saved fits.</p>
+
+                <p>For one last experiment, set the <a href="#cg-local">loss plot</a> to 18 and the offset to 0.0001. The purple line slopes downwards and the orange one slopes upwards. Move the slider one step to the right. They agree on the direction again.</p>
+
+                <p>I’d started off wondering if I could backpropagate through chaos. I could. What I’d like to know the next time I get a gradient of $-325$ is how far I can move before I need to ask again.</p>
+
+                <h2 id="references">References</h2>
+                <ul>
+                    <li>Luke Metz, C. Daniel Freeman, Samuel S. Schoenholz and Tal Kachman, <a href="https://arxiv.org/abs/2111.05803">Gradients are Not All You Need</a>. On chaos in differentiable simulations and learned optimisers.</li>
+                    <li>Razvan Pascanu, Tomas Mikolov and Yoshua Bengio, <a href="https://proceedings.mlr.press/v28/pascanu13.html">On the difficulty of training recurrent neural networks</a>.</li>
+                    <li><a href="../physics/symplectic-integrators-three-body-lyapunov-chaos-webgl.html">My three-body simulation and chaos map</a>. The two stars and the softened force come from the shader in the map.</li>
+                </ul>
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+
+</body>
+
+</html>

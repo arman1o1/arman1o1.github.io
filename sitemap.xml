@@ -8,11 +8,15 @@
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/archives.html</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/ai-ml/</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://arman1o1.github.io/posts/ai-ml/backpropagating-through-chaos.html</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/ai-ml/wave-extrapolation.html</loc>
@@ -176,7 +180,15 @@
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/physics/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://arman1o1.github.io/posts/physics/photon-echoes.html</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://arman1o1.github.io/posts/physics/glass-caustics.html</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/physics/symplectic-integrators-three-body-lyapunov-chaos-webgl.html</loc>
@@ -272,7 +284,11 @@
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/photography/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://arman1o1.github.io/posts/photography/rolling-shutter.html</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://arman1o1.github.io/posts/photography/color-science-cie-xyz-oklab-aces-filmic-tonemapping-webgl.html</loc>
