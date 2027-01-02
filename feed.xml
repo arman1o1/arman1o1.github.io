@@ -4,10 +4,17 @@
   <link href="https://arman1o1.github.io/" />
   <link href="https://arman1o1.github.io/feed.xml" rel="self" />
   <id>https://arman1o1.github.io/</id>
-  <updated>2027-01-01T00:00:00Z</updated>
+  <updated>2027-01-02T00:00:00Z</updated>
   <author>
     <name>arman1o1</name>
   </author>
+  <entry>
+    <title>I Made a String Vibrate 201 Times Faster and Got Zero Test Error</title>
+    <id>https://arman1o1.github.io/posts/ai-ml/wave-aliasing.html</id>
+    <updated>2027-01-02T00:00:00Z</updated>
+    <summary>I compared two strings at 60,701 points. They agreed everywhere I looked. So I tried another 60,000 points halfway between them and got the same result.</summary>
+    <link href="https://arman1o1.github.io/posts/ai-ml/wave-aliasing.html" />
+  </entry>
   <entry>
     <title>I Fired a Flash Near Gargantua and Saw It Three Times</title>
     <id>https://arman1o1.github.io/posts/physics/photon-echoes.html</id>

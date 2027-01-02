@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>I Made a String Vibrate 201 Times Faster and Got Zero Test Error | arman1o1 blog</title>
+    <meta name="description" content="I compared two strings at 60,701 points. They agreed everywhere I looked. So I tried another 60,000 points halfway between them and got the same result." />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="canonical" href="https://arman1o1.github.io/posts/ai-ml/wave-aliasing.html">
+    <meta name="theme-color" content="#0c0d12">
+    <link rel="alternate" type="application/atom+xml" title="arman1o1 blog" href="https://arman1o1.github.io/feed.xml">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="arman1o1 blog">
+    <meta property="og:title" content="I Made a String Vibrate 201 Times Faster and Got Zero Test Error">
+    <meta property="og:description" content="I compared two strings at 60,701 points. They agreed everywhere I looked. So I tried another 60,000 points halfway between them and got the same result.">
+    <meta property="og:url" content="https://arman1o1.github.io/posts/ai-ml/wave-aliasing.html">
+    <meta property="og:image" content="https://arman1o1.github.io/images/thumb_wave_aliasing.webp">
+    <meta property="og:image:alt" content="Two vibrating strings meet at seven sample points and follow different paths between them">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2027-01-02">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "I Made a String Vibrate 201 Times Faster and Got Zero Test Error", "description": "I compared two strings at 60,701 points. They agreed everywhere I looked. So I tried another 60,000 points halfway between them and got the same result.", "image": "https://arman1o1.github.io/images/thumb_wave_aliasing.webp", "datePublished": "2027-01-02", "dateModified": "2027-01-02", "author": {"@type": "Person", "name": "arman1o1", "url": "https://github.com/arman1o1"}, "url": "https://arman1o1.github.io/posts/ai-ml/wave-aliasing.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://arman1o1.github.io/posts/ai-ml/wave-aliasing.html"}}</script>
+
+    <link rel="stylesheet" href="../../assets/styles.css">
+    <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')})()</script>
+    <script src="../../assets/theme.js" defer></script>
+
+    <!-- Syntax Highlighting (Prism) -->
+    <link href="../../assets/vendor/prism/prism.min.css" rel="stylesheet" />
+
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+    <script defer src="../../assets/vendor/katex/auto-render.min.js"></script>
+    <script defer src="../../assets/article.js"></script>
+    <link rel="stylesheet" href="../../assets/wave-aliasing/lab.css">
+    <script defer src="../../assets/wave-aliasing/lab.js"></script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../../index.html" class="brand">arman1o1 blog</a>
+
+            <nav class="nav-links">
+                <a href="../../index.html" class="nav-link">Home</a>
+                <a href="index.html" class="nav-link active" aria-current="location">AI/ML</a>
+                <a href="../physics/index.html" class="nav-link">Physics</a>
+                <a href="../movies/index.html" class="nav-link">Movies</a>
+                <a href="../photography/index.html" class="nav-link">Photography</a>
+                <a href="../life/index.html" class="nav-link">Life</a>
+                <a href="../archives.html" class="nav-link">Archives</a>
+                <a href="../../about/index.html" class="nav-link">About</a>
+            </nav>
+
+            <div class="header-toggle">
+                <label class="switch" for="theme-toggle-checkbox" title="Toggle dark mode">
+                    <input type="checkbox" id="theme-toggle-checkbox" aria-label="Toggle dark mode">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container container-wide">
+            <article class="post animate-in">
+                <div class="tags">
+                    <span class="tag">AI/ML</span>
+                    <span class="tag">Wave equation</span>
+                    <span class="tag">Aliasing</span>
+                </div>
+                <h1>I Made a String Vibrate 201 Times Faster and Got Zero Test Error</h1>
+                <div class="post-meta">
+                    <span class="post-date"><time datetime="2027-01-02">January 2, 2027</time></span>
+                    <span>•</span>
+                    <span class="read-time">☕ 8 min read</span>
+                </div>
+
+                <hr>
+
+                <p>I made two videos of a vibrating string. In one of them the middle of the string went down and came back up 3 times. In the other it did that 603 times.</p>
+
+                <p>I went through all 601 frames. I couldn’t tell you which video was which.</p>
+
+                <p>What I found a little funny was that I’d written this in my <a href="wave-extrapolation.html#wrong-period">last post on the same string</a>.</p>
+
+                <blockquote>If I’d tested it 42 units into the future and sent you a screenshot, you’d have had a very good reason to ask me for the video.</blockquote>
+
+                <p>Here are the two videos, one on top of the other. Click <strong>Play</strong>. See if you can get any of the 101 orange dots to leave the green curve.</p>
+
+                <p>I’ve taken five of those dots and drawn the string between them. You can drag the shaded strip along the string to pick any five consecutive dots you like.</p>
+
+                <figure id="wa-movie" class="wa" aria-label="Compare the sampled and continuous shapes of two vibrating strings" hidden>
+                    <div class="wa-scope">
+                        <div class="wa-key">
+                            <span class="wa-slow">Original string</span>
+                            <span class="wa-fast">201 times faster</span>
+                        </div>
+                        <div class="wa-heading">
+                            <label for="wa-window">Along the string</label>
+                            <span id="wa-frame"></span>
+                        </div>
+                        <div class="wa-overview">
+                            <svg id="wa-samples" role="img" aria-label="The 101 measured heights on both strings. The shaded strip selects the five positions magnified below."></svg>
+                            <input id="wa-window" type="range" min="2" max="98" value="50" aria-label="Centre of magnified section along the string">
+                        </div>
+                        <div class="wa-pair">
+                            <div>
+                                <div class="wa-heading"><b>Between dots</b><span id="wa-span"></span></div>
+                                <svg id="wa-close" role="img" aria-label="The continuous shapes of both strings across four sampling intervals"></svg>
+                            </div>
+                            <div>
+                                <div class="wa-heading"><b>Between frames</b><span>At x = 0.5</span></div>
+                                <svg id="wa-trace" role="img" aria-label="Height at the middle of each string between two recorded frames. The fast string makes an extra oscillation."></svg>
+                            </div>
+                        </div>
+                        <div class="wa-values">
+                            <span>Original centre<b class="wa-slow" id="wa-centre1"></b></span>
+                            <span>Fast centre<b class="wa-fast" id="wa-centre201"></b></span>
+                            <span>Difference<b id="wa-diff"></b></span>
+                        </div>
+                    </div>
+                    <div class="wa-controls">
+                        <div class="wa-options" role="group" aria-label="Playback interval">
+                            <button type="button" id="wa-frames" aria-pressed="true">All 601 frames</button>
+                            <button type="button" id="wa-gap" aria-pressed="false">Slow motion</button>
+                            <button type="button" id="wa-half">t = 0.005</button>
+                        </div>
+                        <div class="wa-scrub">
+                            <button type="button" id="wa-play">Play</button>
+                            <div>
+                                <label for="wa-time"><span id="wa-interval">Time</span><span id="wa-clock"></span></label>
+                                <input type="range" id="wa-time" min="0" max="600" value="0" step="1">
+                            </div>
+                        </div>
+                    </div>
+                    <figcaption>Pause anywhere and try <strong>Slow motion</strong>. I’ve slowed down just the gap between two frames. Drag across <strong>Between frames</strong> to follow the middle of the string through that gap.</figcaption>
+                </figure>
+                <noscript><p>Enable JavaScript to play the two strings and move the test points. The measurements are in the table below.</p></noscript>
+
+                <p>Now click <strong>t = 0.005</strong>. That’s halfway between the first two frames.</p>
+
+                <p>The middle of the first string is at $+0.999877$. The other one’s at $-0.999877$.</p>
+
+                <p>That’s how much I’d missed between the first and the second frame of my video.</p>
+
+                <h2 id="why-201">Why 201?</h2>
+
+                <p>I’d trained a neural network to predict the height of a string of length 1, fixed at both ends. I knew the answer, so I could check how far off the network was at any position $x$ and time $t$.</p>
+
+                <div class="math-block">$$u_1(x,t)=\sin(\pi x)\cos(\pi t)$$</div>
+
+                <p>I went back to the <a href="../../assets/wave-extrapolation/experiment.py">Python code</a> to see where I’d actually checked it. I’d picked 101 equally spaced positions from 0 to 1 and 601 equally spaced times from 0 to 6. So I’d moved by 0.01 along the string and by 0.01 in time.</p>
+
+                <p>For this experiment I left the network aside. I wanted to see how wrong an answer I could get away with on those $101\times601=60{,}701$ points.</p>
+
+                <p>Take the middle of the string. In the time between two frames it completes $\frac{0.01}{2}=0.005$ of an oscillation. What if I let it complete <em>one whole oscillation extra</em> in that time?</p>
+
+                <div class="math-block">$$\frac{1+0.005}{0.005}=201$$</div>
+
+                <p>I could multiply the $\pi t$ inside the cosine by 201. But then I’d get the wave equation wrong. I need the second derivative with respect to time to be equal to the second derivative with respect to position. So I multiplied the $\pi x$ inside the sine by 201 as well.</p>
+
+                <div class="math-block">$$u_{201}(x,t)=\sin(201\pi x)\cos(201\pi t)$$</div>
+
+                <p>Here’s where it helped that I’d used the same step size for both.</p>
+
+                <p>Go 37 steps along the string. At $x=0.37$, the angle inside the sine is</p>
+
+                <div class="math-block">$$201\pi(0.37)=0.37\pi+37(2\pi).$$</div>
+
+                <p>I can throw away all 37 turns. At $t=1.23$ I can throw away 123 turns inside the cosine. I can do this at every single point I’d picked. This is <a href="https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/8708ec068ebdea2c4ee2f38fad39fb83_MITRES_6_007S11_lec16.pdf">aliasing</a>.</p>
+
+                <p>On paper, the error in height is exactly zero. In double precision, the largest difference I got anywhere in the two videos was $3.63\times10^{-13}$.</p>
+
+                <h2 id="halfway">I tried another 60,000 points</h2>
+
+                <p>There are 100 gaps along the string and 600 gaps in time. I took the centre of each of those $100\times600$ little rectangles and checked the two answers again.</p>
+
+                <p>They agreed at all 60,000 points.</p>
+
+                <p>How did I manage that? We just saw the middle of the string go all the way down between two frames.</p>
+
+                <p>Try <strong>Move in time</strong> below. Then try <strong>Move both</strong>. Look at the two heights.</p>
+
+                <figure class="wa" id="wa-probe" aria-label="Move the test grid through one sampling interval in position and time" hidden>
+                    <div class="wa-probe-layout">
+                        <div class="wa-map">
+                            <b>Difference at this point</b>
+                            <strong id="wa-local"></strong>
+                            <div class="wa-field">
+                                <span class="wa-edge wa-top">0.01</span>
+                                <span class="wa-edge wa-mid">0.005</span>
+                                <span class="wa-edge wa-bottom">0</span>
+                                <span class="wa-edge wa-vertical">Time</span>
+                                <canvas width="400" height="400" id="wa-cell" role="img" aria-label="Absolute height error in one rectangle. The corners and centre are dark and the four edge midpoints are bright."></canvas>
+                                <span id="wa-marker" aria-hidden="true"></span>
+                                <div class="wa-axis"><span>0.50</span><span>0.505</span><span>0.51</span></div>
+                                <span class="wa-horizontal">Position</span>
+                            </div>
+                            <div class="wa-scale">0<span id="wa-scale"><i></i></span>2</div>
+                        </div>
+                        <div class="wa-settings">
+                            <div class="wa-options" role="group" aria-label="Test grid presets">
+                                <button type="button" data-offset="0,0">Original</button>
+                                <button type="button" data-offset="50,0">Move along string</button>
+                                <button type="button" data-offset="0,50">Move in time</button>
+                                <button type="button" data-offset="50,50">Move both</button>
+                            </div>
+                            <label for="wa-x">Position <output id="wa-xval" for="wa-x"></output></label>
+                            <input id="wa-x" type="range" min="0" max="100" value="0">
+                            <label for="wa-t">Time <output id="wa-tval" for="wa-t"></output></label>
+                            <input id="wa-t" type="range" min="0" max="100" value="0">
+                            <div class="wa-heights">
+                                <div class="wa-slow">Original string<b id="wa-u1"></b></div>
+                                <div class="wa-meter" aria-hidden="true"><i class="wa-slow"></i></div>
+                                <div class="wa-fast">Faster string<b id="wa-u201"></b></div>
+                                <div class="wa-meter" aria-hidden="true"><i class="wa-fast"></i></div>
+                                <div class="wa-ticks"><span>−1</span><span>0</span><span>+1</span></div>
+                            </div>
+                            <div class="wa-total">RMSE over <span id="wa-count"></span> points <b id="wa-rmse"></b></div>
+                        </div>
+                    </div>
+                    <figcaption>Tap the map or drag the sliders. The brighter the spot, the further apart the two strings are there. For the RMSE I moved the entire grid by the same amount as the point at $(0.5,0)$ and dropped any points that went past the end of the string or beyond $t=6$.</figcaption>
+                </figure>
+
+                <p>Start at $x=0.5$ and $t=0$. Both answers are 1.</p>
+
+                <p>Move just the clock forward by 0.005. The faster string gets an extra half turn inside the cosine. So its answer is the negative of the first one.</p>
+
+                <p>Now move along the string by 0.005 as well. I’ve picked up another minus sign, this time from the sine.</p>
+
+                <div class="math-block">$$(-\sin(\pi x))(-\cos(\pi t))=u_1(x,t)$$</div>
+
+                <p>At the centre of the rectangle both strings are at $+0.999753$. I’d have been better off moving just one of the two sliders.</p>
+
+                <h2 id="network">What about my neural network?</h2>
+
+                <p>There’s a fairly important detail I’ve left out. I’d specified the shape of the string when I let go of it.</p>
+
+                <p>Take $x=0.505$ and go back to $t=0$. I’d asked for a height of $+0.999877$. My new function starts off at $-0.999877$. It gets the wave equation, the two fixed ends and the zero initial velocity right. I’ve given it a completely different string to start with.</p>
+
+                <p>During training I’d picked 128 fresh random positions at every step to check the initial shape. I’d have had a tough time getting this particular answer past the training loss.</p>
+
+                <p>So I took one of the <a href="wave-extrapolation.html#wx-compare">networks I’d actually trained</a> (cosine input, fixed ends, seed 0) and ran it again. I kept all the old points and added one halfway between each pair of positions and each pair of times. I now had $201\times1{,}201=241{,}401$ points.</p>
+
+                <p>Here’s the root mean squared error (RMSE) in height against $u_1$. I’ve calculated one number over the whole video this time.</p>
+
+                <div class="table-scroll">
+                    <table class="wa-table" aria-label="Height RMSE compared with the original string on five grids">
+                        <caption>Both RMSE scales run from 0 to 1.1.</caption>
+                        <thead>
+                            <tr><th scope="col">Test grid</th><th scope="col">Faster string</th><th scope="col">Network</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row">Original grid <small>60,701 points</small></th>
+                                <td style="--rmse: 0">0.00000</td>
+                                <td style="--rmse: .00520">0.00520</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Halfway along the string <small>60,100 points</small></th>
+                                <td style="--rmse: 1.00083">1.00083</td>
+                                <td style="--rmse: .00522">0.00522</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Halfway in time <small>60,600 points</small></th>
+                                <td style="--rmse: .99504">0.99504</td>
+                                <td style="--rmse: .00520">0.00520</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Halfway in both <small>60,000 points</small></th>
+                                <td style="--rmse: 0">0.00000</td>
+                                <td style="--rmse: .00522">0.00522</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">All four together <small>241,401 points</small></th>
+                                <td style="--rmse: .70564">0.70564</td>
+                                <td style="--rmse: .00521">0.00521</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>On my original test I’d have picked the faster string over the network. I could’ve added all 60,000 centres to the test and I’d still have picked it.</p>
+
+                <p>The network’s error went from 0.00520 to 0.00521 when I included all four sets of points. I was quite happy to see that last 1.</p>
+
+                <p>Incidentally, I can play the same trick on this new grid with 401 in place of 201. I’d keep a few random test points as well.</p>
+
+                <h2 id="energy">Could I have caught it without moving a single point?</h2>
+
+                <p>Go back to the very first frame. Both strings are at rest. Imagine holding the left end of each one. How steeply does the string go up from your hand?</p>
+
+                <div class="math-block">$$\frac{\partial u_n}{\partial x}(0,0)=n\pi$$</div>
+
+                <p>One slope is 201 times the other. I’d already been using autograd to differentiate my network <em>twice</em> to check the wave equation. I could’ve stopped after the first derivative and checked just that one number.</p>
+
+                <p>Out of curiosity, I tried working out the slope from the first two dots in my video. I subtracted their heights and divided by 0.01.</p>
+
+                <p>I got 3.1411 for both.</p>
+
+                <p>Pull the second dot towards the left end. Keep an eye on the slope of the dashed line. For a little while it’s even got the wrong sign.</p>
+
+                <figure class="wa" id="wa-slope" aria-label="Compare a slope estimated from two heights with the derivative at the fixed end" hidden>
+                    <div class="wa-scope">
+                        <div class="wa-heading"><b>Slope at the left end</b><span>At t = 0</span></div>
+                        <svg id="wa-end" role="img" aria-label="The two strings between positions 0 and 0.01. A dashed line estimates the slope of the faster string."></svg>
+                        <div class="wa-values">
+                            <span>Original string<b class="wa-slow" id="wa-slope1"></b></span>
+                            <span>Faster string<b class="wa-fast" id="wa-slope201"></b></span>
+                        </div>
+                    </div>
+                    <label for="wa-distance">Distance from the end <output id="wa-h" for="wa-distance"></output></label>
+                    <input id="wa-distance" type="range" min="0" max="100" value="100">
+                    <div class="wa-options" role="group" aria-label="Choose a distance">
+                        <button type="button" data-h="100">First two dots</button>
+                        <button type="button" data-h="75">h = 0.0075</button>
+                        <button type="button" data-h="0">Tangent</button>
+                    </div>
+                    <figcaption>For a distance $h$ I’ve plotted the line through the left end and the orange dot at $x=h$. At zero I’ve used the derivative directly. You can drag the dot on the plot as well.</figcaption>
+                </figure>
+
+                <p>At $x=0.0075$ the orange dot is almost at the bottom. The line from my hand to that dot slopes <em>downwards</em> at $-133.3$. All this while the string leaves my hand going <em>upwards</em> at $201\pi$, or about $631.5$.</p>
+
+                <p>There’s quite a bit of energy tucked away between those dots as well. In the <a href="https://www-users.cse.umn.edu/~jwcalder/5587F16/lecture3.pdf">ideal string model</a>, taking the tension and mass per unit length as 1, all the energy at release is in the shape of the string.</p>
+
+                <div class="math-block">$$\begin{aligned}
+                    E_n &amp;= \frac12\int_0^1 u_{n,x}(x,0)^2\,dx\\
+                        &amp;= \frac{n^2\pi^2}{2}\int_0^1\cos^2(n\pi x)\,dx\\
+                        &amp;= \frac{n^2\pi^2}{4}.
+                \end{aligned}$$</div>
+
+                <p>So the faster string has <strong>40,401 times</strong> the energy of the first one. I’m using the linear wave equation here. You can scale both displacements down by the same amount to keep the slopes small. The ratio stays exactly the same.</p>
+
+                <h2 id="reproduce">Running it yourself</h2>
+
+                <p>Download <a href="../../assets/wave-aliasing/experiment.py" download>experiment.py</a> and <a href="../../assets/wave-extrapolation/models.js" download>models.js</a> into the same folder and run <code>python experiment.py</code> with NumPy installed. I’ve used the saved weights from the earlier post. There’s no training involved.</p>
+
+                <p>If you just want to try the two strings, this much will do.</p>
+
+                <details class="code-card">
+                    <summary>Compare the two videos <span class="badge-code">NumPy</span></summary>
+                    <div class="code-body">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code class="language-python">import numpy as np
+
+x = np.linspace(0, 1, 101)
+t = np.arange(601)[:, None] / 100
+
+def wave(n):
+    return np.sin(n * np.pi * x) * np.cos(n * np.pi * t)
+
+error = wave(201) - wave(1)
+print(np.sqrt(np.mean(error**2)))</code></pre>
+                    </div>
+                </details>
+
+                <p>Before you close this page, try changing the 101 in the code to 102. Leave the 601 alone.</p>
+
+                <p>I got an error of <strong>0.99591</strong>. I’d increased the number of positions along the string by one.</p>
+
+                <p>Where exactly did I put that one extra point?</p>
+
+                <figure class="wa" id="wa-spacing" aria-label="Compare two ways of adding one more test position" hidden>
+                    <div class="wa-scope">
+                        <div class="wa-key">
+                            <span class="wa-slow">Original string</span>
+                            <span class="wa-fast">201 times faster</span>
+                        </div>
+                        <div class="wa-pair">
+                            <div>
+                                <div class="wa-heading"><b>First frame</b><span id="wa-num"></span></div>
+                                <svg id="wa-points" role="img" aria-label="Original shape and sampled heights of the faster string at release"></svg>
+                            </div>
+                            <div>
+                                <div class="wa-heading"><b>Near the centre</b><span>0.48 to 0.52</span></div>
+                                <svg id="wa-ticks" role="img" aria-label="A magnified view of the selected sample locations on the fast string"></svg>
+                            </div>
+                        </div>
+                        <div class="wa-result" aria-live="polite">
+                            <span id="wa-change"></span>
+                            <span>RMSE over 601 frames <b id="wa-score"></b></span>
+                        </div>
+                    </div>
+                    <div class="wa-options" role="group" aria-label="Choose sampling positions">
+                        <button type="button" data-grid="original">101 equally spaced</button>
+                        <button type="button" data-grid="extra">Keep 101 and add 0.505</button>
+                        <button type="button" data-grid="uniform">102 equally spaced</button>
+                    </div>
+                    <figcaption>Watch where the orange dots land on the four little waves. I’ve kept the two strings and all 601 times exactly the same.</figcaption>
+                </figure>
+
+                <p>If I keep the old positions and add $x=0.505$, one orange dot goes down. If I ask NumPy for 102 equally spaced positions, the whole string turns upside down.</p>
+
+                <p>Now $x=i/101$. And $201=2\times101-1$. So at each of these positions,</p>
+
+                <div class="math-block">$$\sin(201\pi x)=\sin(2\pi i-\pi x)=-\sin(\pi x).$$</div>
+
+                <p>I’d moved every single one of the 99 points between the two ends.</p>
+
+                <p>I’d still ask for the video. I’d like to pick the frame rate myself though.</p>
+
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <a class="feed-link" href="../../feed.xml">Subscribe via Atom</a>
+        <div class="social-icons">
+            <a href="https://github.com/arman1o1" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+            </a>
+            <a href="mailto:armancodes101@gmail.com" aria-label="Email">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+
+</body>
+
+</html>
